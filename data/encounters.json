@@ -1,0 +1,658 @@
+{
+  "rm101": {
+    "music": "battle",
+    "title": "HALL PASS CHECK",
+    "intro": "Room 1A. Your first turf. Deputy Kevin has a clipboard and a dream, and you are going to ruin both.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  HALL PASS CHECK",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  BIG KIDS INCOMING",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 1
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  DEPUTY KEVIN",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ],
+        "leader": "deputy_kevin",
+        "boss": true
+      }
+    ]
+  },
+  "east_hall": {
+    "music": "battle",
+    "title": "CORRIDOR OF CONSEQUENCE",
+    "intro": "The East Hallway. Officer Marge has never lost a chase. There is a first time for everything.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  HALLWAY PATROL",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 6
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  BULLY PATROL",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  OFFICER MARGE",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 3
+          }
+        ],
+        "leader": "officer_marge",
+        "boss": true
+      }
+    ]
+  },
+  "little_yard": {
+    "music": "battle",
+    "title": "KING OF THE MONKEY BARS",
+    "intro": "Recess used to be fun. Then Captain Chad annexed the playground. Take it back, swing by swing.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  PLAYGROUND PATROL",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 7
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  RECESS ENFORCEMENT",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  CAPTAIN CHAD",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 1
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          }
+        ],
+        "leader": "captain_chad",
+        "boss": true
+      }
+    ]
+  },
+  "cafeteria": {
+    "music": "battle",
+    "title": "SECONDS OF DOOM",
+    "intro": "The lunch line is a war zone and lunch is getting cold. Hilda has a ladle and zero patience.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  LUNCH LINE BRAWL",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 6
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  TABLE FIVE RUSH",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          },
+          {
+            "arch": "prefect",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  LUNCH LADY HILDA",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          }
+        ],
+        "leader": "lunch_lady_hilda",
+        "boss": true
+      }
+    ]
+  },
+  "art_room": {
+    "music": "battle",
+    "title": "A STUDY IN SCARLET",
+    "intro": "Paint Pete believes every wall is a canvas and every student is paint. Prove him wrong, preferably without getting any on you.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  STUDIO SESSION",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  CRITIQUE",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "prefect",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  PAINT PETE",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          }
+        ],
+        "leader": "paint_pete",
+        "boss": true
+      }
+    ]
+  },
+  "gym": {
+    "music": "battle",
+    "title": "THE HOUSE OF BOUNCE",
+    "intro": "The Old Gym smells like effort and floor wax. Bike Rack Brenda is undefeated in here. 'Was' is a nice word.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  TEAM TRYOUTS",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  FULL-COURT PRESS",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "prefect",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  BIKE RACK BRENDA",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 2
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          }
+        ],
+        "leader": "coach_brenda",
+        "boss": true
+      }
+    ]
+  },
+  "library": {
+    "music": "battle",
+    "title": "OVERDUE",
+    "intro": "Shhh. The Honor Society is studying your weaknesses. The Bookworm has already written your ending. Rewrite it.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  SILENCE PLEASE",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  OVERDUE NOTICES",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  THE BOOKWORM",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          }
+        ],
+        "leader": "the_bookworm",
+        "boss": true
+      }
+    ]
+  },
+  "computer_lab": {
+    "music": "battle",
+    "title": "ROOM 404",
+    "intro": "Admin Admin controls the bells, the vending machines, and your permanent record. Today the system goes down.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  LOGIN FAILED",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 5
+          },
+          {
+            "arch": "bully",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  ACCESS DENIED",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 5
+          },
+          {
+            "arch": "bully",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  ADMIN ADMIN",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          }
+        ],
+        "leader": "admin_admin",
+        "boss": true
+      }
+    ]
+  },
+  "science_lab": {
+    "music": "battle",
+    "title": "THE DETENTION HYPOTHESIS",
+    "intro": "Lab B-12. Today's lesson: action and reaction. Mostly reaction.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  SAFETY GOGGLES ON",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  EXOTHERMIC",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 5
+          },
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  DOCTOR DETENTION",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          }
+        ],
+        "leader": "doctor_detention",
+        "boss": true
+      }
+    ]
+  },
+  "big_yard": {
+    "music": "battle",
+    "title": "HOME FIELD ADVANTAGE",
+    "intro": "The whole school is watching from the windows. No pressure. Except for all of it.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  YARD DUTY",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 5
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 5
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  FULL SCHOOL PRESS",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 5
+          },
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  VICE PRINCIPAL VEX",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 3
+          }
+        ],
+        "leader": "vice_principal_vex",
+        "boss": true
+      }
+    ]
+  },
+  "admin": {
+    "music": "battle",
+    "title": "THE PERMANENT RECORD",
+    "intro": "The front office. Where every note from every teacher ends up. Time to update your file.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  PLEASE TAKE A NUMBER",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 5
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  THE PAPERWORK",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 5
+          },
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  DEAN DISCIPLINE",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          }
+        ],
+        "leader": "dean_discipline",
+        "boss": true
+      }
+    ]
+  },
+  "auditorium": {
+    "music": "boss",
+    "title": "THE FINAL ASSEMBLY",
+    "intro": "Every seat is full. The lights are hot. Principal Powers taps the microphone. This is your moment.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  STUDENT BODY",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 5
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  FACULTY MEETING",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 5
+          },
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  PRINCIPAL POWERS",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          }
+        ],
+        "leader": "principal_powers",
+        "boss": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,511 @@
+{
+  "grades": [
+    {
+      "id": 1,
+      "name": "Early Grades",
+      "chapter": "CHAPTER 1",
+      "title": "HALLWAY JUSTICE",
+      "range": "1st \u2013 2nd Grade",
+      "desc": "You are nobody. Your locker is a shelf. Your reputation is a rumour. The Hall Monitor Corps runs these halls with clipboards and petty authority. Time to introduce yourself."
+    },
+    {
+      "id": 2,
+      "name": "Middle Grades",
+      "chapter": "CHAPTER 2",
+      "title": "THE RECESS WARS",
+      "range": "3rd \u2013 4th Grade",
+      "desc": "The little kids talk. The big kids notice. The Recess Raiders control the food, the gym, and the good paint. Beat them and their stuff becomes your stuff."
+    },
+    {
+      "id": 3,
+      "name": "Upper Grades",
+      "chapter": "CHAPTER 3",
+      "title": "THE HONOR SOCIETY",
+      "range": "5th \u2013 6th Grade",
+      "desc": "The Honor Society has rules, rosters, and a budget. Their prefects patrol in formation and their library cards are weapons. This is where a reputation becomes a movement."
+    },
+    {
+      "id": 4,
+      "name": "Final Grades",
+      "chapter": "CHAPTER 4",
+      "title": "THE PRINCIPAL'S OFFICE",
+      "range": "7th \u2013 8th Grade",
+      "desc": "The Faculty runs the school from the administration building. The whole campus is watching. Take the yard. Take the office. Take the microphone. School's out forever \u2014 if you win."
+    }
+  ],
+  "factions": {
+    "hall_monitors": {
+      "name": "Hall Monitor Corps",
+      "short": "MONITORS",
+      "color": "#3f86f0",
+      "desc": "Clipboard-toting defenders of order, lines, and arbitrary rules."
+    },
+    "recess_raiders": {
+      "name": "Recess Raiders",
+      "short": "RAIDERS",
+      "color": "#f28a2e",
+      "desc": "Big kids who own the playground economy and the good snacks."
+    },
+    "honor_society": {
+      "name": "Honor Society",
+      "short": "HONORS",
+      "color": "#a368ff",
+      "desc": "Prefects, prodigies, and the purple-blazer elite."
+    },
+    "faculty": {
+      "name": "The Faculty",
+      "short": "FACULTY",
+      "color": "#e04a4f",
+      "desc": "Teachers, deans, and the principal. They have keys to every door."
+    }
+  },
+  "territories": [
+    {
+      "id": "rm101",
+      "name": "Room 1A",
+      "subtitle": "Ms. Petunia's Classroom",
+      "grade": 1,
+      "faction": "hall_monitors",
+      "level": 1,
+      "layout": "classroom_wing",
+      "leader": "deputy_kevin",
+      "start": true,
+      "connections": [
+        "east_hall"
+      ],
+      "requires": [],
+      "desc": "A classroom, the hallway outside it, and the big shared lobby where the vending machines hum with possibility. Every legend starts with one homeroom.",
+      "intel": "Hall Monitors patrol in packs. Bully hits slow and hard. Dodgeball Snipers throw from the back row.",
+      "reward": {
+        "xp": 66,
+        "money": 15,
+        "item_level": 2,
+        "guaranteed_rarity": "uncommon"
+      },
+      "bonus": {
+        "xp_bonus": 0.1
+      },
+      "bonus_text": "Report cards: +10% XP",
+      "map": {
+        "x": 0.13,
+        "y": 0.22,
+        "r": 0.075,
+        "label": "left"
+      }
+    },
+    {
+      "id": "east_hall",
+      "name": "East Hallway",
+      "subtitle": "The Long Corridor",
+      "grade": 1,
+      "faction": "hall_monitors",
+      "level": 2,
+      "layout": "hallway",
+      "leader": "officer_marge",
+      "connections": [
+        "rm101",
+        "little_yard",
+        "cafeteria",
+        "art_room"
+      ],
+      "requires": [
+        "rm101"
+      ],
+      "desc": "Lockers, trophy cases, a water fountain that has seen things, and a perfectly straight line of authority. Break it.",
+      "intel": "Officer Marge charges in straight lines. Step aside and let her meet the wall.",
+      "reward": {
+        "xp": 90,
+        "money": 21,
+        "item_level": 3,
+        "guaranteed_rarity": "uncommon"
+      },
+      "bonus": {
+        "move_speed": 0.2
+      },
+      "bonus_text": "Shortcut knowledge: +0.2 Move Speed",
+      "map": {
+        "x": 0.29,
+        "y": 0.37,
+        "r": 0.085,
+        "label": "right"
+      }
+    },
+    {
+      "id": "little_yard",
+      "name": "Little Playground",
+      "subtitle": "The Monkey Bar Kingdom",
+      "grade": 1,
+      "faction": "hall_monitors",
+      "level": 3,
+      "layout": "playground",
+      "leader": "captain_chad",
+      "connections": [
+        "east_hall",
+        "art_room"
+      ],
+      "requires": [
+        "east_hall"
+      ],
+      "desc": "Swings, slides, woodchips, and a strict social hierarchy enforced by whoever is currently on top of the monkey bars.",
+      "intel": "Open ground means dodging dodgeballs is up to you. Use the swings as cover. Chad is fast \u2014 dash through his charge.",
+      "reward": {
+        "xp": 114,
+        "money": 27,
+        "item_level": 4,
+        "guaranteed_rarity": "uncommon"
+      },
+      "bonus": {
+        "allies": 1
+      },
+      "bonus_text": "Recess crew: +1 ally in every battle",
+      "map": {
+        "x": 0.11,
+        "y": 0.64,
+        "r": 0.085,
+        "label": "left"
+      }
+    },
+    {
+      "id": "cafeteria",
+      "name": "Cafeteria",
+      "subtitle": "The Lunch Line of Doom",
+      "grade": 2,
+      "faction": "recess_raiders",
+      "level": 4,
+      "layout": "cafeteria",
+      "leader": "lunch_lady_hilda",
+      "connections": [
+        "east_hall",
+        "gym",
+        "library",
+        "art_room"
+      ],
+      "requires": [
+        "east_hall"
+      ],
+      "desc": "Rectangular pizza, chocolate milk, and a seating chart enforced by fear. Control the cafeteria and nobody goes hungry again.",
+      "intel": "Hilda slams the floor. Watch the red ring and get out. Tables make good choke points against bullies.",
+      "reward": {
+        "xp": 144,
+        "money": 33,
+        "item_level": 5,
+        "guaranteed_rarity": "uncommon"
+      },
+      "bonus": {
+        "snacks": 1
+      },
+      "bonus_text": "Supply line: +1 healing snack per battle",
+      "map": {
+        "x": 0.48,
+        "y": 0.19,
+        "r": 0.09,
+        "label": "right"
+      }
+    },
+    {
+      "id": "art_room",
+      "name": "Art Room",
+      "subtitle": "Studio of Splatter",
+      "grade": 2,
+      "faction": "recess_raiders",
+      "level": 5,
+      "layout": "art_room",
+      "leader": "paint_pete",
+      "connections": [
+        "east_hall",
+        "little_yard",
+        "cafeteria",
+        "library"
+      ],
+      "requires": [
+        "east_hall"
+      ],
+      "desc": "Easels, paint jars, and a drying rack full of terrible masterpieces. The floor is a canvas. You are the medium.",
+      "intel": "Paint Pete fans dodgeballs across the room. Close the distance fast, or use the easels.",
+      "reward": {
+        "xp": 180,
+        "money": 39,
+        "item_level": 6,
+        "guaranteed_rarity": "rare"
+      },
+      "bonus": {
+        "loot_luck": 0.1
+      },
+      "bonus_text": "Eye for treasure: +10% Loot Luck",
+      "map": {
+        "x": 0.31,
+        "y": 0.66,
+        "r": 0.085,
+        "label": "left"
+      }
+    },
+    {
+      "id": "gym",
+      "name": "Old Gym",
+      "subtitle": "House of Bounce",
+      "grade": 2,
+      "faction": "recess_raiders",
+      "level": 6,
+      "layout": "gym",
+      "leader": "coach_brenda",
+      "connections": [
+        "cafeteria",
+        "computer_lab",
+        "science_lab"
+      ],
+      "requires": [
+        "cafeteria",
+        "little_yard"
+      ],
+      "desc": "Scuffed hardwood, squeaking sneakers, and bleachers that have absorbed decades of defeat. The court lines are merely decorative.",
+      "intel": "Brenda charges like a freight train. She also has a huge health bar and very little patience.",
+      "reward": {
+        "xp": 222,
+        "money": 45,
+        "item_level": 7,
+        "guaranteed_rarity": "rare"
+      },
+      "bonus": {
+        "allies": 1,
+        "max_hp": 15
+      },
+      "bonus_text": "Team tryouts: +1 ally and +15 Max Health",
+      "map": {
+        "x": 0.73,
+        "y": 0.22,
+        "r": 0.085,
+        "label": "right"
+      }
+    },
+    {
+      "id": "library",
+      "name": "Library",
+      "subtitle": "The Quiet Section",
+      "grade": 3,
+      "faction": "honor_society",
+      "level": 7,
+      "layout": "library",
+      "leader": "the_bookworm",
+      "connections": [
+        "cafeteria",
+        "art_room",
+        "computer_lab",
+        "admin"
+      ],
+      "requires": [
+        "cafeteria",
+        "art_room"
+      ],
+      "desc": "Towering shelves, deep blue carpet, and a silence enforced by people in purple blazers. Knowledge is power. So is a good book to the face.",
+      "intel": "The Bookworm launches volleys from between the shelves. Prefects are tough \u2014 isolate them and focus fire.",
+      "reward": {
+        "xp": 264,
+        "money": 54,
+        "item_level": 8,
+        "guaranteed_rarity": "rare"
+      },
+      "bonus": {
+        "xp_bonus": 0.15
+      },
+      "bonus_text": "Study hall: +15% XP",
+      "map": {
+        "x": 0.51,
+        "y": 0.49,
+        "r": 0.085,
+        "label": "right"
+      }
+    },
+    {
+      "id": "computer_lab",
+      "name": "Computer Lab",
+      "subtitle": "Room 404",
+      "grade": 3,
+      "faction": "honor_society",
+      "level": 8,
+      "layout": "computer_lab",
+      "leader": "admin_admin",
+      "connections": [
+        "gym",
+        "library",
+        "science_lab",
+        "admin"
+      ],
+      "requires": [
+        "library",
+        "gym"
+      ],
+      "desc": "Beige towers, humming CRTs, and a network that controls the attendance system, the vending machines, and \u2014 somehow \u2014 the bells.",
+      "intel": "Admin Admin mixes floor slams with dodgeball volleys. Keep moving and punish after each slam.",
+      "reward": {
+        "xp": 312,
+        "money": 63,
+        "item_level": 9,
+        "guaranteed_rarity": "epic"
+      },
+      "bonus": {
+        "special_power": 0.25,
+        "hype_gain": 0.15
+      },
+      "bonus_text": "Overclock: +25% special power, +15% Hype gain",
+      "map": {
+        "x": 0.68,
+        "y": 0.49,
+        "r": 0.085,
+        "label": "right"
+      }
+    },
+    {
+      "id": "science_lab",
+      "name": "Science Lab",
+      "subtitle": "Lab B-12",
+      "grade": 3,
+      "faction": "honor_society",
+      "level": 9,
+      "layout": "science_lab",
+      "leader": "doctor_detention",
+      "connections": [
+        "gym",
+        "computer_lab",
+        "big_yard"
+      ],
+      "requires": [
+        "computer_lab"
+      ],
+      "desc": "Bunsen burners, a periodic table, and a suspicious green stain that has been there since 1987. Today's experiment: you, versus everyone.",
+      "intel": "Doctor Detention slams and charges. He summons prefects at half health \u2014 save your special for the second half.",
+      "reward": {
+        "xp": 366,
+        "money": 72,
+        "item_level": 10,
+        "guaranteed_rarity": "epic"
+      },
+      "bonus": {
+        "damage_pct": 0.06,
+        "crit": 0.05
+      },
+      "bonus_text": "Experimental edge: +6% damage, +5% crit chance",
+      "map": {
+        "x": 0.82,
+        "y": 0.38,
+        "r": 0.08,
+        "label": "right"
+      }
+    },
+    {
+      "id": "big_yard",
+      "name": "The Big Yard",
+      "subtitle": "Home Field",
+      "grade": 4,
+      "faction": "faculty",
+      "level": 10,
+      "layout": "schoolyard",
+      "leader": "vice_principal_vex",
+      "connections": [
+        "science_lab",
+        "admin"
+      ],
+      "requires": [
+        "science_lab"
+      ],
+      "desc": "The entire school can see this yard from the windows. Win here and the whole campus knows your name.",
+      "intel": "Vice Principal Vex is fast, charges, slams, and calls prefects at half health. Fight on the move.",
+      "reward": {
+        "xp": 432,
+        "money": 84,
+        "item_level": 11,
+        "guaranteed_rarity": "epic"
+      },
+      "bonus": {
+        "allies": 1,
+        "move_speed": 0.2,
+        "damage_pct": 0.08
+      },
+      "bonus_text": "Home field: +1 ally, +0.2 Move Speed, +8% damage",
+      "map": {
+        "x": 0.81,
+        "y": 0.68,
+        "r": 0.09,
+        "label": "right"
+      }
+    },
+    {
+      "id": "admin",
+      "name": "Administration",
+      "subtitle": "The Front Office",
+      "grade": 4,
+      "faction": "faculty",
+      "level": 11,
+      "layout": "admin",
+      "leader": "dean_discipline",
+      "connections": [
+        "library",
+        "computer_lab",
+        "big_yard",
+        "auditorium"
+      ],
+      "requires": [
+        "library",
+        "computer_lab"
+      ],
+      "desc": "Carpet, filing cabinets, a flag, and the permanent records of every student who ever walked these halls. Including yours.",
+      "intel": "Dean Discipline slams, charges, and summons prefects at half health. The waiting benches make good cover from charges.",
+      "reward": {
+        "xp": 516,
+        "money": 102,
+        "item_level": 12,
+        "guaranteed_rarity": "epic"
+      },
+      "bonus": {
+        "attr_points": 1,
+        "special_cost": 0.15,
+        "armor": 3,
+        "xp_bonus": 0.15,
+        "allies": 1
+      },
+      "bonus_text": "Permanent records: +1 attribute point, -15% special cost, +3 armor, +15% XP, +1 ally",
+      "map": {
+        "x": 0.61,
+        "y": 0.84,
+        "r": 0.085,
+        "label": "right"
+      }
+    },
+    {
+      "id": "auditorium",
+      "name": "Auditorium",
+      "subtitle": "The Final Assembly",
+      "grade": 4,
+      "faction": "faculty",
+      "level": 12,
+      "layout": "auditorium",
+      "leader": "principal_powers",
+      "connections": [
+        "admin"
+      ],
+      "requires": [
+        "admin",
+        "big_yard"
+      ],
+      "desc": "Every student, every teacher, every faction is watching from the seats. Principal Powers has the microphone, the crown, and the home-field advantage. Take it all.",
+      "intel": "Principal Powers uses every trick: slam, volley, charge, and prefect reinforcements at half health. Bring snacks. Bring everything.",
+      "reward": {
+        "xp": 840,
+        "money": 180,
+        "item_level": 13,
+        "guaranteed_rarity": "legendary"
+      },
+      "bonus": {
+        "damage_pct": 0.15,
+        "crit": 0.05,
+        "hype_gain": 0.2
+      },
+      "bonus_text": "School-wide address: +15% damage, +5% crit, +20% Hype gain",
+      "map": {
+        "x": 0.33,
+        "y": 0.88,
+        "r": 0.085,
+        "label": "right"
+      }
+    }
+  ]
+}

@@ -1,0 +1,589 @@
+class_name Enemy
+extends Actor
+## Data-driven enemy AI. Archetypes: melee, bruiser, ranged and elite. Named leaders add
+## telegraphed abilities (ground slam, charge lane, dodgeball volley) and a half-health
+## summon. All numbers come from data/enemies.json scaled by GameData.scaled_enemy().
+
+const LEADER_WEAPONS := {
+	"deputy_kevin": "meterstick", "officer_marge": "broom", "captain_chad": "dodgeball",
+	"lunch_lady_hilda": "plunger", "coach_brenda": "broom", "paint_pete": "encyclopedia",
+	"the_bookworm": "encyclopedia", "admin_admin": "ruler", "doctor_detention": "extinguisher",
+	"dean_discipline": "ruler", "vice_principal_vex": "extinguisher", "principal_powers": "hallpass"
+}
+const ARCH_WEAPONS := {"hall_monitor": "ruler", "bully": "dodgeball", "dodgeballer": "", "prefect": "ruler"}
+const SLAM_RADIUS := 3.8
+const CHARGE_DIST := 9.8
+const CHARGE_SPEED_MULT := 4.8
+
+var stats: Dictionary = {}
+var arch: String = "hall_monitor"
+var is_leader: bool = false
+var leader_id: String = ""
+var role: String = "melee"
+var target: Actor = null
+var target_timer: float = 0.0
+var think_timer: float = 0.0
+var state: String = "approach"
+var state_t: float = 0.0
+var state_dur: float = 0.0
+var cooldown_t: float = 0.0
+var slot_angle: float = 0.0
+var slot_radius: float = 1.75
+var sep_vec: Vector3 = Vector3.ZERO
+var strafe_dir: float = 1.0
+var strafe_t: float = 0.0
+
+var speed: float = 3.0
+var attack_range: float = 2.0
+var attack_arc: float = 80.0
+var windup: float = 0.45
+var recover: float = 0.55
+var cooldown: float = 1.1
+var projectile_speed: float = 15.0
+var keep_distance: float = 7.5
+var double_strike: bool = false
+var double_pending: bool = false
+var attack_scale: float = 1.0
+
+# leader abilities
+var abilities: Array = []
+var ability_cd_t: float = 5.0
+var ability_cd: float = 6.0
+var ability_index: int = 0
+var active_ability: String = ""
+var ability_target_pos: Vector3 = Vector3.ZERO
+var charge_dir: Vector3 = Vector3.ZERO
+var charge_start: Vector3 = Vector3.ZERO
+var charge_prev: Vector3 = Vector3.ZERO
+var charge_hit: Dictionary = {}
+var volley_arch: String = "dodgeballer"
+var summon_threshold: float = -1.0
+var summoned: bool = false
+var telegraph_node: Node3D = null
+var telegraph_extra: Dictionary = {}
+var dust_t: float = 0.0
+
+
+func setup_enemy(p_battle, scaled: Dictionary, pos: Vector3, p_slot_angle: float) -> void:
+	battle = p_battle
+	stats = scaled
+	arch = str(scaled.get("arch", "hall_monitor"))
+	is_leader = bool(scaled.get("is_leader", false))
+	leader_id = str(scaled.get("leader_id", ""))
+	role = str(scaled.get("role", "melee" if not is_leader else "leader"))
+	slot_angle = p_slot_angle
+	var model_name: String = str(scaled.get("model", "hall_monitor"))
+	var scale_f: float = float(scaled.get("scale", 1.0))
+	var wkey: String = ""
+	if is_leader:
+		wkey = str(LEADER_WEAPONS.get(leader_id, "meterstick"))
+	else:
+		wkey = str(ARCH_WEAPONS.get(arch, "ruler"))
+	setup_actor("enemy", model_name, scale_f, wkey, float(scaled.get("radius", 0.42)))
+	max_hp = float(scaled.get("hp", 40))
+	hp = max_hp
+	knock_resist = float(scaled.get("knock_resist", 0.0))
+	speed = float(scaled.get("speed", 3.0))
+	attack_range = float(scaled.get("attack_range", 2.0))
+	attack_arc = float(scaled.get("attack_arc", 80.0))
+	windup = float(scaled.get("windup", 0.45))
+	recover = float(scaled.get("recover", 0.55))
+	cooldown = float(scaled.get("cooldown", 1.1))
+	projectile_speed = float(scaled.get("projectile_speed", 15.0))
+	keep_distance = float(scaled.get("keep_distance", 7.5))
+	double_strike = bool(scaled.get("double_strike", false))
+	slot_radius = minf(attack_range * 0.74, 2.1)
+	position = Vector3(pos.x, 0.02, pos.z)
+	slot_angle = p_slot_angle
+	cooldown_t = randf_range(0.5, 1.6)
+	think_timer = randf_range(0.0, 0.18)
+	target_timer = 0.0
+	strafe_dir = 1.0 if randf() < 0.5 else -1.0
+	strafe_t = randf_range(0.8, 2.2)
+	if is_leader:
+		abilities = stats.get("abilities", [])
+		ability_cd = float(stats.get("ability_cd", 6.0))
+		ability_cd_t = ability_cd * randf_range(0.65, 0.9)
+		volley_arch = str(scaled.get("volley_arch", "dodgeballer"))
+		var sm = scaled.get("summon", null)
+		summon_threshold = float(sm) if sm != null else -1.0
+		add_to_group("leaders")
+
+
+func _physics_process(delta: float) -> void:
+	if dead or battle == null:
+		return
+	tick_timers(delta)
+	cooldown_t = maxf(0.0, cooldown_t - delta)
+	ability_cd_t = maxf(0.0, ability_cd_t - delta)
+	target_timer -= delta
+	strafe_t -= delta
+	if strafe_t <= 0.0:
+		strafe_t = randf_range(1.2, 2.8)
+		strafe_dir = 1.0 if randf() < 0.5 else -1.0
+
+	if target == null or not is_instance_valid(target) or target.dead or target.get("downed") == true:
+		_pick_target()
+		if target != null:
+			target_timer = randf_range(1.6, 2.8)
+	think_timer -= delta
+	if think_timer <= 0.0:
+		think_timer = 0.13 + randf() * 0.07
+		_think()
+
+	# heavy crowd-control can interrupt normal enemies; leaders need a harder hit
+	var interrupt_threshold: float = 0.22 if is_leader else 0.11
+	if stun_t > interrupt_threshold and (state == "windup" or state == "ability_windup"):
+		_cancel_attack_and_telegraph()
+		state = "approach"
+		state_t = 0.0
+		double_pending = false
+
+	var desired := Vector3.ZERO
+	match state:
+		"approach":
+			desired = _desired_approach(delta)
+		"windup":
+			state_t += delta
+			if target != null and is_instance_valid(target) and not target.dead:
+				face_point(target.global_position, delta, 9.0)
+			if state_t >= state_dur:
+				if windup_kind == "ranged":
+					_fire_at_target()
+				else:
+					_resolve_melee()
+		"recover":
+			state_t += delta
+			if target != null and is_instance_valid(target) and not target.dead:
+				face_point(target.global_position, delta, 5.0)
+			if state_t >= state_dur:
+				_end_recover()
+		"ability_windup":
+			state_t += delta
+			if active_ability == "volley" and target != null and is_instance_valid(target) and not target.dead:
+				face_point(target.global_position, delta, 4.0)
+			elif active_ability == "slam":
+				# stays committed to the marked ground
+				pass
+			if state_t >= state_dur:
+				_execute_ability()
+		"charging":
+			state_t += delta
+			desired = charge_dir * speed * CHARGE_SPEED_MULT
+			_charge_contact_check()
+			dust_t -= delta
+			if dust_t <= 0.0:
+				dust_t = 0.06
+				Fx.burst(battle, global_position + Vector3(0, 0.25, 0), Color(0.85, 0.8, 0.7), 2, 1.0, 0.35, "fx_glow", 0.35, false)
+			if state_t >= state_dur:
+				_end_charge()
+	if stun_t > 0.0:
+		desired = Vector3.ZERO
+	desired += sep_vec
+	move_actor(delta, desired)
+	if state != "charging":
+		var spd: float = Vector2(velocity.x, velocity.z).length()
+		model.set_locomotion(clampf(spd / 5.4, 0.0, 1.15))
+
+
+# ------------------------------------------------------------------ targeting & movement
+func _pick_target() -> void:
+	if battle == null:
+		target = null
+		return
+	var player = battle.player
+	var best: Actor = null
+	var best_score: float = INF
+	if is_instance_valid(player) and not player.dead:
+		var d: float = global_position.distance_to(player.global_position)
+		best = player
+		best_score = d if is_leader else d * 0.86
+	for a in get_tree().get_nodes_in_group("allies"):
+		if not is_instance_valid(a) or a.dead or a.get("downed") == true:
+			continue
+		var da: float = global_position.distance_to(a.global_position)
+		var sc: float = da
+		if is_leader:
+			sc += 2.0
+		if sc < best_score:
+			best_score = sc
+			best = a
+	target = best
+
+
+func dist_to_target() -> float:
+	if target == null or not is_instance_valid(target):
+		return 999.0
+	var v: Vector3 = target.global_position - global_position
+	v.y = 0.0
+	return v.length()
+
+
+func _desired_approach(delta: float) -> Vector3:
+	if target == null or not is_instance_valid(target) or target.dead:
+		return Vector3.ZERO
+	var tpos: Vector3 = target.global_position
+	var to_t: Vector3 = tpos - global_position
+	to_t.y = 0.0
+	var dist: float = to_t.length()
+	var dir: Vector3 = to_t.normalized() if dist > 0.01 else forward()
+	face_point(tpos, delta, 10.0)
+
+	if role == "ranged":
+		var desired := Vector3.ZERO
+		if dist > attack_range * 0.95:
+			desired = dir * speed
+		elif dist < keep_distance - 1.6:
+			desired = -dir * speed
+		else:
+			var perp: Vector3 = dir.cross(Vector3.UP) * strafe_dir
+			desired = perp * speed * 0.55
+			if dist < keep_distance:
+				desired += -dir * speed * 0.3
+		# ranged skirmishers give ground to allies too: go to the ring only if crowded
+		if dist > 16.0:
+			desired = dir * speed
+		return desired
+
+	# melee types head for their assigned ring slot around the target
+	var ang: float = slot_angle + battle.battle_time * 0.05 * (1.0 if int(get_instance_id()) % 2 == 0 else -1.0)
+	var slot_pos := Vector3(tpos.x + cos(ang) * slot_radius, 0, tpos.z + sin(ang) * slot_radius)
+	var to_slot: Vector3 = slot_pos - global_position
+	to_slot.y = 0.0
+	var ds: float = to_slot.length()
+	var desired2 := Vector3.ZERO
+	if ds > 0.38:
+		desired2 = to_slot.normalized() * speed
+		# if we're stuck far away and already close enough to swing, just go straight at the target
+		if dist <= attack_range + 0.3:
+			desired2 = dir * speed * 0.35
+	elif dist > attack_range * 0.92:
+		desired2 = dir * speed
+	return desired2
+
+
+func _think() -> void:
+	# update soft separation once per think
+	sep_vec = Vector3.ZERO
+	for o in get_tree().get_nodes_in_group("enemies"):
+		if o == self or not is_instance_valid(o) or o.dead:
+			continue
+		var d: Vector3 = global_position - o.global_position
+		d.y = 0.0
+		var dl: float = d.length()
+		var min_d: float = (radius + float(o.radius)) * 0.85
+		if dl > 0.01 and dl < min_d:
+			sep_vec += d.normalized() * (min_d - dl) * 2.2
+
+	# periodically reconsider the target so allies pull aggro naturally
+	target_timer -= 0.15
+	if target_timer <= 0.0:
+		_pick_target()
+		target_timer = randf_range(1.8, 3.2)
+	if target == null or not is_instance_valid(target) or target.dead:
+		return
+	var dist: float = dist_to_target()
+	if stun_t > 0.0 or state != "approach":
+		return
+
+	# leaders weave abilities into their melee cadence
+	if is_leader and ability_cd_t <= 0.0 and not abilities.is_empty() and dist < 13.0 and dist > 1.3 and _has_line_of_sight(target):
+		_start_ability()
+		return
+
+	if cooldown_t > 0.0:
+		return
+	if role == "ranged":
+		if dist <= attack_range + 0.4 and _has_line_of_sight(target):
+			_start_ranged_attack()
+	else:
+		if dist <= attack_range + 0.32 and _has_line_of_sight(target):
+			_start_melee_attack()
+
+
+func _has_line_of_sight(t: Actor) -> bool:
+	# walls only: quick ray at chest height
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return true
+	var from: Vector3 = chest_pos()
+	var to: Vector3 = t.chest_pos()
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var hit: Dictionary = space.intersect_ray(q)
+	return hit.is_empty()
+
+
+# ------------------------------------------------------------------ melee
+func _start_melee_attack() -> void:
+	windup_kind = "melee"
+	state = "windup"
+	state_t = 0.0
+	state_dur = windup
+	double_pending = double_strike and not _second_hit_active
+	attack_scale = 0.72 if _second_hit_active else 1.0
+	_second_hit_active = false
+	model.cancel_attack()
+	model.set_spin(false)
+	model.play_attack(3 if (is_leader or role == "bruiser") else 0, windup + recover + 0.05)
+
+
+var _second_hit_active: bool = false
+var windup_kind: String = "melee"
+
+
+func _resolve_melee() -> void:
+	state = "recover"
+	state_t = 0.0
+	state_dur = recover
+	cooldown_t = cooldown * randf_range(0.9, 1.15)
+	if target == null or not is_instance_valid(target) or target.dead or target.get("downed") == true:
+		Audio.sfx("swing_light", 0.8, -12.0)
+		return
+	var to: Vector3 = target.global_position - global_position
+	to.y = 0.0
+	var d: float = to.length()
+	var in_arc: bool = true
+	if attack_arc < 300.0 and d > 0.25:
+		in_arc = rad_to_deg(forward().angle_to(to.normalized())) <= attack_arc * 0.5 + 22.0
+	if d <= attack_range + 0.55 and in_arc and _has_line_of_sight(target):
+		var raw: float = float(stats.get("damage", 8)) * attack_scale * randf_range(0.9, 1.12)
+		var knock: float = (7.5 if (is_leader or role == "bruiser") else 4.2) * attack_scale
+		var stun: float = 0.28 if (is_leader or role == "bruiser") else 0.1
+		_deal_to_target(raw, knock, stun)
+		Audio.sfx("swing_heavy" if (is_leader or role == "bruiser") else "swing_light", randf_range(0.8, 0.95), -8.0)
+	else:
+		Audio.sfx("swing_light", randf_range(0.75, 0.9), -14.0)
+
+
+func _end_recover() -> void:
+	if double_pending and target != null and is_instance_valid(target) and not target.dead and dist_to_target() <= attack_range + 0.7:
+		double_pending = false
+		_second_hit_active = true
+		windup_kind = "melee"
+		state = "windup"
+		state_t = 0.0
+		state_dur = 0.24
+		model.cancel_attack()
+		model.play_attack(1, 0.24 + recover * 0.7 + 0.05)
+	else:
+		state = "approach"
+		state_t = 0.0
+		double_pending = false
+
+
+func _deal_to_target(raw: float, knock: float, stun: float) -> void:
+	if target == null or not is_instance_valid(target) or target.dead:
+		return
+	var dealt: float = target.take_damage(raw, global_position, knock, {"stun": stun})
+	if dealt > 0.0:
+		Fx.hit(battle, target.chest_pos(), Color(1.0, 0.5, 0.38), is_leader or role == "bruiser")
+		Fx.damage_number(battle, target.head_pos() + Vector3(0, 0.1, 0), int(round(dealt)), Color(1.0, 0.5, 0.42))
+
+
+# ------------------------------------------------------------------ ranged
+func _start_ranged_attack() -> void:
+	windup_kind = "ranged"
+	state = "windup"
+	state_t = 0.0
+	state_dur = windup
+	model.cancel_attack()
+	model.play_attack(1, windup + recover + 0.05)
+	Audio.sfx("swing_light", 1.2, -10.0)
+
+
+func _spawn_projectile(from_pos: Vector3, toward: Vector3, dmg: float, spd: float) -> void:
+	var p := DodgeballProjectile.new()
+	battle.add_child(p)
+	p.setup(battle, from_pos, toward, spd, dmg, 2.8, "enemy")
+	Audio.sfx("throw", randf_range(0.92, 1.08), -6.0)
+
+
+func _fire_at_target() -> void:
+	if target == null or not is_instance_valid(target) or target.dead:
+		return
+	var from_pos: Vector3 = chest_pos() + forward() * 0.7
+	var aim: Vector3 = target.chest_pos() + Vector3(target.velocity.x, 0, target.velocity.z) * 0.22
+	_spawn_projectile(from_pos, aim, float(stats.get("damage", 8)) * 0.95, projectile_speed)
+	state = "recover"
+	state_t = 0.0
+	state_dur = recover
+	cooldown_t = cooldown * randf_range(0.9, 1.15)
+
+
+# ------------------------------------------------------------------ leader abilities
+func _start_ability() -> void:
+	active_ability = str(abilities[ability_index % abilities.size()])
+	ability_index += 1
+	ability_cd_t = ability_cd * randf_range(0.88, 1.12)
+	state = "ability_windup"
+	state_t = 0.0
+	ability_target_pos = target.global_position if (target != null and is_instance_valid(target)) else global_position
+	_cleanup_telegraph()
+	dust_t = 0.0
+	match active_ability:
+		"slam":
+			state_dur = 0.95
+			telegraph_node = Fx.telegraph_ring(battle, global_position, SLAM_RADIUS, state_dur, Color(1.0, 0.25, 0.2))
+			battle.add_danger_zone({"kind": "circle", "pos": Vector3(global_position.x, 0, global_position.z), "radius": SLAM_RADIUS, "until": battle.battle_time + state_dur, "source": self})
+			model.cancel_attack()
+			model.play_attack(3, state_dur + 0.2)
+			Audio.sfx("roar", 0.9, -3.0)
+		"charge":
+			state_dur = 0.72
+			var dir: Vector3 = ability_target_pos - global_position
+			dir.y = 0.0
+			if dir.length() < 0.2:
+				dir = forward()
+			charge_dir = dir.normalized()
+			var endp: Vector3 = global_position + charge_dir * CHARGE_DIST
+			telegraph_node = Fx.telegraph_line(battle, global_position, endp, 1.9, state_dur, Color(1.0, 0.25, 0.2))
+			battle.add_danger_zone({"kind": "lane", "from": Vector3(global_position.x, 0, global_position.z), "to": Vector3(endp.x, 0, endp.z), "radius": 1.2, "until": battle.battle_time + state_dur + 0.75, "source": self})
+			model.cancel_attack()
+			model.play_attack(3, state_dur + 0.2)
+			Audio.sfx("roar", 1.05, -3.0)
+		"volley":
+			state_dur = 0.55
+			model.cancel_attack()
+			model.play_attack(1, state_dur + 0.2)
+			Audio.sfx("roar", 1.15, -5.0)
+		_:
+			state_dur = 0.6
+	model.set_locomotion(0.0)
+
+
+func _execute_ability() -> void:
+	_cleanup_telegraph()
+	match active_ability:
+		"slam":
+			_do_slam()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.62
+		"charge":
+			state = "charging"
+			state_t = 0.0
+			state_dur = CHARGE_DIST / (speed * CHARGE_SPEED_MULT)
+			charge_start = global_position
+			charge_prev = global_position
+			charge_hit.clear()
+			Audio.sfx("dash", 0.7, 0.0)
+		"volley":
+			_do_volley()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.45
+		_:
+			state = "approach"
+
+
+func _do_slam() -> void:
+	var raw: float = float(stats.get("damage", 12)) * 1.55
+	var center: Vector3 = global_position
+	Fx.ring(battle, center, SLAM_RADIUS + 0.4, Color(1.0, 0.38, 0.25), 0.5, 0.15)
+	Fx.ring(battle, center, SLAM_RADIUS * 0.62, Color(1.0, 0.82, 0.4), 0.36, 0.3)
+	Fx.burst(battle, center + Vector3(0, 0.25, 0), Color(1.0, 0.65, 0.3), 16, 5.0, 0.34, "fx_spark", 0.55)
+	Audio.sfx("slam", 1.0, 0.0)
+	battle.add_shake(0.75)
+	var victims: Array = [battle.player]
+	victims.append_array(get_tree().get_nodes_in_group("allies"))
+	for v in victims:
+		if not is_instance_valid(v) or v.dead or v.get("downed") == true:
+			continue
+		var to: Vector3 = v.global_position - center
+		to.y = 0.0
+		if to.length() <= SLAM_RADIUS + float(v.radius) * 0.4:
+			v.take_damage(raw, center, 11.0, {"stun": 0.4})
+			Fx.hit(battle, v.chest_pos(), Color(1.0, 0.45, 0.3), true)
+			Fx.damage_number(battle, v.head_pos() + Vector3(0, 0.1, 0), int(round(raw)), Color(1.0, 0.45, 0.35))
+
+
+func _do_volley() -> void:
+	var base_dir: Vector3 = ability_target_pos - chest_pos()
+	base_dir.y = 0.0
+	if base_dir.length() < 0.5:
+		base_dir = forward()
+	base_dir = base_dir.normalized()
+	var count: int = 5
+	var dmg: float = float(stats.get("damage", 10)) * 0.72
+	for i in range(count):
+		var ang: float = deg_to_rad(-36.0 + i * 18.0)
+		var d: Vector3 = base_dir.rotated(Vector3.UP, ang)
+		var aim: Vector3 = chest_pos() + d * 9.0
+		aim.y = 1.05
+		_spawn_projectile(chest_pos() + d * 0.7, aim, dmg, 12.5)
+	Fx.burst(battle, chest_pos(), Color(1.0, 0.7, 0.4), 8, 1.6, 0.28, "fx_spark", 0.4)
+	battle.add_shake(0.2)
+
+
+func _charge_contact_check() -> void:
+	var check_list: Array = [battle.player]
+	check_list.append_array(get_tree().get_nodes_in_group("allies"))
+	for v in check_list:
+		if not is_instance_valid(v) or v.dead or v.get("downed") == true:
+			continue
+		var vid: int = v.get_instance_id()
+		if charge_hit.has(vid):
+			continue
+		var vp: Vector3 = Vector3(v.global_position.x, 0, v.global_position.z)
+		var closest: Vector3 = Geometry3D.get_closest_point_to_segment(vp, Vector3(charge_prev.x, 0, charge_prev.z), Vector3(global_position.x, 0, global_position.z))
+		if closest.distance_to(vp) <= 1.25 + float(v.radius) * 0.5:
+			charge_hit[vid] = true
+			var raw: float = float(stats.get("damage", 12)) * 1.35
+			v.take_damage(raw, charge_prev, 10.0, {"stun": 0.3})
+			Fx.hit(battle, v.chest_pos(), Color(1.0, 0.5, 0.3), true)
+			Fx.damage_number(battle, v.head_pos() + Vector3(0, 0.1, 0), int(round(raw)), Color(1.0, 0.45, 0.35))
+			battle.add_shake(0.45)
+	charge_prev = global_position
+	if global_position.distance_to(charge_start) > CHARGE_DIST + 0.5:
+		_end_charge()
+
+
+func _end_charge() -> void:
+	if state != "charging":
+		return
+	state = "recover"
+	state_t = 0.0
+	state_dur = 0.5
+	model.cancel_attack()
+	Fx.ring(battle, global_position, 2.0, Color(0.9, 0.8, 0.65), 0.3, 0.3)
+
+
+# ------------------------------------------------------------------ damage / death
+func take_damage(amount: float, from_pos: Vector3, knock_force: float = 0.0, opts: Dictionary = {}) -> float:
+	var dealt: float = super.take_damage(amount, from_pos, knock_force, opts)
+	if dealt > 0.0 and not dead and not summoned and summon_threshold > 0.0 and hp <= max_hp * summon_threshold:
+		_do_summon()
+	return dealt
+
+
+func _do_summon() -> void:
+	summoned = true
+	var add_arch: String = str(stats.get("summon_arch", "hall_monitor"))
+	Audio.sfx("roar", 0.8, -1.0)
+	Fx.ring(battle, global_position, 4.0, Color(0.8, 0.35, 0.95), 0.6, 0.15)
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.7, 0), "BACKUP!", Color(1.0, 0.72, 0.35), 0.0045, 1.0, 0.3)
+	battle.summon_adds(self, add_arch, 3)
+
+
+func _cancel_attack_and_telegraph() -> void:
+	model.cancel_attack()
+	_cleanup_telegraph()
+	if state == "ability_windup" or state == "charging":
+		battle.remove_zones_from(self)
+		state = "approach"
+		state_t = 0.0
+
+
+func _cleanup_telegraph() -> void:
+	if is_instance_valid(telegraph_node):
+		telegraph_node.queue_free()
+	telegraph_node = null
+
+
+func on_death(from_pos: Vector3, opts: Dictionary) -> void:
+	if dead:
+		return
+	_cleanup_telegraph()
+	battle.remove_zones_from(self)
+	model.set_spin(false)
+	super.on_death(from_pos, opts)

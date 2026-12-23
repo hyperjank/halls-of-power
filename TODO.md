@@ -1,0 +1,61 @@
+# TODO — HALLS OF POWER
+
+Prioritized backlog. Check items off as they are verified in real runs, not when code merely compiles.
+
+## P0 — Finish the current verification & ship sweep
+
+- [x] Complete `tests/CampaignTest.tscn` rerun (`/tmp/campaign5.log`) after the LOS / doorway-routing / camera-header / ending-refresh fixes: confirm `CAMPAIGN_ENDING shown` with populated report card, `campaign_ending.png` overwritten, 12/12 territories, no script errors or stalls. Record numbers in `DEVELOPMENT.md` → Latest verification.
+- [x] Re-run `tests/FlowTest.tscn` after the LOS/routing/camera-header changes (routing adds a few seconds to Room 1A) and re-check `flow_02_battle.png` + `flow_03_result.png`.
+- [x] Re-run `tests/UiFlowTest.tscn` after the EndingScreen loadout/font tweak (PASS). `tests/InputTest.tscn` last passed after the health-bar/LOS HUD changes.
+- [x] Delete the test save (`Game.delete_save()` / `~/.local/share/godot/app_userdata/HALLS OF POWER/save_campaign.json`) and capture a clean title screenshot ("NO SAVE YET") as `ui_title.png`; keep the saved-title shot as `ui_title_with_save.png`.
+- [x] Curate `screenshots/`: delete `_*.png`, `camdebug_*.png`, `hud_clash.png` (use `battle_rm101_clash.png`), `campaign_defeat_little_yard.png.png`, `campaign_timeout*`, `flow_*` intermediate if not needed; keep arena_*, ui_*, input_*, flow_*, campaign_ending/final_map, battle_rm101_clash.
+- [ ] `git add -A && git commit` the complete project (local commit prepared; remote destination awaiting owner's chosen name/visibility) (README, docs, DEVELOPMENT, TODO, scripts, data, tools, tests, curated screenshots).
+
+## P1 — Stability & feel
+
+- [ ] General enemy obstacle avoidance: replace beeline + single-layout autopilot waypoints with navmesh or cheap detour steering so enemies never idle against a dividing wall and future multi-room arenas work without special cases. (Currently LOS blocks hitting through walls, so an enemy on the wrong side waits for the player; the autopilot routes Room 1A through doorways.)
+- [ ] Move doorway/waypoint data out of `Player._ai_route_dir()` into arena/layout metadata (e.g. `routes` dictionary returned by `ArenaBuilder`) so the autopilot generalizes when new multi-room layouts are added.
+- [ ] Inventory QoL: "Sell all commons/uncommons", sort by power, bag capacity indicator. Bag reaches ~100 items after a full campaign when buying lockers every battle.
+- [ ] Late-game difficulty: the post-tune campaign run was cleared 12/12 with zero defeats by the autopilot at level ≈ territory level. Add difficulty modes (Recess / Detention / Principal's Office) via enemy HP/damage/XP multipliers, and slightly raise late-leader add pressure if playtesters find it easy.
+- [ ] Camera clipping into non-colliding decoration (desks, tables, easels): cosmetically ugly when backing into furniture. Consider a small sphere overlap to fade or push camera, or give large desks thin low colliders that don't block actors.
+- [ ] Player neutral-pose weapon visibility: weapon reads well during swings but hangs partly behind the shoulder when idle. Consider a slightly outward rest pose and check a rear-camera screenshot.
+- [ ] First-visit map hint (click open node, Tab = gear) for players who skip reading the sidebar; the legend covers it but a one-time callout would help.
+- [ ] Skirmish reward/reason tooltip on held nodes; currently "SKIRMISH (REPLAY)" + sidebar reward line with "(skirmish 35%)".
+
+## P2 — Content & campaign depth
+
+- [ ] Territory-specific tactical gimmicks: cafeteria tables as cover, gym dodgeballs as hazards, computer-lab alarm spawning prefects, science-lab slip zones, art-room paint slicks, etc. Most arenas are currently "same combat, different layout + leader abilities".
+- [ ] Alternate mid-bosses per faction (reuse leader kits with different ability sets) for Skirmish variety and chapter escalation.
+- [ ] Pre-battle intel roster: list enemy archetypes/counts and boss abilities in the side panel or result of "intel" so players can prepare gear.
+- [ ] More build identity: unique legendary bases with special stat packages (e.g. hallpass with +HYPE, encyclopedia with big arc, plunger with lifesteal) beyond the existing random affix rolls.
+- [ ] Chapter-specific guaranteed loot in first-clear rewards at a minimum rarity; verify tier caps by grade.
+- [ ] Second save slot / New Game+ (keep gear, reset ownership) once larger content exists.
+
+## P3 — Polish & infrastructure
+
+- [ ] Headless logic tests (no display) for GameData/Game: rarity weights sum, all bases/affix refs resolve, every encounter references valid archetypes, every territory layout has an ArenaBuilder branch, XP curve monotonic, save migration.
+- [ ] Settings overlay: music/SFX volume, fullscreen/windowed, key bindings reference; options persisted beside the save.
+- [ ] Export preset + Linux build script if export templates become available; `run.sh` currently launches the Godot binary.
+- [ ] Object pooling only if enemy counts rise to 60+; 20–30 active with FX runs comfortably.
+- [ ] Extra set dressing for library centre and lobby walls (banners/student art) and auditorium backdrop.
+- [ ] Remove the benign anchor warning noise by replacing `UIKit.full_rect(self)` + `size = Vector2(640,360)` with plain `position/size` where appropriate.
+
+## Done (verified)
+
+- [x] Full 12-territory campaign cleared by autopilot **0 defeats** after the 2-ally / Little Playground / XP-curve tune (302 s real at 2×, final level 16; `/tmp/campaign4.log`); first post-balance run had 1 defeat and uncovered the early-game spike.
+- [x] Real ending card shown after final victory; `EndingScreen.refresh()` fixed stale zero stats/loadout (verified populated via `UiFlowTest` and visually).
+- [x] Ending-card suppression bug (`ending_seen` set on capture) fixed via `campaign_cleared`; resume-ending path covers quitting during the ending.
+- [x] `record_battle_stats` now increments `victories`; ending "BATTLES WON" is real.
+- [x] FX level-up timer lambdas removed (no `Lambda capture ... freed` errors in campaign run 4/5).
+- [x] Manual-input test for mouse look, WASD, light/heavy/dash/special/snack, ESC pause, TAB inventory, hit registration passes.
+- [x] Title Continue round-trip, ending → keep playing → map, Mystery Locker purchase + equip popup, inventory open/close verified.
+- [x] Camera no longer parks inside the wall header above Room 1A doorways: doorway headers are real colliders; verified with `CameraDebug` (arm shortens 5.4 → ~4.3 m, clear view).
+- [x] Autopilot routes through lobby/classroom doorways in Room 1A and now fights inside the classroom instead of swinging at a wall (`battle_rm101_clash.png`).
+- [x] Melee and special hits use wall line-of-sight; enemy melee, leader ability starts, ranged attacks and health-bar anchors already did. No more hitting through solid walls.
+- [x] Enemy health bars above damaged enemies/leaders, hidden when occluded by a wall.
+- [x] Base allies 2 (cap 5), Little Playground waves 2/3 softened, Captain Chad hp 220/dmg 14, XP curve 160 + 170·(L−1), loot chance ×~0.75.
+- [x] Admin reception-counter collision removed after a ranged enemy boxed itself into the U-shape.
+- [x] Ceiling-sky gap fixed in classroom_wing lobby and hallway atrium; all 12 arenas visually QA'd.
+- [x] Result screen compaction (buttons no longer clipped); first-chapter false overlay removed.
+- [x] Deterministic asset rebuild verified: `tools/build_assets.sh` exit 0 and every asset hash unchanged.
+- [x] `README.md`, `DEVELOPMENT.md`, `TODO.md`, `docs/ARCHITECTURE.md`, `docs/ASSET_PIPELINE.md`, `run.sh`, `tools/build_assets.sh`, `.gitignore`, `.gdignore` files.

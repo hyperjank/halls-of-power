@@ -1,0 +1,690 @@
+class_name Player
+extends Actor
+## Third-person player controller: camera-relative movement, dash, 3-hit light combo,
+## heavy crowd-breaker, HYPE-powered Hall Storm special, snacks, weapon-driven stats and
+## an optional autopilot used for automated playtests and demo capture.
+
+const LIGHT_DUR := [0.33, 0.33, 0.43]
+const LIGHT_MULT := [1.0, 1.06, 1.32]
+const LIGHT_KNOCK := [1.0, 1.1, 1.75]
+const LIGHT_ARC_BONUS := [0.0, 6.0, 26.0]
+const LIGHT_REACH_BONUS := [0.0, 0.05, 0.18]
+const HEAVY_MULT := 2.05
+const SPECIAL_DUR := 1.15
+const SPECIAL_PULSE_TIMES := [0.18, 0.52, 0.86]
+const SPECIAL_RADIUS := 4.4
+const SPECIAL_PULSE_MULT := 0.92
+
+enum Atk { NONE, LIGHT, HEAVY, SPECIAL }
+
+var stats: Dictionary = {}
+var autoplay: bool = false
+
+# camera
+var camera_rig: Node3D
+var cam_arm: SpringArm3D
+var cam: Camera3D
+var cam_yaw: float = 0.0
+var cam_pitch: float = 0.28
+var cam_dist: float = 5.4
+
+# attack state
+var atk_state: int = Atk.NONE
+var atk_t: float = 0.0
+var atk_dur: float = 0.3
+var atk_hit_time: float = 0.12
+var atk_hit_done: bool = false
+var atk_style: int = 0
+var atk_pulses_done: int = 0
+var combo_next: int = 0
+var combo_window_t: float = 0.0
+var atk_queued: String = ""
+var atk_buffer_t: float = 0.0
+
+# movement abilities
+var dash_t: float = 0.0
+var dash_cd: float = 0.0
+var dash_dir: Vector3 = Vector3.ZERO
+var dash_fx_t: float = 0.0
+var heal_cd: float = 0.0
+var snacks_left: int = 1
+var hype: float = 0.0
+
+# autoplay
+var _ai_t: float = 0.0
+var _ai_heavy_cd: float = 0.0
+var _ai_dash_cd: float = 0.0
+var _ai_move: Vector3 = Vector3.ZERO
+var _ai_light: bool = false
+var _ai_heavy: bool = false
+var _ai_special: bool = false
+var _ai_dash: bool = false
+var _ai_heal: bool = false
+var _ai_interact: bool = false
+var _ai_strafe_sign: float = 1.0
+var _ai_strafe_t: float = 0.0
+
+
+func setup_player(p_battle, p_autoplay: bool = false) -> void:
+	battle = p_battle
+	autoplay = p_autoplay
+	stats = Game.get_stats()
+	team = "player"
+	model_scale = 1.0
+	radius = 0.4
+	max_hp = float(stats.max_hp)
+	hp = max_hp
+	snacks_left = int(stats.snacks)
+	defense_reduction = float(stats.damage_reduction)
+	knock_resist = 0.55
+	invuln_after = 0.22
+	setup_actor("player", "player", 1.0, str(stats.weapon_model), 0.4)
+	_build_camera()
+	Game.stats_changed.connect(_on_stats_changed)
+
+
+func _build_camera() -> void:
+	camera_rig = Node3D.new()
+	camera_rig.name = "CameraRig"
+	camera_rig.top_level = true
+	battle.add_child(camera_rig)
+	cam_arm = SpringArm3D.new()
+	cam_arm.spring_length = cam_dist
+	cam_arm.margin = 0.2
+	cam_arm.collision_mask = 1
+	cam_arm.add_excluded_object(get_rid())
+	var sph := SphereShape3D.new()
+	sph.radius = 0.24
+	cam_arm.shape = sph
+	cam_arm.rotation.x = -cam_pitch
+	camera_rig.add_child(cam_arm)
+	cam = Camera3D.new()
+	cam.fov = 60.0
+	cam.near = 0.08
+	cam.far = 140.0
+	cam.current = true
+	cam_arm.add_child(cam)
+	_update_camera(0.0)
+
+
+func _update_camera(_delta: float) -> void:
+	if camera_rig == null:
+		return
+	var target_pos: Vector3 = global_position + Vector3(0, 1.55 + 0.12 * model_scale, 0)
+	camera_rig.global_position = target_pos
+	camera_rig.rotation.y = cam_yaw
+	cam_arm.rotation.x = -cam_pitch
+	cam_arm.spring_length = cam_dist
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if dead or battle == null or not battle.allow_player_camera():
+		return
+	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+		cam_yaw -= event.relative.x * 0.0031
+		cam_pitch = clampf(cam_pitch + event.relative.y * 0.0024, 0.06, 0.62)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			cam_dist = clampf(cam_dist - 0.5, 3.6, 7.4)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			cam_dist = clampf(cam_dist + 0.5, 3.6, 7.4)
+
+
+func _on_stats_changed() -> void:
+	if dead or battle == null:
+		return
+	var old_max: float = max_hp
+	stats = Game.get_stats()
+	max_hp = float(stats.max_hp)
+	if max_hp > old_max:
+		hp += (max_hp - old_max)  # bonus max health arrives filled
+	hp = clampf(hp, 1.0, max_hp)
+	defense_reduction = float(stats.damage_reduction)
+	snacks_left = min(snacks_left, int(stats.snacks))
+	if model != null:
+		model.set_weapon(str(stats.weapon_model))
+
+
+# ------------------------------------------------------------------ main loop
+func _physics_process(delta: float) -> void:
+	if dead or battle == null:
+		return
+	tick_timers(delta)
+	dash_cd = maxf(0.0, dash_cd - delta)
+	heal_cd = maxf(0.0, heal_cd - delta)
+	combo_window_t = maxf(0.0, combo_window_t - delta)
+	atk_buffer_t = maxf(0.0, atk_buffer_t - delta)
+	_ai_heavy_cd = maxf(0.0, _ai_heavy_cd - delta)
+	_ai_dash_cd = maxf(0.0, _ai_dash_cd - delta)
+	if combo_window_t <= 0.0 and atk_state == Atk.NONE:
+		combo_next = 0
+
+	# HYPE slowly regenerates; hits and kills refill it much faster.
+	if atk_state != Atk.SPECIAL:
+		hype = minf(float(stats.hype_max), hype + float(stats.hype_regen) * 0.55 * delta)
+
+	# ---- gather inputs
+	var move_dir := Vector3.ZERO
+	var in_light := false
+	var in_heavy := false
+	var in_special := false
+	var in_dash := false
+	var in_heal := false
+	var in_interact := false
+	if autoplay:
+		_ai_think(delta)
+		move_dir = _ai_move
+		in_light = _ai_light
+		in_heavy = _ai_heavy
+		in_special = _ai_special
+		in_dash = _ai_dash
+		in_heal = _ai_heal
+		in_interact = _ai_interact
+	else:
+		var iv := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		if iv.length() > 0.08:
+			move_dir = Vector3(iv.x, 0, iv.y).rotated(Vector3.UP, cam_yaw)
+			if move_dir.length() > 1.0:
+				move_dir = move_dir.normalized()
+		in_light = Input.is_action_just_pressed("attack")
+		in_heavy = Input.is_action_just_pressed("heavy_attack")
+		in_special = Input.is_action_just_pressed("special_attack")
+		in_dash = Input.is_action_just_pressed("dash")
+		in_heal = Input.is_action_just_pressed("heal")
+		in_interact = Input.is_action_just_pressed("interact")
+
+	if in_light:
+		atk_buffer_t = 0.24
+		atk_queued = "light"
+	if in_heavy:
+		atk_buffer_t = 0.26
+		atk_queued = "heavy"
+	if in_interact:
+		battle.try_collect_nearest(self)
+	if in_heal:
+		_try_snack()
+
+	# ---- dash (cancels light/heavy, not the special)
+	if dash_t > 0.0:
+		dash_t -= delta
+		move_actor(delta, dash_dir * 17.5, 90.0)
+		set_facing_dir(dash_dir, delta, 25.0)
+		model.set_locomotion(1.2)
+		dash_fx_t -= delta
+		if dash_fx_t <= 0.0:
+			dash_fx_t = 0.05
+			Fx.burst(battle, global_position + Vector3(0, 0.9, 0), Color(0.6, 0.95, 1.0), 1, 0.6, 0.5, "fx_glow", 0.22)
+		_update_camera(delta)
+		return
+	if in_dash and dash_cd <= 0.0 and atk_state != Atk.SPECIAL:
+		_start_dash(move_dir)
+		_update_camera(delta)
+		return
+	if in_special and atk_state != Atk.SPECIAL:
+		if hype + 0.01 >= float(stats.special_cost):
+			_start_special()
+		else:
+			if battle.hud != null:
+				battle.hud.deny_hype()
+			Audio.sfx("ui_back", 1.0, -6.0)
+
+	# ---- attack state machine
+	match atk_state:
+		Atk.NONE:
+			if atk_buffer_t > 0.0:
+				if atk_queued == "heavy":
+					_start_heavy()
+				elif atk_queued == "light":
+					_start_light()
+		Atk.LIGHT, Atk.HEAVY:
+			atk_t += delta
+			# soft auto-aim during the swing
+			var aim := _nearest_enemy(4.2, true)
+			if aim != null and atk_t < atk_hit_time:
+				face_point(aim.global_position, delta, 10.0)
+			if not atk_hit_done and atk_t >= atk_hit_time:
+				_execute_melee_hit()
+			if atk_t >= atk_dur:
+				atk_state = Atk.NONE
+				if atk_buffer_t > 0.0:
+					if atk_queued == "heavy":
+						_start_heavy()
+					elif atk_queued == "light":
+						_start_light()
+		Atk.SPECIAL:
+			atk_t += delta
+			if atk_pulses_done < SPECIAL_PULSE_TIMES.size() and atk_t >= float(SPECIAL_PULSE_TIMES[atk_pulses_done]):
+				_special_pulse()
+				atk_pulses_done += 1
+			if atk_t >= atk_dur:
+				atk_state = Atk.NONE
+				model.set_spin(false)
+
+	# ---- locomotion
+	var speed: float = float(stats.move_speed)
+	var speed_mult: float = 1.0
+	if atk_state == Atk.LIGHT:
+		speed_mult = 0.34
+	elif atk_state == Atk.HEAVY:
+		speed_mult = 0.0
+	elif atk_state == Atk.SPECIAL:
+		speed_mult = 0.56
+	var desired := Vector3.ZERO
+	if stun_t > 0.0:
+		desired = Vector3.ZERO
+	else:
+		desired = move_dir * speed * speed_mult
+		if atk_state == Atk.NONE and move_dir.length() > 0.05:
+			set_facing_dir(move_dir, delta, 15.0)
+	move_actor(delta, desired, 42.0)
+	var actual_speed: float = Vector2(velocity.x, velocity.z).length()
+	model.set_locomotion(clampf(actual_speed / 5.8, 0.0, 1.25))
+	_update_camera(delta)
+	if autoplay and not dead:
+		# keep the camera trailing behind the player for readable demo footage
+		cam_yaw = lerp_angle(cam_yaw, rotation.y, clampf(delta * 2.2, 0.0, 1.0))
+
+
+func _start_dash(move_dir: Vector3) -> void:
+	dash_dir = move_dir.normalized() if move_dir.length() > 0.1 else forward()
+	dash_t = 0.19
+	dash_cd = 0.78
+	dash_fx_t = 0.0
+	invuln_t = maxf(invuln_t, 0.3)
+	if atk_state == Atk.LIGHT or atk_state == Atk.HEAVY:
+		atk_state = Atk.NONE
+		model.cancel_attack()
+	model.set_locomotion(1.2)
+	Audio.sfx("dash", 1.0, -2.0)
+	Fx.ring(battle, global_position, 1.4, Color(0.55, 0.95, 1.0), 0.25, 0.3)
+
+
+func _try_snack() -> void:
+	if heal_cd > 0.0:
+		return
+	if hp >= max_hp - 0.5:
+		if battle.hud != null:
+			battle.hud.game_message("ALREADY AT FULL HEALTH")
+		return
+	if snacks_left <= 0:
+		Audio.sfx("ui_back", 1.0, -4.0)
+		if battle.hud != null:
+			battle.hud.game_message("OUT OF SNACKS!  (Cafeteria gives +1 per battle)")
+		return
+	var amount: float = minf(max_hp - hp, max_hp * 0.36)
+	snacks_left -= 1
+	heal_cd = 1.0
+	hp += amount
+	Fx.heal(battle, global_position)
+	Fx.damage_number(battle, head_pos() + Vector3(0, 0.25, 0), "+%d" % int(round(amount)), Color(0.55, 1.0, 0.6), true)
+	Audio.sfx("heal", 1.0, -2.0)
+
+
+# ------------------------------------------------------------------ attacks
+func _start_light() -> void:
+	if combo_window_t <= 0.0:
+		combo_next = 0
+	var idx: int = combo_next
+	combo_next = (combo_next + 1) % 3
+	combo_window_t = 0.95
+	atk_state = Atk.LIGHT
+	atk_style = idx
+	atk_t = 0.0
+	atk_hit_done = false
+	atk_queued = ""
+	atk_buffer_t = 0.0
+	var rate: float = maxf(0.55, float(stats.attack_rate))
+	atk_dur = maxf(0.15, float(LIGHT_DUR[idx]) / rate)
+	atk_hit_time = atk_dur * (0.41 if idx < 2 else 0.45)
+	_snap_to_target(4.8)
+	model.cancel_attack()
+	model.set_spin(false)
+	model.play_attack(idx, atk_dur)
+	Audio.sfx("swing_light", 1.0 + idx * 0.06, -5.0)
+
+
+func _start_heavy() -> void:
+	atk_state = Atk.HEAVY
+	atk_style = 3
+	atk_t = 0.0
+	atk_hit_done = false
+	atk_queued = ""
+	atk_buffer_t = 0.0
+	var rate: float = maxf(0.55, float(stats.attack_rate))
+	atk_dur = maxf(0.36, 0.64 / rate)
+	atk_hit_time = atk_dur * 0.53
+	_snap_to_target(4.0)
+	model.cancel_attack()
+	model.set_spin(false)
+	model.play_attack(3, atk_dur)
+	Audio.sfx("swing_heavy", 1.0, -3.0)
+	battle.add_shake(0.1)
+
+
+func _start_special() -> void:
+	var cost: float = float(stats.special_cost)
+	hype = maxf(0.0, hype - cost)
+	atk_state = Atk.SPECIAL
+	atk_t = 0.0
+	atk_dur = SPECIAL_DUR
+	atk_pulses_done = 0
+	atk_queued = ""
+	atk_buffer_t = 0.0
+	model.cancel_attack()
+	model.set_spin(true)
+	Audio.sfx("special", 1.0, 0.0)
+	battle.add_shake(0.4)
+	if battle.hud != null:
+		battle.hud.flash_gold()
+	Fx.ring(battle, global_position, SPECIAL_RADIUS, Color(1.0, 0.82, 0.35), 0.5, 0.2)
+
+
+func _snap_to_target(max_dist: float) -> void:
+	if autoplay:
+		return
+	var t := _nearest_enemy(max_dist, true)
+	if t == null:
+		return
+	var to: Vector3 = t.global_position - global_position
+	to.y = 0
+	if to.length() > 0.05:
+		rotation.y = atan2(-to.x, -to.z)
+		facing_yaw = rotation.y
+
+
+func _nearest_enemy(max_dist: float = 999.0, prefer_front: bool = false) -> Node3D:
+	if battle == null:
+		return null
+	var best: Node3D = null
+	var best_score: float = INF
+	var f: Vector3 = forward()
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var to: Vector3 = e.global_position - global_position
+		to.y = 0.0
+		var d: float = to.length()
+		if d > max_dist:
+			continue
+		var score: float = d
+		if prefer_front and d > 0.1:
+			var ang: float = f.angle_to(to.normalized())
+			if ang > deg_to_rad(115.0):
+				score += 2.5
+			score += ang * 0.8
+		if e.get("is_leader"):
+			score -= 0.6
+		if score < best_score:
+			best_score = score
+			best = e
+	return best
+
+
+func _execute_melee_hit() -> void:
+	atk_hit_done = true
+	if atk_state == Atk.LIGHT:
+		var idx: int = atk_style
+		var hits: int = _melee_hit(float(stats.reach) + float(LIGHT_REACH_BONUS[idx]), float(stats.arc) + float(LIGHT_ARC_BONUS[idx]),
+			float(LIGHT_MULT[idx]), float(LIGHT_KNOCK[idx]), false)
+		if hits > 0:
+			Fx.slash(battle, global_position, float(stats.reach) + 0.3, Color(1.0, 0.86, 0.42) if idx < 2 else Color(1.0, 0.62, 0.25), idx == 2)
+			if idx == 2:
+				battle.add_shake(0.28)
+	elif atk_state == Atk.HEAVY:
+		var hits2: int = _melee_hit(float(stats.reach) + 0.85, 360.0, HEAVY_MULT, 2.35, true)
+		Fx.slash(battle, global_position, float(stats.reach) + 1.1, Color(1.0, 0.55, 0.22), true)
+		Fx.ring(battle, global_position, float(stats.reach) + 1.2, Color(1.0, 0.8, 0.4), 0.34, 0.25)
+		battle.add_shake(0.55)
+		Audio.sfx("swing_heavy", 0.85, -2.0)
+		if hits2 > 0:
+			battle.request_hitstop(0.065)
+
+
+func _melee_hit(reach: float, arc_deg: float, mult: float, knock_mult: float, heavy: bool) -> int:
+	var hits: int = 0
+	var origin: Vector3 = global_position
+	var f: Vector3 = forward()
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var from: Vector3 = chest_pos()
+	var enemies: Array = get_tree().get_nodes_in_group("enemies").duplicate()
+	for e in enemies:
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var to: Vector3 = e.global_position - origin
+		to.y = 0.0
+		var d: float = to.length()
+		if d > reach + float(e.radius) + 0.1:
+			continue
+		if arc_deg < 350.0 and d > 0.25:
+			var ang: float = rad_to_deg(f.angle_to(to.normalized()))
+			if ang > arc_deg * 0.5 + 6.0:
+				continue
+		if space != null and not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, e.chest_pos(), 1)).is_empty():
+			continue  # walls block melee
+		hits += _hit_enemy(e, mult, knock_mult, heavy, 0.45 if heavy else 0.16, 0.35 if heavy else 0.0)
+	return hits
+
+
+func _special_pulse() -> void:
+	var hits: int = 0
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var from: Vector3 = chest_pos()
+	var enemies: Array = get_tree().get_nodes_in_group("enemies").duplicate()
+	for e in enemies:
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var to: Vector3 = e.global_position - global_position
+		to.y = 0.0
+		if to.length() > SPECIAL_RADIUS + float(e.radius):
+			continue
+		if space != null and not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, e.chest_pos(), 1)).is_empty():
+			continue
+		hits += _hit_enemy(e, SPECIAL_PULSE_MULT * float(stats.special_power), 1.15, true, 0.3, 0.12, true)
+	Fx.ring(battle, global_position, SPECIAL_RADIUS, Color(1.0, 0.82, 0.35), 0.42, 0.3)
+	Fx.ring(battle, global_position, SPECIAL_RADIUS * 0.72, Color(0.65, 0.95, 1.0), 0.36, 0.35)
+	battle.add_shake(0.36)
+	Audio.sfx("hit_heavy", 0.92, -2.0)
+	if hits > 0:
+		battle.request_hitstop(0.03)
+
+
+## Returns 1 if the hit landed (for combo counters), else 0.
+func _hit_enemy(e, mult: float, knock_mult: float, big: bool, stun: float, guard_break_extra: float, from_special: bool = false) -> int:
+	var crit: bool = randf() < float(stats.crit)
+	var raw: float = float(stats.weapon_damage) * mult * randf_range(0.94, 1.06)
+	if crit:
+		raw *= float(stats.crit_mult)
+	var knock: float = float(stats.knock) * knock_mult * (1.25 if crit else 1.0)
+	var was_alive: bool = not e.dead
+	var opts := {"crit": crit, "stun": stun, "guard_break": float(stats.guard_break) + guard_break_extra}
+	var dealt: float = float(e.take_damage(raw, global_position, knock, opts))
+	if dealt <= 0.0:
+		return 0
+	battle.damage_dealt += dealt
+	var col: Color = Color(1.0, 0.85, 0.35)
+	if crit:
+		col = Color(1.0, 0.52, 0.2)
+	elif not big:
+		col = Color(1.0, 0.95, 0.82)
+	var epos: Vector3 = e.global_position + Vector3(0, 1.55 + randf() * 0.35, 0)
+	Fx.damage_number(battle, epos, int(round(dealt)), col, big, crit)
+	Fx.hit(battle, e.chest_pos() + Vector3(0, 0.15, 0), Color(1.0, 0.9, 0.55) if not crit else Color(1.0, 0.6, 0.3), big, crit)
+	Audio.sfx("crit" if crit else ("hit_heavy" if big else "hit_light"), randf_range(0.95, 1.08), -3.0 if not big else -1.0)
+	if was_alive and e.dead:
+		Audio.sfx("enemy_down" if not e.get("is_leader") else "leader_down", randf_range(0.95, 1.05), -3.0)
+		if not from_special:
+			hype = minf(float(stats.hype_max), hype + 8.0 * float(stats.hype_gain))
+	if not from_special:
+		hype = minf(float(stats.hype_max), hype + 4.0 * float(stats.hype_gain))
+	var ls: float = float(stats.lifesteal)
+	if ls > 0.0 and not dead:
+		hp = minf(max_hp, hp + dealt * ls)
+	if big:
+		battle.add_shake(0.16)
+	battle.register_player_hit()
+	return 1
+
+
+func on_damaged(_dmg: float, _from_pos: Vector3, _opts: Dictionary) -> void:
+	if battle == null:
+		return
+	battle.add_shake(0.3)
+	if battle.hud != null:
+		battle.hud.hurt_flash()
+	Audio.sfx("hurt", 1.0, -3.0)
+
+
+func on_death(from_pos: Vector3, opts: Dictionary) -> void:
+	if dead:
+		return
+	model.set_spin(false)
+	super.on_death(from_pos, opts)
+	if battle != null:
+		battle.on_player_died()
+
+
+# ------------------------------------------------------------------ autopilot
+func _ai_think(delta: float) -> void:
+	_ai_light = false
+	_ai_heavy = false
+	_ai_special = false
+	_ai_dash = false
+	_ai_heal = false
+	_ai_interact = false
+	_ai_move = Vector3.ZERO
+	_ai_t += delta
+	_ai_strafe_t -= delta
+	if _ai_strafe_t <= 0.0:
+		_ai_strafe_t = randf_range(1.2, 2.6)
+		_ai_strafe_sign = 1.0 if randf() < 0.5 else -1.0
+
+	var target = _nearest_enemy(999.0, false)
+	# danger avoidance from leader telegraphs
+	var esc: Vector3 = battle.danger_escape_dir(global_position) if battle != null else Vector3.ZERO
+	if esc.length() > 0.01:
+		_ai_move = esc.normalized()
+		if _ai_dash_cd <= 0.0 and dash_cd <= 0.0 and dash_t <= 0.0:
+			_ai_dash = true
+			_ai_dash_cd = 0.8
+		return
+	if target == null:
+		# regroup near the arena centre / objective while waiting for the next wave
+		var goal: Vector3 = battle.get_objective_point() if battle != null else global_position
+		var to_goal: Vector3 = goal - global_position
+		to_goal.y = 0
+		if to_goal.length() > 2.5:
+			_ai_move = to_goal.normalized()
+		return
+
+	var to_t: Vector3 = target.global_position - global_position
+	to_t.y = 0.0
+	var dist: float = to_t.length()
+	var dir: Vector3 = to_t.normalized() if dist > 0.01 else forward()
+	var reach: float = float(stats.reach) + 0.25
+	var near_count: int = 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(e) and not e.dead and e.global_position.distance_to(global_position) <= SPECIAL_RADIUS - 0.4:
+			near_count += 1
+	var cost: float = float(stats.special_cost)
+	var target_is_leader: bool = bool(target.get("is_leader"))
+
+	# healing
+	if heal_cd <= 0.0 and snacks_left > 0 and hp < max_hp * (0.52 if near_count < 3 else 0.68):
+		_ai_heal = true
+
+	# autopilot only: route through the two doorways of the classroom_wing layout
+	var route: Vector3 = _ai_route_dir(target.global_position)
+	if route.length() > 0.01:
+		_ai_move = route
+		return
+
+	# dash out when badly swarmed
+	if dash_cd <= 0.0 and dash_t <= 0.0 and hp < max_hp * 0.4 and near_count >= 3 and _ai_dash_cd <= 0.0:
+		_ai_dash = true
+		_ai_dash_cd = 1.2
+		_ai_move = (-dir + dir.cross(Vector3.UP) * _ai_strafe_sign).normalized()
+
+	# special when it will hit real value
+	if hype + 0.01 >= cost and atk_state != Atk.SPECIAL:
+		if near_count >= 2 or (near_count >= 1 and hype >= float(stats.hype_max) - 1.0):
+			_ai_special = true
+
+	# heavy attack to break clumps
+	if dist <= reach + 0.5 and _ai_heavy_cd <= 0.0 and atk_state == Atk.NONE:
+		if near_count >= 2 or target_is_leader:
+			_ai_heavy = true
+			_ai_heavy_cd = 2.6
+
+	# keep swinging
+	if dist <= reach + float(target.radius) + 0.35:
+		_ai_light = true
+		# orbit a little so the autopilot doesn't stand inside the boss
+		if dist < 1.5 and target_is_leader:
+			_ai_move = (-dir * 0.55 + dir.cross(Vector3.UP) * _ai_strafe_sign * 0.7).normalized()
+		else:
+			_ai_move = dir * 0.25
+	else:
+		# chase: lead slightly around obstacles (no navmesh, arenas are mostly open)
+		_ai_move = dir
+		if _ai_t > 1.8:
+			_ai_t = 0.0
+	# don't walk into heavy attacks while winding up unless we are mid-combo
+	if atk_state != Atk.NONE and atk_state != Atk.LIGHT:
+		_ai_move *= 0.1
+
+
+# ------------------------------------------------------------------ autopilot routing (classroom_wing only)
+func _ai_zone(z: float) -> int:
+	if z > 3.0:
+		return 0  # lobby / common room
+	if z > -2.0:
+		return 1  # hallway
+	return 2      # classroom
+
+
+## Several arenas are one open room, but classroom_wing has three zones split by walls with
+## doorways (hall opening x[-2.4,2.4] at z=3; side doors x[-6.1,-4.5] / [4.5,6.1] at z=-2).
+## The autopilot takes waypoints through those openings instead of beelining into a wall.
+func _ai_route_dir(tpos: Vector3) -> Vector3:
+	if battle == null:
+		return Vector3.ZERO
+	if str(battle.territory.get("layout", "")) != "classroom_wing":
+		return Vector3.ZERO
+	var p: Vector3 = global_position
+	var pr: int = _ai_zone(p.z)
+	var tr: int = _ai_zone(tpos.z)
+	if pr == tr:
+		return Vector3.ZERO
+	var goal := Vector3.ZERO
+	if pr == 0:
+		if absf(p.x) > 1.6 or p.z < 3.9:
+			goal = Vector3(0.0, 0.0, 4.5)
+		else:
+			goal = Vector3(0.0, 0.0, 2.0)
+	elif pr == 1:
+		if tr == 0:
+			if absf(p.x) > 1.6 or p.z > 2.2:
+				goal = Vector3(0.0, 0.0, 2.0)
+			else:
+				goal = Vector3(0.0, 0.0, 4.4)
+		else:
+			var door_x: float = -5.3 if p.x < 0.0 else 5.3
+			if p.z > -1.2 or absf(p.x - door_x) > 0.7:
+				goal = Vector3(door_x, 0.0, -0.9)
+			else:
+				goal = Vector3(door_x, 0.0, -3.2)
+	else:
+		var door_x2: float = -5.3 if p.x < 0.0 else 5.3
+		if absf(p.x - door_x2) > 0.7 and p.z < -2.4:
+			goal = Vector3(door_x2, 0.0, -3.2)
+		elif tr == 1:
+			goal = Vector3(door_x2, 0.0, -1.0)
+		elif p.z < -1.6:
+			goal = Vector3(door_x2, 0.0, -0.9)
+		else:
+			goal = Vector3(0.0, 0.0, 2.0)
+	var d: Vector3 = goal - p
+	d.y = 0.0
+	if d.length() < 0.05:
+		return Vector3.ZERO
+	return d.normalized()

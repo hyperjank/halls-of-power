@@ -1,0 +1,705 @@
+class_name BattleController
+extends Node3D
+## Tactical layer director: builds the arena, spawns the player / allies / waves, runs the
+## objective + territory-control state, resolves loot and XP, and emits battle_won/lost.
+
+signal battle_won(summary: Dictionary)
+signal battle_lost(summary: Dictionary)
+
+const WAVE_TAUNTS := [
+	"You call that a hall pass?", "Nobody walks out of here looking cool.", "The bell already rang for you.",
+	"Detention is just a room. We have lots of rooms.", "Recess is cancelled. Permanently.",
+	"Hope you brought a permission slip.", "Teachers said to keep it PG. We'll try.",
+	"Pinecrest remembers everyone who ever lost here.", "This hall has a dress code: defeat.",
+	"Last kid who came through here now sharpens our pencils."
+]
+const VICTORY_LINES := {
+	"rm101": "Room 1A is yours. Ms. Petunia would be... concerned.",
+	"east_hall": "The East Hallway reports to you now. Lockers salute.",
+	"little_yard": "Recess is back on the menu.",
+	"cafeteria": "The lunch line answers to a new boss.",
+	"gym": "Home court advantage: acquired.",
+	"art_room": "Your portrait is going on the wall. In paint.",
+	"library": "Quiet, please. The new owner is thinking.",
+	"computer_lab": "Administrator privileges granted.",
+	"science_lab": "Hypothesis confirmed: you are a problem.",
+	"big_yard": "The whole school just saw that.",
+	"admin": "Your permanent record has been... updated.",
+	"auditorium": "The microphone is yours. So is Pinecrest."
+}
+
+var battle_id: String = ""
+var territory_id: String = ""
+var territory: Dictionary = {}
+var encounter_data: Dictionary = {}
+var faction_data: Dictionary = {}
+var faction_color: Color = Color(0.3, 0.5, 0.9)
+var faction_short: String = "RIVALS"
+var level: int = 1
+var grade: int = 1
+var leader_id: String = ""
+var leader_data: Dictionary = {}
+var autoplay: bool = false
+
+var state: String = "intro"
+var waves: Array = []
+var wave_index: int = -1
+var wave_count: int = 0
+var wave_timer: float = 0.0
+var total_units: int = 1
+var kills: int = 0
+var leader_killed: bool = false
+var control_pct: float = 0.0
+var battle_time: float = 0.0
+var damage_dealt: float = 0.0
+var elapsed: float = 0.0
+var xp_gained: int = 0
+var money_gained: int = 0
+var levels_gained: int = 0
+var items_collected: Array = []
+var _spawn_counter: int = 0
+
+var arena_info: Dictionary = {}
+var arena_bounds: Rect2 = Rect2(-10, -10, 20, 20)
+var arena_params: Dictionary = {}
+var player: Player
+var allies: Array = []
+var leader_node: Enemy = null
+var hud: BattleHUD
+var danger_zones: Array = []
+
+var combo_count: int = 0
+var combo_timer: float = 0.0
+var combo_best: int = 0
+var trauma: float = 0.0
+var _hitstop_token: int = 0
+var _hitstop_restore: float = 1.0
+var _ending_started: bool = false
+var _intro_label: String = ""
+
+
+func start(p_territory_id: String, p_autoplay: bool = false) -> void:
+	territory_id = p_territory_id
+	autoplay = p_autoplay
+	territory = GameData.territory(territory_id)
+	encounter_data = GameData.encounter(territory_id)
+	level = int(territory.get("level", 1))
+	grade = int(territory.get("grade", 1))
+	faction_data = GameData.faction(str(territory.get("faction", "")))
+	faction_color = Color(str(faction_data.get("color", "#3f86f0")))
+	faction_short = str(faction_data.get("short", "RIVALS"))
+	leader_id = str(territory.get("leader", ""))
+	waves = encounter_data.get("waves", [])
+	wave_count = waves.size()
+
+	# ---- arena geometry
+	var layout: String = str(territory.get("layout", "classroom_wing"))
+	arena_info = ArenaBuilder.build(self, layout)
+	arena_bounds = arena_info.get("bounds", arena_bounds)
+	arena_params = arena_info.get("params", {})
+	_build_environment()
+	_build_floor_collider()
+
+	# ---- HUD
+	hud = BattleHUD.new()
+	add_child(hud)
+	hud.setup(self)
+
+	# ---- player & allies
+	var pspawn: Vector3 = arena_info.get("player_spawn", Vector3.ZERO)
+	player = Player.new()
+	add_child(player)
+	player.setup_player(self, autoplay)
+	player.global_position = Vector3(pspawn.x, 0.02, pspawn.z)
+	player.rotation.y = 0.0
+	player.cam_yaw = 0.0
+
+	var stats: Dictionary = player.stats
+	var ally_count: int = int(stats.get("allies", 1))
+	var ally_spawns: Array = arena_info.get("ally_spawns", [])
+	for i in range(ally_count):
+		var a := Ally.new()
+		add_child(a)
+		var apos: Vector3 = helper_ally_pos(pspawn, ally_spawns, i)
+		a.setup_ally(self, i, apos)
+		a.died.connect(_noop_ally_died)
+		allies.append(a)
+
+	# ---- unit accounting for territory control
+	total_units = 1
+	for w in waves:
+		for sp in w.get("spawns", []):
+			total_units += int(sp.get("count", 0))
+		if w.has("leader"):
+			total_units += 5
+	total_units = max(1, total_units)
+
+	# ---- signals / music / input
+	Game.level_up.connect(_on_level_up)
+	Audio.play_music(str(encounter_data.get("music", "battle")), 0.8, true)
+	if not autoplay:
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+	var chapter: Dictionary = GameData.grade(grade)
+	_intro_label = str(chapter.get("chapter", "CHAPTER")) + "  //  " + str(chapter.get("title", ""))
+	hud.show_intro(str(territory.get("name", "Battlefield")), _intro_label, str(encounter_data.get("title", "")), faction_color)
+	state = "intro"
+	wave_timer = 2.1
+	wave_index = -1
+	control_pct = 0.0
+
+
+func helper_ally_pos(pspawn: Vector3, ally_spawns: Array, i: int) -> Vector3:
+	if i < ally_spawns.size():
+		return ally_spawns[i]
+	var a: float = -0.6 + float(i) * 0.4
+	return pspawn + Vector3(sin(a) * 2.0, 0, cos(a) * 1.2)
+
+
+func _noop_ally_died(_a) -> void:
+	pass
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+	_hitstop_token += 1
+	if Game.level_up.is_connected(_on_level_up):
+		Game.level_up.disconnect(_on_level_up)
+	call_deferred("_cleanup_mouse")
+
+
+func _cleanup_mouse() -> void:
+	pass
+
+
+func _build_environment() -> void:
+	var env := Environment.new()
+	var sky := Sky.new()
+	var pano := PanoramaSkyMaterial.new()
+	pano.panorama = Assets.tex("sky")
+	sky.sky_material = pano
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.72, 0.76, 0.86)
+	env.ambient_light_energy = 0.5
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.fog_enabled = false
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+
+
+func _build_floor_collider() -> void:
+	var body := StaticBody3D.new()
+	body.name = "FloorBody"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	var b: Rect2 = arena_bounds
+	# a generous slab under the whole arena: walkable top at y = 0
+	shape.size = Vector3(b.size.x + 8.0, 1.0, b.size.y + 8.0)
+	cs.shape = shape
+	cs.position = Vector3(b.position.x + b.size.x * 0.5, -0.5, b.position.y + b.size.y * 0.5)
+	body.add_child(cs)
+	add_child(body)
+
+
+# ------------------------------------------------------------------ main loop
+func _physics_process(delta: float) -> void:
+	if state == "won" or state == "lost":
+		_update_camera_shake(delta)
+		return
+	battle_time += delta
+	elapsed += delta
+	_update_camera_shake(delta)
+	# zones & combo expiry
+	if not danger_zones.is_empty():
+		var kept: Array = []
+		for z in danger_zones:
+			if float(z.get("until", 0.0)) >= battle_time:
+				kept.append(z)
+		danger_zones = kept
+	if combo_timer > 0.0:
+		combo_timer -= delta
+		if combo_timer <= 0.0:
+			combo_count = 0
+
+	match state:
+		"intro":
+			wave_timer -= delta
+			if wave_timer <= 0.0:
+				_next_wave()
+		"between_waves":
+			wave_timer -= delta
+			if wave_timer <= 0.0:
+				_next_wave()
+		"fighting":
+			# keep control readout grounded even if summons or edge cases change totals
+			var done: int = kills + (5 if leader_killed else 0)
+			control_pct = clampf(float(done) / float(max(1, total_units)), 0.0, 0.98)
+			var alive: Array = get_tree().get_nodes_in_group("enemies")
+			if alive.is_empty():
+				if wave_index + 1 >= wave_count:
+					_victory()
+				else:
+					state = "between_waves"
+					wave_timer = 1.55
+					Audio.sfx("ui_confirm", 1.0, -5.0)
+					hud.game_message("AREA CLEAR!  NEXT WAVE INCOMING...", Color(0.75, 1.0, 0.85))
+		_:
+			pass
+
+
+func _update_camera_shake(delta: float) -> void:
+	trauma = maxf(0.0, trauma - delta * 1.8)
+	if not is_instance_valid(player) or player.cam == null:
+		return
+	var sh: float = trauma * trauma
+	if sh > 0.001:
+		player.cam.h_offset = randf_range(-1.0, 1.0) * 0.28 * sh
+		player.cam.v_offset = randf_range(-1.0, 1.0) * 0.22 * sh
+		player.cam.rotation.z = randf_range(-1.0, 1.0) * 0.035 * sh
+	else:
+		player.cam.h_offset = 0.0
+		player.cam.v_offset = 0.0
+		player.cam.rotation.z = 0.0
+
+
+func add_shake(amount: float) -> void:
+	trauma = clampf(trauma + amount, 0.0, 1.0)
+
+
+func request_hitstop(duration: float) -> void:
+	if duration <= 0.0 or state == "won" or state == "lost":
+		return
+	_hitstop_token += 1
+	var token: int = _hitstop_token
+	_hitstop_restore = Engine.time_scale if Engine.time_scale > 0.5 else 1.0
+	Engine.time_scale = 0.1
+	await get_tree().create_timer(duration, true, false, true).timeout
+	if token == _hitstop_token and is_inside_tree():
+		Engine.time_scale = _hitstop_restore
+
+
+func allow_player_camera() -> bool:
+	return state != "won" and state != "lost" and not get_tree().paused
+
+
+# ------------------------------------------------------------------ waves & spawning
+func _next_wave() -> void:
+	wave_index += 1
+	if wave_index >= wave_count:
+		_victory()
+		return
+	if wave_index >= waves.size():
+		_victory()
+		return
+	state = "fighting"
+	var w: Dictionary = waves[wave_index]
+	var boss_wave: bool = bool(w.get("boss", false)) or w.has("leader")
+	var banner_text: String = str(w.get("banner", "WAVE %d" % (wave_index + 1)))
+	# spawn normal groups
+	for sp in w.get("spawns", []):
+		var arch: String = str(sp.get("arch", "hall_monitor"))
+		var count: int = int(sp.get("count", 1))
+		_spawn_group(arch, count)
+	# leader
+	if w.has("leader"):
+		var lid: String = str(w.get("leader", leader_id))
+		var lscaled: Dictionary = GameData.leader_scaled(lid, level)
+		leader_data = lscaled
+		var far_pos: Vector3 = _pick_leader_spawn()
+		leader_node = _spawn_enemy(lscaled, far_pos, 0.0)
+		leader_node.died.connect(_on_enemy_died)
+		leader_node.add_to_group("boss")
+		Audio.sfx("roar", 0.9, 0.0)
+		add_shake(0.35)
+	# banner + audio
+	if w.has("leader"):
+		var lname: String = str(leader_data.get("name", "LEADER")).to_upper()
+		var quote: String = str(leader_data.get("quote", "..."))
+		if quote.length() > 92:
+			quote = quote.substr(0, 89) + "..."
+		hud.show_banner(lname, "“" + quote + "”", 3.3, Color(1.0, 0.75, 0.38), true)
+		Audio.play_music("boss", 0.6)
+		Audio.sfx("roar", 0.82, -5.0)
+	else:
+		var taunt: String = str(WAVE_TAUNTS[(wave_index + level * 3 + int(territory_id.hash()) % 5) % WAVE_TAUNTS.size()])
+		hud.show_banner(banner_text, taunt, 2.1, Color(1.0, 0.84, 0.4), boss_wave)
+
+
+func _spawn_group(arch: String, count: int) -> void:
+	var positions: Array = _pick_spawn_positions(count)
+	for i in range(count):
+		var scaled: Dictionary = GameData.archetype_scaled(arch, level)
+		var pos: Vector3 = positions[i % positions.size()] + Vector3(randf_range(-0.5, 0.5), 0, randf_range(-0.5, 0.5))
+		pos = _clamp_inside_arena(pos)
+		var ang: float = _spawn_counter * 2.399963 + randf_range(-0.25, 0.25)
+		_spawn_counter += 1
+		var e: Enemy = _spawn_enemy(scaled, pos, ang)
+		e.died.connect(_on_enemy_died)
+
+
+func _spawn_enemy(scaled: Dictionary, pos: Vector3, slot_angle: float) -> Enemy:
+	var e := Enemy.new()
+	add_child(e)
+	e.setup_enemy(self, scaled, pos, slot_angle)
+	return e
+
+
+func _pick_spawn_positions(count: int) -> Array:
+	var pts: Array = arena_info.get("spawn_points", [])
+	var out: Array = []
+	if pts.is_empty():
+		for i in range(count):
+			out.append(Vector3(randf_range(arena_bounds.position.x + 2, arena_bounds.end.x - 2), 0, randf_range(arena_bounds.position.y + 2, arena_bounds.end.y - 2)))
+		return out
+	for attempt in range(5):
+		var pool: Array = pts.duplicate()
+		pool.shuffle()
+		var min_dist: float = 5.5 - attempt * 0.8
+		for p in pool:
+			if out.size() >= count:
+				break
+			var pp: Vector3 = p
+			if pp.distance_to(player.global_position) < min_dist:
+				continue
+			var too_close: bool = false
+			for o in out:
+				if (o as Vector3).distance_to(pp) < 1.5:
+					too_close = true
+					break
+			if too_close:
+				continue
+			out.append(pp)
+		if out.size() >= count:
+			break
+	while out.size() < count:
+		out.append(pts[out.size() % pts.size()] + Vector3(randf_range(-1.0, 1.0), 0, randf_range(-1.0, 1.0)))
+	return out
+
+
+func _pick_leader_spawn() -> Vector3:
+	var pts: Array = arena_info.get("spawn_points", [])
+	var best: Vector3 = arena_info.get("center", Vector3.ZERO)
+	var best_d: float = -1.0
+	for p in pts:
+		var pp: Vector3 = p
+		var d: float = pp.distance_to(player.global_position)
+		if d > best_d:
+			best_d = d
+			best = pp
+	return _clamp_inside_arena(best)
+
+
+func _clamp_inside_arena(p: Vector3) -> Vector3:
+	var b: Rect2 = arena_bounds
+	return Vector3(clampf(p.x, b.position.x + 0.9, b.end.x - 0.9), p.y, clampf(p.z, b.position.y + 0.9, b.end.y - 0.9))
+
+
+func summon_adds(leader, arch: String, count: int) -> void:
+	if state != "fighting":
+		return
+	var center: Vector3 = leader.global_position
+	for i in range(count):
+		var ang: float = TAU * float(i) / float(max(1, count)) + randf() * 0.5
+		var pos: Vector3 = _clamp_inside_arena(center + Vector3(cos(ang) * 2.2, 0, sin(ang) * 2.2))
+		var scaled: Dictionary = GameData.archetype_scaled(arch, max(1, level - 1))
+		var e: Enemy = _spawn_enemy(scaled, pos, float(_spawn_counter) * 2.399963)
+		_spawn_counter += 1
+		e.died.connect(_on_enemy_died)
+		Fx.burst(self, pos + Vector3(0, 0.4, 0), Color(0.8, 0.45, 1.0), 8, 2.0, 0.25, "fx_spark", 0.45)
+	hud.game_message("REINFORCEMENTS!", Color(1.0, 0.7, 0.4))
+
+
+func enemies_alive() -> int:
+	return get_tree().get_nodes_in_group("enemies").size()
+
+
+# ------------------------------------------------------------------ danger zones
+func add_danger_zone(z: Dictionary) -> void:
+	danger_zones.append(z)
+
+
+func remove_zones_from(source) -> void:
+	var kept: Array = []
+	for z in danger_zones:
+		if z.get("source") != source:
+			kept.append(z)
+	danger_zones = kept
+
+
+func danger_escape_dir(pos: Vector3) -> Vector3:
+	var esc := Vector3.ZERO
+	var p := Vector3(pos.x, 0, pos.z)
+	for z in danger_zones:
+		if float(z.get("until", 0.0)) < battle_time:
+			continue
+		var rad: float = float(z.get("radius", 2.0)) + 1.0
+		if str(z.get("kind", "circle")) == "circle":
+			var c: Vector3 = z.get("pos", Vector3.ZERO)
+			var d: Vector3 = p - Vector3(c.x, 0, c.z)
+			var dl: float = d.length()
+			if dl < rad:
+				var away: Vector3 = d.normalized() if dl > 0.05 else Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
+				esc += away * (rad - dl + 0.5)
+		elif str(z.get("kind", "")) == "lane":
+			var a: Vector3 = z.get("from", Vector3.ZERO)
+			var b: Vector3 = z.get("to", Vector3.ZERO)
+			var a2 := Vector3(a.x, 0, a.z)
+			var b2 := Vector3(b.x, 0, b.z)
+			var closest: Vector3 = Geometry3D.get_closest_point_to_segment(p, a2, b2)
+			var d2: Vector3 = p - closest
+			var dl2: float = d2.length()
+			if dl2 < rad:
+				var side: Vector3 = (b2 - a2).normalized().cross(Vector3.UP)
+				if side.dot(d2) < 0.0:
+					side = -side
+				if dl2 > 0.05:
+					side = (side * 0.75 + d2.normalized() * 0.5).normalized()
+				esc += side * (rad - dl2 + 1.2)
+	return esc
+
+
+# ------------------------------------------------------------------ combat hooks
+func register_player_hit() -> void:
+	combo_count += 1
+	combo_timer = 2.4
+	combo_best = maxi(combo_best, combo_count)
+	if hud != null:
+		hud.combo_pop = 0.35
+
+
+func register_combo_hit() -> void:
+	pass
+
+
+func try_collect_nearest(pl) -> void:
+	var best: LootPickup = null
+	var best_d: float = 3.6
+	for lp in get_tree().get_nodes_in_group("loot"):
+		if not is_instance_valid(lp) or lp.collected:
+			continue
+		var d: float = lp.global_position.distance_to(pl.global_position)
+		if d < best_d:
+			best_d = d
+			best = lp
+	if best != null:
+		best.collect(true)
+
+
+func get_nearest_loot_prompt() -> Dictionary:
+	if player == null or player.dead:
+		return {}
+	var best: LootPickup = null
+	var best_d: float = 3.2
+	for lp in get_tree().get_nodes_in_group("loot"):
+		if not is_instance_valid(lp) or lp.collected:
+			continue
+		if lp.is_money:
+			continue
+		var d: float = lp.global_position.distance_to(player.global_position)
+		if d < best_d:
+			best_d = d
+			best = lp
+	if best == null:
+		return {}
+	var it: Dictionary = best.item
+	var rname: String = str(GameData.rarity(str(it.get("rarity", "common"))).get("name", "Common")).to_upper()
+	return {"text": "[E] PICK UP  %s  [%s]" % [str(it.get("name", "Item")), rname], "color": GameData.rarity_color(str(it.get("rarity", "common")))}
+
+
+func get_objective_point() -> Vector3:
+	if is_instance_valid(leader_node) and not leader_node.dead:
+		return leader_node.global_position
+	return arena_info.get("center", Vector3.ZERO)
+
+
+# ------------------------------------------------------------------ enemy death / loot / xp
+func _on_enemy_died(e) -> void:
+	if state == "won" or state == "lost":
+		return
+	kills += 1
+	var stats: Dictionary = e.stats
+	var pos: Vector3 = e.global_position
+	var luck: float = float(player.stats.get("loot_luck", 0.0)) if is_instance_valid(player) else 0.0
+	var reward: Dictionary = territory.get("reward", {})
+	# XP per kill (scaled by gear/territory bonuses inside Game.gain_xp)
+	var xr = Game.gain_xp(float(stats.get("xp", 10)))
+	xp_gained += int(xr.get("gained", 0))
+	# money always drops a little; victory sweeps the rest up
+	var money_range: Array = stats.get("money", [1, 3])
+	var amount: int = randi_range(int(money_range[0]), int(money_range[1]))
+	if amount > 0:
+		_spawn_money(amount, pos + Vector3(randf_range(-0.5, 0.5), 0, randf_range(-0.5, 0.5)))
+	# equipment loot
+	if e.is_leader:
+		leader_killed = true
+		var min_r: String = str(reward.get("guaranteed_rarity", "rare"))
+		var ilvl: int = clamp(level + 1, 1, 14)
+		var it: Dictionary = GameData.roll_item(ilvl, {"min_rarity": min_r, "grade": grade, "luck": luck + 0.35})
+		_spawn_drop(it, pos + Vector3(0, 0, 0.5))
+		# extra pocket money burst + a second chance roll
+		_spawn_money(int(money_range[1]), pos + Vector3(0.6, 0, -0.4))
+		if randf() < 0.45 + luck:
+			var it2: Dictionary = GameData.roll_item(ilvl, {"min_rarity": "uncommon", "grade": grade, "luck": luck + 0.2})
+			_spawn_drop(it2, pos + Vector3(-0.7, 0, 0.2))
+		Fx.ring(self, pos, 5.0, Color(1.0, 0.82, 0.36), 0.7, 0.15)
+		add_shake(0.6)
+	else:
+		var chance: float = float(stats.get("loot_chance", 0.14)) * 0.75 * (1.0 + luck * 1.2)
+		if randf() < chance:
+			var ilvl2: int = clamp(level + randi_range(-1, 1), 1, 14)
+			var it3: Dictionary = GameData.roll_item(ilvl2, {"grade": grade, "luck": luck})
+			_spawn_drop(it3, pos + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)))
+
+
+func _spawn_drop(item: Dictionary, pos: Vector3) -> void:
+	var lp := LootPickup.new()
+	add_child(lp)
+	lp.setup(self, item, 0, _clamp_inside_arena(pos))
+
+
+func _spawn_money(amount: int, pos: Vector3) -> void:
+	if amount <= 0:
+		return
+	var lp := LootPickup.new()
+	add_child(lp)
+	lp.setup(self, {}, amount, _clamp_inside_arena(pos))
+
+
+func on_loot_collected(item: Dictionary, pos: Vector3, _auto: bool) -> void:
+	var info: Dictionary = Game.add_item(item, false)
+	items_collected.append(item)
+	hud.add_loot(item, info)
+	Audio.sfx("pickup", 1.0, -2.0)
+	Fx.burst(self, pos + Vector3(0, 0.8, 0), GameData.rarity_color(str(item.get("rarity", "common"))), 12, 2.6, 0.24, "fx_spark", 0.5)
+	if bool(info.get("upgrade", false)) and not bool(info.get("auto_equipped", false)) and state != "won":
+		Fx.text_popup(self, pos + Vector3(0, 2.0, 0), "UPGRADE!", Color(0.55, 1.0, 0.6), 0.0038, 0.9, 0.35)
+
+
+func on_money_collected(amount: int, _pos: Vector3, _auto: bool) -> void:
+	Game.gain_money(amount)
+	money_gained += amount
+	Audio.sfx("coin", randf_range(0.95, 1.08), -6.0)
+
+
+func on_ally_down(a) -> void:
+	if hud != null:
+		hud.quick_feed("%s is down!  Back up in %d seconds." % [str(a.ally_name), int(Ally.DOWN_TIME)], Color(0.62, 0.88, 1.0))
+	Audio.sfx("enemy_down", 1.05, -9.0)
+
+
+func _on_level_up(new_level: int) -> void:
+	levels_gained += 1
+	if hud != null:
+		hud.game_message("LEVEL %d!  +2 ATTRIBUTE POINTS  [TAB]" % new_level, Color(1.0, 0.86, 0.4))
+	if is_instance_valid(player):
+		Fx.level_up(self, player.global_position)
+	Audio.sfx("levelup", 1.0, 0.0)
+
+
+func on_player_died() -> void:
+	if state == "lost" or state == "won":
+		return
+	_begin_defeat()
+
+
+func _begin_defeat() -> void:
+	if _ending_started:
+		return
+	_ending_started = true
+	state = "lost"
+	Engine.time_scale = 1.0
+	_hitstop_token += 1
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	Audio.sfx("defeat", 1.0, 0.0)
+	Audio.stop_music(0.5)
+	Game.record_battle_stats(kills, damage_dealt, true)
+	Game.add_playtime(elapsed)
+	Game.save_game()
+	var summary := {"territory_id": territory_id, "name": str(territory.get("name", "")), "kills": kills, "time": elapsed, "level": Game.level()}
+	await get_tree().create_timer(1.25, true, false, true).timeout
+	if is_inside_tree():
+		battle_lost.emit(summary)
+
+
+# ------------------------------------------------------------------ victory / rewards
+func _victory() -> void:
+	if state == "won" or _ending_started:
+		return
+	_ending_started = true
+	state = "won"
+	control_pct = 1.0
+	Engine.time_scale = 1.0
+	_hitstop_token += 1
+	# sweep up any loot the player didn't grab (no roubles left behind on the floor)
+	var leftovers: Array = get_tree().get_nodes_in_group("loot").duplicate()
+	for lp in leftovers:
+		if is_instance_valid(lp) and not lp.collected:
+			lp.collect(true)
+	Audio.sfx("victory", 1.0, -1.0)
+	await get_tree().create_timer(0.45, true, false, true).timeout
+	if not is_inside_tree():
+		return
+	Audio.sfx("capture", 0.9, -3.0)
+	Audio.sfx("crowd", 1.0, -8.0)
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+	var reward: Dictionary = territory.get("reward", {})
+	var was_owned: bool = Game.is_owned(territory_id)
+	# capture first so attribute-point bonuses and chapter state are up to date
+	var cap: Dictionary = Game.capture_territory(territory_id)
+	var first_clear: bool = bool(cap.get("first_clear", not was_owned))
+	var newly_captured: bool = bool(cap.get("new", not was_owned))
+
+	var reward_xp_cfg: float = float(reward.get("xp", 100))
+	var reward_money_cfg: int = int(reward.get("money", 20))
+	var bonus_xp: float = reward_xp_cfg if first_clear else reward_xp_cfg * 0.35
+	var bonus_money: int = reward_money_cfg if first_clear else int(round(float(reward_money_cfg) * 0.35))
+	var xr = Game.gain_xp(bonus_xp)
+	xp_gained += int(xr.get("gained", 0))
+	Game.gain_money(bonus_money)
+	money_gained += bonus_money
+
+	# victory reward item
+	var ilvl: int = int(reward.get("item_level", level + 1))
+	var reward_item: Dictionary = {}
+	var reward_info: Dictionary = {}
+	if first_clear:
+		reward_item = GameData.roll_item(ilvl, {"min_rarity": str(reward.get("guaranteed_rarity", "uncommon")), "grade": grade, "luck": float(player.stats.get("loot_luck", 0.0)) + 0.25})
+	else:
+		reward_item = GameData.roll_item(max(ilvl, level + 1), {"min_rarity": "uncommon", "grade": grade, "luck": float(player.stats.get("loot_luck", 0.0))})
+	if not reward_item.is_empty():
+		reward_info = Game.add_item(reward_item, false)
+		items_collected.append(reward_item)
+
+	var chapter_unlocked: Dictionary = {}
+	if newly_captured:
+		var g: Dictionary = GameData.grade(grade)
+		var prog: Array = Game.grade_progress(grade)
+		if grade > 1 and int(prog[0]) >= 1 and not Game.get_flag("chapter_seen_%d" % grade, false):
+			chapter_unlocked = g
+
+	Game.record_battle_stats(kills, damage_dealt, false)
+	Game.add_playtime(elapsed)
+	Game.save_game()
+
+	var summary := {
+		"territory_id": territory_id, "name": str(territory.get("name", "")), "subtitle": str(territory.get("subtitle", "")),
+		"first_clear": first_clear, "newly_captured": newly_captured,
+		"was_owned": was_owned,
+		"xp": xp_gained, "reward_xp_cfg": int(reward_xp_cfg), "money": money_gained, "reward_money_cfg": reward_money_cfg,
+		"kills": kills, "time": elapsed, "combo_best": combo_best, "levels_gained": levels_gained,
+		"level": Game.level(), "reward_item": reward_item, "reward_info": reward_info,
+		"items": items_collected.duplicate(), "bonus_text": str(cap.get("bonus_text", "")),
+		"chapter": chapter_unlocked, "victory_line": str(VICTORY_LINES.get(territory_id, "Another corner of Pinecrest belongs to you.")),
+		"campaign_complete": Game.campaign_complete(), "allies": allies.size()
+	}
+	battle_won.emit(summary)
+
+
+func get_quick_status() -> Dictionary:
+	return {"state": state, "wave": wave_index + 1, "waves": wave_count, "kills": kills, "enemies": enemies_alive(), "hp": player.hp if is_instance_valid(player) else 0.0, "time": battle_time}

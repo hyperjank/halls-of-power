@@ -1,0 +1,60 @@
+{
+  "rarities": [
+    {"id": "common", "name": "Common", "color": "#d9dde2", "affixes": 0, "mult": 1.0, "weight": 60.0, "value": 1.0},
+    {"id": "uncommon", "name": "Uncommon", "color": "#5fe36b", "affixes": 1, "mult": 1.12, "weight": 27.0, "value": 2.2},
+    {"id": "rare", "name": "Rare", "color": "#4fa3ff", "affixes": 2, "mult": 1.26, "weight": 10.0, "value": 4.5},
+    {"id": "epic", "name": "Epic", "color": "#c771ff", "affixes": 3, "mult": 1.42, "weight": 2.7, "value": 9.0},
+    {"id": "legendary", "name": "Legendary", "color": "#ffb52e", "affixes": 4, "mult": 1.65, "weight": 0.5, "value": 20.0}
+  ],
+  "bases": [
+    {"id": "meterstick", "slot": "weapon", "name": "Meterstick", "model": "meterstick", "tier": 1, "req": 1, "stats": {"damage": 15, "attack_rate": 1.0, "reach": 2.9, "arc": 110, "knock": 5.0}, "flavor": "Balanced. Measures out exactly one meter of regret."},
+    {"id": "ruler", "slot": "weapon", "name": "Steel Ruler", "model": "ruler", "tier": 1, "req": 1, "stats": {"damage": 11, "attack_rate": 1.38, "reach": 2.6, "arc": 95, "knock": 3.0, "crit": 0.06}, "flavor": "Snaps forward fast. Teachers insist it is for measuring."},
+    {"id": "spork", "slot": "weapon", "name": "Cafeteria Spork", "model": "spork", "tier": 1, "req": 2, "stats": {"damage": 10, "attack_rate": 1.25, "reach": 2.5, "arc": 100, "knock": 3.0, "lifesteal": 0.04}, "flavor": "The only utensil that failed both of its jobs, then found a third."},
+    {"id": "plunger", "slot": "weapon", "name": "Plunger of Office", "model": "plunger", "tier": 2, "req": 3, "stats": {"damage": 18, "attack_rate": 0.94, "reach": 3.1, "arc": 95, "knock": 7.0, "lifesteal": 0.03}, "flavor": "Janitor-approved. Do not ask what the red cup has seen."},
+    {"id": "dodgeball", "slot": "weapon", "name": "Rhino Dodgeball", "model": "dodgeball", "tier": 2, "req": 4, "stats": {"damage": 25, "attack_rate": 0.78, "reach": 2.9, "arc": 90, "knock": 12.0, "guard_break": 0.35}, "flavor": "Slow. Heavy. Sends people to the nurse's office."},
+    {"id": "broom", "slot": "weapon", "name": "Janitor's Halberd", "model": "broom", "tier": 2, "req": 5, "stats": {"damage": 15, "attack_rate": 1.05, "reach": 3.7, "arc": 135, "knock": 6.0}, "flavor": "Sweeps the whole hallway in one swing."},
+    {"id": "encyclopedia", "slot": "weapon", "name": "Encyclopedia Vol. P", "model": "encyclopedia", "tier": 3, "req": 6, "stats": {"damage": 31, "attack_rate": 0.72, "reach": 2.9, "arc": 125, "knock": 10.0}, "flavor": "P is for Pain. Also for Physics, which is why it hits so hard."},
+    {"id": "extinguisher", "slot": "weapon", "name": "Fire Extinguisher", "model": "extinguisher", "tier": 3, "req": 7, "stats": {"damage": 21, "attack_rate": 0.86, "reach": 2.8, "arc": 120, "knock": 8.0, "special_power": 0.25}, "flavor": "For emergencies only. Your special move is now an emergency."},
+    {"id": "hallpass", "slot": "weapon", "name": "The Golden Hall Pass", "model": "hallpass", "tier": 4, "req": 9, "stats": {"damage": 23, "attack_rate": 1.22, "reach": 3.1, "arc": 120, "knock": 7.0, "hype_gain": 0.30, "special_cost": 0.15}, "flavor": "Forged in the main office. Excuses you from the laws of physics."},
+
+    {"id": "hoodie", "slot": "outfit", "name": "Trusty School Hoodie", "tier": 1, "req": 1, "stats": {"armor": 3, "max_hp": 10}, "flavor": "Warm, loyal, and slightly too big."},
+    {"id": "gym_shirt", "slot": "outfit", "name": "Gym Class Tee", "tier": 1, "req": 1, "stats": {"armor": 1, "max_hp": 2, "move_speed": 0.15}, "flavor": "Technically a uniform. Practically a flag."},
+    {"id": "denim_jacket", "slot": "outfit", "name": "Denim Jacket", "tier": 2, "req": 3, "stats": {"armor": 5, "max_hp": 8, "crit": 0.03}, "flavor": "Cool enough to ignore the dress code."},
+    {"id": "letterman", "slot": "outfit", "name": "Letterman Jacket", "tier": 2, "req": 4, "stats": {"armor": 6, "max_hp": 18, "might": 1}, "flavor": "A big letter for a big personality."},
+    {"id": "lab_coat", "slot": "outfit", "name": "Science Lab Coat", "tier": 3, "req": 6, "stats": {"armor": 4, "max_hp": 10, "focus": 2, "special_power": 0.10}, "flavor": "Stains included at no extra charge."},
+    {"id": "cardigan", "slot": "outfit", "name": "Teacher's Cardigan", "tier": 3, "req": 7, "stats": {"armor": 7, "max_hp": 22, "hype_regen": 0.12}, "flavor": "Smells like coffee, authority, and mild disappointment."},
+    {"id": "council_blazer", "slot": "outfit", "name": "Student Council Blazer", "tier": 4, "req": 8, "stats": {"armor": 8, "max_hp": 16, "focus": 2, "hype_regen": 0.10}, "flavor": "Purple. Pleated. Politically dangerous."},
+
+    {"id": "sneakers", "slot": "shoes", "name": "Everyday Sneakers", "tier": 1, "req": 1, "stats": {"armor": 1, "move_speed": 0.15}, "flavor": "Reliable white rectangles of freedom."},
+    {"id": "runners", "slot": "shoes", "name": "Recess Runners", "tier": 1, "req": 2, "stats": {"move_speed": 0.45, "attack_speed": 0.04}, "flavor": "Built for the bell."},
+    {"id": "hi_tops", "slot": "shoes", "name": "High-Top Hi-Jinks", "tier": 2, "req": 3, "stats": {"armor": 3, "max_hp": 10, "move_speed": 0.25}, "flavor": "Ankle support for excessive ambition."},
+    {"id": "cleats", "slot": "shoes", "name": "Turf Cleats", "tier": 2, "req": 4, "stats": {"armor": 2, "move_speed": 0.30, "attack_speed": 0.06}, "flavor": "Not allowed indoors. You are indoors."},
+    {"id": "skates", "slot": "shoes", "name": "Hallway Roller Skates", "tier": 3, "req": 6, "stats": {"move_speed": 0.65, "attack_speed": 0.05, "armor": 1}, "flavor": "The 'no skating' rule is more of a suggestion."},
+    {"id": "loafers", "slot": "shoes", "name": "Principal's Loafers", "tier": 4, "req": 8, "stats": {"armor": 3, "move_speed": 0.40, "crit": 0.03, "hype_regen": 0.08}, "flavor": "Polished with the tears of detention students."},
+
+    {"id": "eraser", "slot": "charm", "name": "Lucky Eraser", "tier": 1, "req": 1, "stats": {"crit": 0.04}, "flavor": "Erases mistakes. Mostly yours."},
+    {"id": "lunch_token", "slot": "charm", "name": "Lunch Token", "tier": 1, "req": 2, "stats": {"max_hp": 8, "lifesteal": 0.02}, "flavor": "Worth one (1) rectangular pizza."},
+    {"id": "bracelet", "slot": "charm", "name": "Friendship Bracelet", "tier": 1, "req": 2, "stats": {"loot_luck": 0.08, "xp_bonus": 0.05}, "flavor": "Woven by someone who believed in you. Or wanted your pudding."},
+    {"id": "watch", "slot": "charm", "name": "Calculator Watch", "tier": 2, "req": 4, "stats": {"focus": 1, "hype_regen": 0.10}, "flavor": "Can compute 8008 upside down. The height of lunchtime technology."},
+    {"id": "compass", "slot": "charm", "name": "Hall Pass Compass", "tier": 3, "req": 6, "stats": {"hype_gain": 0.15, "move_speed": 0.15}, "flavor": "Always points toward the nearest excuse."},
+    {"id": "star", "slot": "charm", "name": "Gold Star", "tier": 3, "req": 6, "stats": {"xp_bonus": 0.10, "loot_luck": 0.06, "might": 1}, "flavor": "Stuck to the fridge of destiny."},
+    {"id": "whistle", "slot": "charm", "name": "Coach's Whistle", "tier": 4, "req": 8, "stats": {"attack_speed": 0.08, "crit": 0.05}, "flavor": "Ear-piercing. Crowd-commanding. Strangely motivating."}
+  ],
+  "affixes": {
+    "might": {"label": "+{v} Might", "min": 1, "max": 2, "per_level": 0.12, "pct": false, "weight": 10, "prefix": ["Mighty", "Bossy", "Big-Kid"], "suffix": "Might"},
+    "grit": {"label": "+{v} Grit", "min": 1, "max": 2, "per_level": 0.12, "pct": false, "weight": 10, "prefix": ["Tough", "Gritty", "Unbreakable"], "suffix": "Grit"},
+    "focus": {"label": "+{v} Focus", "min": 1, "max": 2, "per_level": 0.10, "pct": false, "weight": 9, "prefix": ["Sharp", "Laser", "Honors"], "suffix": "Focus"},
+    "max_hp": {"label": "+{v} Max Health", "min": 8, "max": 16, "per_level": 1.8, "pct": false, "weight": 10, "prefix": ["Hearty", "Sturdy", "Iron-Gut"], "suffix": "Health"},
+    "damage_pct": {"label": "+{v}% Damage", "min": 4, "max": 8, "per_level": 0.45, "pct": true, "weight": 10, "prefix": ["Brutal", "Vicious", "Detention"], "suffix": "Pain"},
+    "armor": {"label": "+{v} Armor", "min": 1, "max": 3, "per_level": 0.16, "pct": false, "weight": 9, "prefix": ["Padded", "Reinforced", "Bulletproof"], "suffix": "Defense"},
+    "crit": {"label": "+{v}% Crit Chance", "min": 2, "max": 4, "per_level": 0.15, "pct": true, "weight": 8, "prefix": ["Lucky", "Precise", "Sneaky"], "suffix": "Precision"},
+    "attack_speed": {"label": "+{v}% Attack Speed", "min": 3, "max": 6, "per_level": 0.25, "pct": true, "weight": 8, "prefix": ["Quick", "Twitchy", "Caffeinated"], "suffix": "Speed"},
+    "move_speed": {"label": "+{v} Move Speed", "min": 0.15, "max": 0.30, "per_level": 0.012, "pct": false, "flat": true, "weight": 8, "prefix": ["Speedy", "Fleet", "Late-Pass"], "suffix": "Hustle"},
+    "lifesteal": {"label": "+{v}% Life Steal", "min": 1, "max": 2, "per_level": 0.08, "pct": true, "weight": 6, "prefix": ["Leechy", "Vampire", "Snacky"], "suffix": "Second Lunch"},
+    "hype_gain": {"label": "+{v}% Hype Gain", "min": 5, "max": 10, "per_level": 0.35, "pct": true, "weight": 7, "prefix": ["Hyped", "Loud", "Pep-Rally"], "suffix": "Hype"},
+    "loot_luck": {"label": "+{v}% Loot Luck", "min": 3, "max": 7, "per_level": 0.2, "pct": true, "weight": 6, "prefix": ["Fortunate", "Magnetic", "Sticky-Fingered"], "suffix": "Fortune"},
+    "xp_bonus": {"label": "+{v}% XP Gain", "min": 3, "max": 7, "per_level": 0.2, "pct": true, "weight": 6, "prefix": ["Studious", "Teacher's-Pet", "Curious"], "suffix": "Learning"},
+    "special_power": {"label": "+{v}% Special Power", "min": 5, "max": 10, "per_level": 0.45, "pct": true, "weight": 7, "prefix": ["Explosive", "Dramatic", "Main-Character"], "suffix": "Showtime"},
+    "hype_regen": {"label": "+{v}% Hype Regen", "min": 4, "max": 8, "per_level": 0.3, "pct": true, "weight": 5, "prefix": ["Energetic", "Restless", "Second-Wind"], "suffix": "Energy"}
+  }
+}

@@ -1,0 +1,75 @@
+extends Node3D
+## Quick visual QA: builds all 12 tactical arenas in turn and saves a screenshot of each.
+
+const LAYOUTS := ["classroom_wing", "hallway", "playground", "cafeteria", "art_room", "gym", "library", "computer_lab",
+	"science_lab", "admin", "schoolyard", "auditorium"]
+const CAMS := {
+	"classroom_wing": [Vector3(0, 2.8, 11.8), Vector3(0, 1.2, -6.0)],
+	"hallway": [Vector3(-9.5, 2.4, 0.6), Vector3(7.0, 1.2, 0.0)],
+	"playground": [Vector3(0, 8.5, 15.5), Vector3(0, 0.8, -2.0)],
+	"cafeteria": [Vector3(0, 3.4, 8.6), Vector3(0, 1.0, -3.0)],
+	"art_room": [Vector3(0, 3.4, 7.4), Vector3(0, 1.0, -2.0)],
+	"gym": [Vector3(0, 4.6, 9.6), Vector3(0, 1.0, -2.5)],
+	"library": [Vector3(0, 3.1, 8.3), Vector3(0, 1.0, -2.5)],
+	"computer_lab": [Vector3(0, 3.2, 6.9), Vector3(0, 1.0, -2.5)],
+	"science_lab": [Vector3(0, 3.2, 7.2), Vector3(0, 1.0, -2.5)],
+	"admin": [Vector3(0, 3.0, 7.4), Vector3(0, 1.0, -2.5)],
+	"schoolyard": [Vector3(0, 9.0, 18.0), Vector3(0, 1.0, -3.0)],
+	"auditorium": [Vector3(0, 4.4, 11.0), Vector3(0, 1.8, -6.0)],
+}
+var only := ""
+var cam: Camera3D
+var env: Environment
+var we: WorldEnvironment
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.split("=", true, 1)[1]
+	env = Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var pano := PanoramaSkyMaterial.new()
+	pano.panorama = Assets.tex("sky")
+	sky.sky_material = pano
+	env.sky = sky
+	env.ambient_light_color = Color(0.75, 0.8, 0.9)
+	env.ambient_light_energy = 0.5
+	we = WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	cam = Camera3D.new()
+	cam.fov = 62.0
+	cam.far = 200.0
+	cam.current = true
+	add_child(cam)
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var list: Array = [only] if only != "" else LAYOUTS
+	for lid in list:
+		print("TOUR ", lid)
+		var holder := Node3D.new()
+		add_child(holder)
+		var info: Dictionary = ArenaBuilder.build(holder, str(lid))
+		var p = info.get("player_spawn", Vector3.ZERO)
+		var m := CharacterModel.new()
+		m.setup("player", 1.0, "meterstick")
+		m.position = p + Vector3(0, 0.02, 0)
+		m.rotation.y = PI
+		holder.add_child(m)
+		var c = CAMS.get(str(lid), [Vector3(0, 4, 10), Vector3.ZERO])
+		cam.position = c[0]
+		cam.look_at(c[1])
+		for i in range(4):
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		img.save_png(ProjectSettings.globalize_path("res://screenshots/arena_%s.png" % str(lid)))
+		print("TOUR_SAVED ", lid)
+		holder.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	get_tree().quit()

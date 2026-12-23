@@ -1,0 +1,13 @@
+# Godot
+.godot/
+*.translation
+
+# test output
+screenshots/_*
+*.tmp
+*.log
+__pycache__/
+*.pyc
+
+# local secrets / OS junk
+.DS_Store

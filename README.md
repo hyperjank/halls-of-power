@@ -1,0 +1,103 @@
+# HALLS OF POWER
+
+A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer).
+
+You are the new kid at Pinecrest Middle School. You have no friends, no status, and a locker with a shelf — but you do have a meterstick. Fight through classrooms, hallways, the cafeteria, the gym, the library, the labs, the yard and the front office; collect loot, build a character, recruit classmates, defeat twelve named schoolyard bosses and take the whole campus one hallway at a time.
+
+## Run it
+
+```bash
+cd halls-of-power
+./run.sh
+```
+
+or directly:
+
+```bash
+DISPLAY=:0 "$HOME/.local/godot/Godot_v4.8-stable_linux.x86_64" --path . --resolution 1280x720
+```
+
+The game renders internally at **640×360** and upscales with nearest-neighbour filtering to a 1280×720 window. A window-manager/X display is required for rendering; `tests/ArenaTour.tscn` and the UI tests use the host's `DISPLAY=:0`.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| `WASD` | Move (camera-relative) |
+| Mouse | Orbit camera; wheel zooms |
+| `LMB` | Light attack — chain three swings |
+| `RMB` | Heavy 360° crowd-breaker (staggers enemies) |
+| `Q` | **HALL STORM** special — costs HYPE (default 50) |
+| `Space` | Dash with brief invulnerability |
+| `R` | Eat a snack — heals 36% max HP (1 per battle, +1 with cafeteria) |
+| `E` | Pick up nearby loot (walk over items/money to auto-collect) |
+| `Tab` / `I` | Gear, backpack and attribute points (pauses a battle) |
+| `Esc` | Pause in battle; closes overlays |
+| `F12` | Save a screenshot to `user://screenshots/` |
+
+Campaign map: click a territory node to inspect it, double-click or press **DEPLOY** to fight. Captured territories can be replayed as **Skirmish** runs for reduced rewards.
+
+## What is in the game
+
+- **Tactical combat (Dynasty Warriors-flavoured):** third-person camera, three-hit light combo, 360° heavy attack, HYPE special, dash, hitstop, knockback, hit flashes, combo counter, crowd-control and wave-based fights against up to ~20 active enemies per wave.
+- **Enemies & leaders:** four archetypes — Hall Monitor (melee), Playground Bully (slow bruiser), Dodgeball Sniper (kiting ranged) and Honor Prefect (elite double-striker) — plus twelve named leaders with telegraphed **ground slam**, **charge lane** and **dodgeball volley** abilities and half-health reinforcements.
+- **Allies:** classmates who follow you, pick fights, go down and get back up. More are recruited by capturing playground/gym/yard/admin territories.
+- **Progression (Diablo/Borderlands-flavoured):** levels, four allocatable attributes, 29 equipment bases across four slots, five rarities, fifteen affixes, rarity/affix name generation, item power comparison, loot beams, money, a scaling Mystery Locker and a legendary Golden Hall Pass.
+- **Strategic campaign (Total War-lite):** twelve territories across four chapters, four factions, an illustrated campus map with adjacency + requirement gating, per-territory rewards and permanent bonuses that change tactical stats (more snacks, allies, XP, loot luck, special power, move speed, crit, armor and more).
+- **Presentation:** all-procedural PS1 look — low-poly vertex-coloured character kits assembled and animated procedurally, a custom unshaded shader with hand-rolled vertex lighting, affine UV warping, clip-space vertex snapping, 5-bit Bayer-dithered colour and distance fog, 64px tiling textures, a 512×256 painted sky, twelve hand-built arena layouts and a full custom-drawn UI.
+- **Save/load:** one JSON campaign slot (`user://save_campaign.json`) auto-saved on campaign creation, territory capture, equipment changes, victory and defeat.
+
+## Repository layout
+
+```
+project.godot            Godot project (autoloads, input map, rendering)
+scenes/Main.tscn         Entry scene (everything else is assembled in code)
+scripts/
+  Main.gd                Screen flow: title ↔ map ↔ battle ↔ result ↔ ending; overlays
+  autoload/              GameData (JSON + loot roller), Game (save/progression), Assets, Audio
+  battle/                Player, Enemy, Ally, Actor, CharacterModel, BattleController, ArenaBuilder,
+                         BattleHUD, LootPickup, DodgeballProjectile, Fx, character_model
+  strategy/              StrategyScreen (campaign map + side panel + modal cards)
+  ui/                    TitleScreen, InventoryUI, ResultScreen, PauseMenu, EndingScreen
+  util/                  GeoBuilder (procedural geometry bucket), UIKit (UI styles)
+data/                    items.json, enemies.json, territories.json, encounters.json
+assets/                  generated GLBs, textures, audio, fonts, shaders
+tools/                   procedural asset generators (Blender, textures, audio) + build script
+tests/                   automated playtests and visual QA scenes
+screenshots/             verification captures
+docs/                    ARCHITECTURE.md, ASSET_PIPELINE.md
+DEVELOPMENT.md           current state, bugs, decisions, next priority
+TODO.md                  prioritized backlog
+```
+
+## Tests & asset pipeline
+
+```bash
+# regenerate every asset (Blender 5.x + Python 3 with numpy)
+./tools/build_assets.sh
+
+# import assets headlessly
+GODOT="$HOME/.local/godot/Godot_v4.8-stable_linux.x86_64"
+$GODOT --headless --path . --import
+
+# full vertical-slice flow test (story card → battle → result → map → save/load)
+DISPLAY=:0 $GODOT --path . res://tests/FlowTest.tscn
+
+# UI flows: ending card, complete map, Mystery Locker, inventory, title Continue
+DISPLAY=:0 $GODOT --path . res://tests/UiFlowTest.tscn
+
+# manual-input paths (no autopilot): mouse look, WASD, attacks, dash, special, snack, TAB/ESC
+DISPLAY=:0 $GODOT --path . res://tests/InputTest.tscn
+
+# whole-campaign autoplay (all 12 territories + ending); takes several minutes
+DISPLAY=:0 $GODOT --path . res://tests/CampaignTest.tscn
+
+# visual QA: every arena in turn
+DISPLAY=:0 $GODOT --path . res://tests/ArenaTour.tscn
+
+# guided screenshots via dev flags
+DISPLAY=:0 $GODOT --path . -- --dev-screen=strategy --dev-shot=ui_strategy
+DISPLAY=:0 $GODOT --path . -- --dev-battle=rm101 --dev-shot=battle_rm101 --dev-delay=6
+```
+
+See `docs/ARCHITECTURE.md` for design decisions and how to add content, and `docs/ASSET_PIPELINE.md` for the repeatable Blender/texture/audio workflow.

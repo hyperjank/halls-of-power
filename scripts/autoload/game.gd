@@ -1,0 +1,612 @@
+extends Node
+## Game - persistent campaign state, progression, inventory/equipment and save/load.
+## All gameplay numbers are derived from GameData definitions in get_stats().
+
+signal stats_changed
+signal inventory_changed
+signal territory_changed
+signal level_up(new_level: int)
+signal game_loaded
+
+const SAVE_PATH := "user://save_campaign.json"
+const SAVE_VERSION := 1
+const EQUIP_SLOTS := ["weapon", "outfit", "shoes", "charm"]
+const ATTRS := ["might", "grit", "speed", "focus"]
+const ATTR_INFO := {
+	"might": {"name": "MIGHT", "desc": "+5.5% damage & knockback per point"},
+	"grit": {"name": "GRIT", "desc": "+7 Max Health per point"},
+	"speed": {"name": "SPEED", "desc": "+0.07 move & +2% attack speed per point"},
+	"focus": {"name": "FOCUS", "desc": "+1.2% crit, +2.5% Hype gain per point"}
+}
+const MYSTERY_LOCKER_COST := 40
+
+var state: Dictionary = {}
+var last_save_ok: bool = false
+
+
+func _ready() -> void:
+	if state.is_empty():
+		state = _default_state()
+
+
+func _default_state() -> Dictionary:
+	return {
+		"version": SAVE_VERSION,
+		"profile": {
+			"name": "New Kid",
+			"level": 1,
+			"xp": 0,
+			"attr_points": 0,
+			"attrs": {"might": 1, "grit": 1, "speed": 1, "focus": 1},
+			"money": 0
+		},
+		"inventory": [],
+		"equipment": {"weapon": "", "outfit": "", "shoes": "", "charm": ""},
+		"owned": [],
+		"cleared": {},
+		"active_territory": "",
+		"chronicle": [],
+		"flags": {"intro_seen": false, "ending_seen": false},
+		"stats": {"kills": 0, "battles": 0, "victories": 0, "deaths": 0, "playtime": 0.0, "loot_found": 0, "damage_dealt": 0.0},
+		"playtime": 0.0
+	}
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+
+func peek_save_summary() -> Dictionary:
+	if not has_save():
+		return {}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("profile"):
+		return {}
+	var p: Dictionary = parsed.get("profile", {})
+	var owned: Array = parsed.get("owned", [])
+	return {"level": int(p.get("level", 1)), "owned": owned.size(), "name": str(p.get("name", "New Kid"))}
+
+
+func new_game() -> void:
+	state = _default_state()
+	# Starter kit: one common item per slot, with a soft tutorial-friendly roll.
+	var starters := [
+		["weapon", "meterstick", "Trusty Meterstick"],
+		["outfit", "hoodie", "Trusty School Hoodie"],
+		["shoes", "sneakers", "Everyday Sneakers"],
+		["charm", "eraser", "Lucky Eraser"]
+	]
+	for s in starters:
+		var it: Dictionary = GameData.roll_item(1, {"base_id": s[1], "rarity": "common", "slot": s[0]})
+		if s[0] == "weapon":
+			it["name"] = s[2]
+		state["inventory"].append(it)
+		state["equipment"][s[0]] = it["id"]
+	log_event("A nobody walks into Room 1A. The legend begins.")
+	emit_signal("stats_changed")
+	emit_signal("inventory_changed")
+	emit_signal("territory_changed")
+	save_game()
+
+
+func save_game() -> bool:
+	state["version"] = SAVE_VERSION
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		last_save_ok = false
+		push_error("Could not open save file for writing")
+		return false
+	f.store_string(JSON.stringify(state, "\t"))
+	f.close()
+	last_save_ok = true
+	return true
+
+
+func load_game() -> bool:
+	if not has_save():
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Save file is not a dictionary")
+		return false
+	var defaults := _default_state()
+	# shallow fill of any new top-level keys from newer builds
+	for k in defaults.keys():
+		if not parsed.has(k):
+			parsed[k] = defaults[k]
+	for k in defaults["profile"].keys():
+		if not parsed["profile"].has(k):
+			parsed["profile"][k] = defaults["profile"][k]
+	for k in defaults["profile"]["attrs"].keys():
+		if not parsed["profile"]["attrs"].has(k):
+			parsed["profile"]["attrs"][k] = 1
+	for k in defaults["equipment"].keys():
+		if not parsed["equipment"].has(k):
+			parsed["equipment"][k] = ""
+	for k in defaults["stats"].keys():
+		if not parsed["stats"].has(k):
+			parsed["stats"][k] = defaults["stats"][k]
+	state = parsed
+	_normalize_state()
+	emit_signal("stats_changed")
+	emit_signal("inventory_changed")
+	emit_signal("territory_changed")
+	emit_signal("game_loaded")
+	return true
+
+
+func _normalize_state() -> void:
+	var p: Dictionary = state["profile"]
+	p["level"] = int(p.get("level", 1))
+	p["xp"] = int(p.get("xp", 0))
+	p["attr_points"] = int(p.get("attr_points", 0))
+	p["money"] = int(p.get("money", 0))
+	for a in ATTRS:
+		p["attrs"][a] = int(p["attrs"].get(a, 1))
+	if not state.has("owned") or typeof(state["owned"]) != TYPE_ARRAY:
+		state["owned"] = []
+	if not state.has("cleared") or typeof(state["cleared"]) != TYPE_DICTIONARY:
+		state["cleared"] = {}
+	if typeof(state.get("inventory")) != TYPE_ARRAY:
+		state["inventory"] = []
+	if typeof(state.get("chronicle")) != TYPE_ARRAY:
+		state["chronicle"] = []
+	# strip any broken inventory references from equipment
+	for slot in EQUIP_SLOTS:
+		var eid := str(state["equipment"].get(slot, ""))
+		if eid != "" and get_item(eid).is_empty():
+			state["equipment"][slot] = ""
+	# numeric cleanup for item stats (JSON turns ints into floats)
+	for it in state["inventory"]:
+		if typeof(it) != TYPE_DICTIONARY:
+			continue
+		if not it.has("stats") or typeof(it["stats"]) != TYPE_DICTIONARY:
+			it["stats"] = {}
+		if not it.has("affixes"):
+			it["affixes"] = []
+
+
+func delete_save() -> void:
+	if has_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+
+
+# ------------------------------------------------------------------ queries
+func profile() -> Dictionary:
+	return state.get("profile", {})
+
+
+func level() -> int:
+	return int(profile().get("level", 1))
+
+
+func xp() -> int:
+	return int(profile().get("xp", 0))
+
+
+func xp_needed() -> int:
+	return GameData.xp_to_next(level())
+
+
+func attr_points() -> int:
+	return int(profile().get("attr_points", 0))
+
+
+func money() -> int:
+	return int(profile().get("money", 0))
+
+
+func attrs() -> Dictionary:
+	return profile().get("attrs", {"might": 1, "grit": 1, "speed": 1, "focus": 1})
+
+
+func inventory() -> Array:
+	return state.get("inventory", [])
+
+
+func get_item(item_id: String) -> Dictionary:
+	for it in inventory():
+		if it.get("id", "") == item_id:
+			return it
+	return {}
+
+
+func equipped_id(slot: String) -> String:
+	return str(state.get("equipment", {}).get(slot, ""))
+
+
+func get_equipped(slot: String) -> Dictionary:
+	var id := equipped_id(slot)
+	if id == "":
+		return {}
+	return get_item(id)
+
+
+func is_equipped(item_id: String) -> bool:
+	return equipped_id_for(item_id) != ""
+
+
+func equipped_id_for(item_id: String) -> String:
+	for slot in EQUIP_SLOTS:
+		if equipped_id(slot) == item_id:
+			return slot
+	return ""
+
+
+func owned() -> Array:
+	return state.get("owned", [])
+
+
+func is_owned(tid: String) -> bool:
+	return owned().has(tid)
+
+
+func is_available(tid: String) -> bool:
+	if is_owned(tid) or not GameData.territories.has(tid):
+		return false
+	var t: Dictionary = GameData.territory(tid)
+	for req in t.get("requires", []):
+		if not is_owned(str(req)):
+			return false
+	if bool(t.get("start", false)):
+		return true
+	for c in t.get("connections", []):
+		if is_owned(str(c)):
+			return true
+	return false
+
+
+func is_locked(tid: String) -> bool:
+	return not is_owned(tid) and not is_available(tid)
+
+
+func availability_reason(tid: String) -> String:
+	if is_owned(tid):
+		return "HELD"
+	if is_available(tid):
+		return "CAN DEPLOY"
+	var t: Dictionary = GameData.territory(tid)
+	var missing: Array = []
+	for req in t.get("requires", []):
+		if not is_owned(str(req)):
+			missing.append(str(GameData.territory(str(req)).get("name", req)))
+	if missing.is_empty():
+		return "Needs a bordering territory"
+	return "First take: " + ", ".join(missing)
+
+
+func available_territories() -> Array:
+	var out: Array = []
+	for tid in GameData.territory_order:
+		if is_available(tid):
+			out.append(tid)
+	return out
+
+
+func next_recommended() -> String:
+	var best := ""
+	for tid in GameData.territory_order:
+		if is_available(tid):
+			if best == "" or int(GameData.territory(tid).get("level", 1)) < int(GameData.territory(best).get("level", 1)):
+				best = tid
+	return best
+
+
+func highest_cleared_level() -> int:
+	var best := 0
+	for tid in owned():
+		best = max(best, int(GameData.territory(str(tid)).get("level", 1)))
+	return best
+
+
+func unlocked_grade_cap() -> int:
+	var g := 1
+	for tid in owned():
+		g = max(g, int(GameData.territory(str(tid)).get("grade", 1)))
+	return min(4, g)
+
+
+func owned_count() -> int:
+	return owned().size()
+
+
+func total_territories() -> int:
+	return GameData.territory_order.size()
+
+
+func grade_progress(grade_id: int) -> Array:
+	var total := 0
+	var held := 0
+	for tid in GameData.territory_order:
+		if int(GameData.territory(tid).get("grade", 0)) == grade_id:
+			total += 1
+			if is_owned(tid):
+				held += 1
+	return [held, total]
+
+
+func campaign_complete() -> bool:
+	return is_owned("auditorium")
+
+
+func owned_in_grade(grade_id: int) -> int:
+	return int(grade_progress(grade_id)[0])
+
+
+func log_event(text: String) -> void:
+	if not state.has("chronicle"):
+		state["chronicle"] = []
+	state["chronicle"].append(text)
+	while state["chronicle"].size() > 30:
+		state["chronicle"].pop_front()
+
+
+func recent_events(n: int = 4) -> Array:
+	var c: Array = state.get("chronicle", [])
+	return c.slice(max(0, c.size() - n))
+
+
+# ------------------------------------------------------------------ bonuses & derived stats
+func get_bonuses() -> Dictionary:
+	var b := {"max_hp": 0.0, "damage_pct": 0.0, "armor": 0.0, "crit": 0.0, "move_speed": 0.0, "lifesteal": 0.0,
+		"attack_speed": 0.0, "hype_gain": 0.0, "hype_regen": 0.0, "special_power": 0.0, "special_cost": 0.0,
+		"loot_luck": 0.0, "xp_bonus": 0.0, "snacks": 0.0, "allies": 0.0}
+	for tid in owned():
+		var t: Dictionary = GameData.territory(str(tid))
+		var tb: Dictionary = t.get("bonus", {})
+		for k in tb.keys():
+			if k == "attr_points":
+				continue
+			b[k] = float(b.get(k, 0.0)) + float(tb[k])
+	return b
+
+
+func _gear_totals() -> Dictionary:
+	var tot := {"armor": 0.0, "max_hp": 0.0, "might": 0.0, "grit": 0.0, "focus": 0.0, "damage_pct": 0.0, "crit": 0.0,
+		"attack_speed": 0.0, "move_speed": 0.0, "lifesteal": 0.0, "hype_gain": 0.0, "hype_regen": 0.0,
+		"special_power": 0.0, "special_cost": 0.0, "loot_luck": 0.0, "xp_bonus": 0.0}
+	for slot in EQUIP_SLOTS:
+		var it := get_equipped(slot)
+		if it.is_empty():
+			continue
+		var st: Dictionary = it.get("stats", {})
+		for k in st.keys():
+			if tot.has(k):
+				tot[k] = float(tot[k]) + float(st[k])
+	return tot
+
+
+func get_stats() -> Dictionary:
+	var p := profile()
+	var lvl := level()
+	var a := attrs()
+	var gear := _gear_totals()
+	var bon := get_bonuses()
+	var might := float(int(a.get("might", 1))) + float(gear["might"])
+	var grit := float(int(a.get("grit", 1))) + float(gear["grit"])
+	var speed := float(int(a.get("speed", 1)))
+	var focus := float(int(a.get("focus", 1))) + float(gear["focus"])
+
+	var weapon := get_equipped("weapon")
+	var wst: Dictionary = weapon.get("stats", {})
+	var wbase: Dictionary = GameData.base(str(weapon.get("base", "")))
+	var damage_mult := 1.0 + 0.055 * might + float(gear["damage_pct"]) + float(bon["damage_pct"])
+	var max_hp := 70.0 + 12.0 * float(lvl - 1) + 7.0 * grit + float(gear["max_hp"]) + float(bon["max_hp"])
+	var crit := clampf(0.04 + 0.012 * focus + float(gear["crit"]) + float(bon["crit"]), 0.0, 0.75)
+	var move_speed := 5.4 + 0.07 * speed + float(gear["move_speed"]) + float(bon["move_speed"])
+	var attack_speed := 1.0 + 0.02 * speed + float(gear["attack_speed"]) + float(bon["attack_speed"])
+	var armor := float(gear["armor"]) + float(bon["armor"])
+	var reduction := clampf(armor / (armor + 45.0), 0.0, 0.65)
+	var special_cost_mod := clampf(float(gear["special_cost"]) + float(bon["special_cost"]), 0.0, 0.65)
+	var weapon_dmg := 5.0
+	var wrate := 1.0
+	if not weapon.is_empty():
+		weapon_dmg = maxf(1.0, round(float(wst.get("damage", 10)) * damage_mult))
+		wrate = float(wst.get("attack_rate", 1.0)) * attack_speed
+	return {
+		"level": lvl,
+		"might": int(round(might)), "grit": int(round(grit)), "speed": int(round(speed)), "focus": int(round(focus)),
+		"might_f": might, "grit_f": grit, "speed_f": speed, "focus_f": focus,
+		"max_hp": int(round(max_hp)),
+		"damage_mult": damage_mult,
+		"weapon_damage": weapon_dmg,
+		"weapon_damage_pct": float(gear["damage_pct"]) + float(bon["damage_pct"]),
+		"attack_rate": wrate,
+		"reach": float(wst.get("reach", 2.8)),
+		"arc": float(wst.get("arc", 105.0)),
+		"knock": float(wst.get("knock", 5.0)) + might * 0.25,
+		"guard_break": float(wst.get("guard_break", 0.0)),
+		"weapon_model": str(wst.get("model", wbase.get("model", "meterstick"))),
+		"weapon_name": str(weapon.get("name", "Bare Hands")),
+		"weapon_rarity": str(weapon.get("rarity", "common")),
+		"weapon_base": str(weapon.get("base", "meterstick")),
+		"crit": crit,
+		"crit_mult": 1.75 + 0.01 * focus,
+		"move_speed": move_speed,
+		"attack_speed": attack_speed,
+		"armor": armor,
+		"damage_reduction": reduction,
+		"lifesteal": float(gear["lifesteal"]) + float(bon["lifesteal"]),
+		"hype_max": 100.0,
+		"special_cost": roundf(50.0 * (1.0 - special_cost_mod)),
+		"special_cost_mod": special_cost_mod,
+		"special_power": 1.0 + float(gear["special_power"]) + float(bon["special_power"]),
+		"hype_gain": 1.0 + 0.025 * focus + float(gear["hype_gain"]) + float(bon["hype_gain"]),
+		"hype_regen": 1.4 + 0.05 * focus + float(gear["hype_regen"]) + float(bon["hype_regen"]),
+		"loot_luck": float(gear["loot_luck"]) + float(bon["loot_luck"]),
+		"xp_mult": 1.0 + float(gear["xp_bonus"]) + float(bon["xp_bonus"]),
+		"snacks": 1 + int(round(float(bon["snacks"]))),
+		"allies": min(5, 2 + int(round(float(bon["allies"])))),
+		"armor_only": armor
+	}
+
+
+func get_weapon_base_stats(item: Dictionary) -> Dictionary:
+	return item.get("stats", {})
+
+
+# ------------------------------------------------------------------ progression actions
+func gain_xp(raw_amount: float) -> Dictionary:
+	var st := get_stats()
+	var amount := raw_amount * float(st.get("xp_mult", 1.0))
+	var p := profile()
+	p["xp"] = float(p.get("xp", 0)) + amount
+	var levels_gained := 0
+	while float(p["xp"]) >= float(GameData.xp_to_next(int(p["level"]))):
+		p["xp"] = float(p["xp"]) - float(GameData.xp_to_next(int(p["level"])))
+		p["level"] = int(p["level"]) + 1
+		p["attr_points"] = int(p.get("attr_points", 0)) + 2
+		levels_gained += 1
+		log_event("Reached Level %d! (+2 attribute points)" % int(p["level"]))
+		emit_signal("level_up", int(p["level"]))
+	if levels_gained > 0:
+		emit_signal("stats_changed")
+	return {"gained": int(round(amount)), "levels": levels_gained, "level": int(p["level"])}
+
+
+func gain_money(amount: int) -> void:
+	if amount == 0:
+		return
+	var p := profile()
+	p["money"] = int(p.get("money", 0)) + amount
+
+
+func allocate_attr(attr: String) -> bool:
+	if not ATTRS.has(attr) or attr_points() <= 0:
+		return false
+	var p := profile()
+	p["attr_points"] = int(p["attr_points"]) - 1
+	p["attrs"][attr] = int(p["attrs"].get(attr, 1)) + 1
+	emit_signal("stats_changed")
+	return true
+
+
+func add_item(item: Dictionary, auto_equip: bool = false) -> Dictionary:
+	if item.is_empty():
+		return {}
+	state["inventory"].append(item)
+	state["stats"]["loot_found"] = int(state["stats"].get("loot_found", 0)) + 1
+	var slot := str(item.get("slot", ""))
+	var equipped_now := false
+	var old_power := 0.0
+	var cur := get_equipped(slot)
+	if not cur.is_empty():
+		old_power = GameData.item_power(cur)
+	var new_power := GameData.item_power(item)
+	if auto_equip or equipped_id(slot) == "":
+		state["equipment"][slot] = item["id"]
+		equipped_now = true
+	emit_signal("inventory_changed")
+	if equipped_now:
+		emit_signal("stats_changed")
+	return {"auto_equipped": equipped_now, "power": new_power, "old_power": old_power, "upgrade": new_power > old_power}
+
+
+func equip(item_id: String) -> bool:
+	var it := get_item(item_id)
+	if it.is_empty():
+		return false
+	var slot := str(it.get("slot", ""))
+	if not EQUIP_SLOTS.has(slot):
+		return false
+	if equipped_id(slot) == item_id:
+		return false
+	state["equipment"][slot] = item_id
+	emit_signal("inventory_changed")
+	emit_signal("stats_changed")
+	return true
+
+
+func sell_item(item_id: String) -> bool:
+	if is_equipped(item_id):
+		return false
+	var it := get_item(item_id)
+	if it.is_empty():
+		return false
+	var price: int = max(5, int(round(float(it.get("value", 10)) * 0.45)))
+	var inv: Array = state["inventory"]
+	for i in inv.size():
+		if inv[i].get("id", "") == item_id:
+			inv.remove_at(i)
+			gain_money(price)
+			log_event("Sold %s for %d lunch money." % [it.get("name", "item"), price])
+			emit_signal("inventory_changed")
+			emit_signal("stats_changed")
+			return true
+	return false
+
+
+func mystery_locker_cost() -> int:
+	return MYSTERY_LOCKER_COST + 8 * owned_count()
+
+
+func buy_mystery_item() -> Dictionary:
+	var cost: int = mystery_locker_cost()
+	if money() < cost:
+		return {}
+	var p := profile()
+	p["money"] = int(p["money"]) - cost
+	var ilvl: int = max(level(), highest_cleared_level()) + 1
+	var it: Dictionary = GameData.roll_item(ilvl, {"min_rarity": "uncommon", "grade": unlocked_grade_cap(), "luck": float(get_stats().get("loot_luck", 0.0)) + 0.15})
+	var res := add_item(it, false)
+	log_event("Opened a Mystery Locker: %s [%s]" % [it.get("name", "?"), GameData.rarity(it.get("rarity", "common")).get("name", "?")])
+	res["item"] = it
+	emit_signal("stats_changed")
+	return res
+
+
+func capture_territory(tid: String) -> Dictionary:
+	var t: Dictionary = GameData.territory(tid)
+	if t.is_empty():
+		return {"new": false}
+	var newly := not is_owned(tid)
+	var first_clear: bool = not state["cleared"].has(tid)
+	state["cleared"][tid] = int(state["cleared"].get(tid, 0)) + 1
+	if newly:
+		state["owned"].append(tid)
+		var bonus: Dictionary = t.get("bonus", {})
+		var ap := int(bonus.get("attr_points", 0))
+		if ap > 0:
+			profile()["attr_points"] = int(profile().get("attr_points", 0)) + ap
+		log_event("Captured %s from the %s!" % [t.get("name", tid), GameData.faction(str(t.get("faction", ""))).get("name", "?")])
+		if tid == "auditorium":
+			state["flags"]["campaign_cleared"] = true
+			log_event("PRINCIPAL POWERS DEFEATED. Pinecrest Middle School is yours.")
+		emit_signal("territory_changed")
+		emit_signal("stats_changed")
+	return {"new": newly, "first_clear": first_clear, "bonus_text": str(t.get("bonus_text", ""))}
+
+
+func record_battle_stats(kills: int, damage: float, died: bool = false) -> void:
+	var s: Dictionary = state["stats"]
+	s["kills"] = int(s.get("kills", 0)) + kills
+	s["damage_dealt"] = float(s.get("damage_dealt", 0.0)) + damage
+	s["battles"] = int(s.get("battles", 0)) + 1
+	if died:
+		s["deaths"] = int(s.get("deaths", 0)) + 1
+	else:
+		s["victories"] = int(s.get("victories", 0)) + 1
+
+
+func add_playtime(seconds: float) -> void:
+	state["playtime"] = float(state.get("playtime", 0.0)) + seconds
+
+
+func set_flag(key: String, value) -> void:
+	state["flags"][key] = value
+
+
+func get_flag(key: String, default_value = null):
+	return state.get("flags", {}).get(key, default_value)
+
+
+func debug_summary() -> String:
+	return "Level %d (%d/%d XP) | money %d | owned %d/%d | inv %d" % [level(), xp(), xp_needed(), money(), owned_count(), total_territories(), inventory().size()]
