@@ -363,6 +363,14 @@ func _draw_nodes() -> void:
 			draw_circle(lp, 4.2, Color(0.05, 0.07, 0.12))
 			draw_arc(lp + Vector2(0, -1.0), 2.1, PI, TAU, 8, Color(0.75, 0.8, 0.9), 1.3)
 			draw_rect(Rect2(lp.x - 2.8, lp.y - 0.4, 5.6, 4.2), Color(0.75, 0.8, 0.9))
+		# best-rank medal badge on the node
+		var brk: String = Game.best_rank(id)
+		if brk != "":
+			var bp: Vector2 = p + Vector2(rad * 0.78, -rad * 0.78)
+			var bcol: Color = Color(1.0, 0.84, 0.3) if brk == "S" else (Color(0.56, 0.86, 1.0) if brk == "A" else (Color(0.62, 0.9, 0.66) if brk == "B" else Color(0.72, 0.74, 0.8)))
+			draw_circle(bp, 6.2, Color(0.03, 0.04, 0.08))
+			draw_circle(bp, 5.2, bcol)
+			_txt(bp.x, bp.y - 4.6, brk, 7, Color(0.08, 0.07, 0.04), f_pxb, 1)
 		# labels
 		var side: String = str(_label_override.get(id, m.get("label", "right")))
 		var name_str: String = str(t.get("name", id)).to_upper()
@@ -477,7 +485,11 @@ func _refresh_sidebar() -> void:
 	var intel_lbl := UIKit.label_wrapped("INTEL: " + str(t.get("intel", "")), 8, Color(fac_col.r * 0.55 + 0.45, fac_col.g * 0.55 + 0.45, fac_col.b * 0.55 + 0.45), "ui_semibold", 200)
 	side_box.add_child(intel_lbl)
 	var best_rk: String = Game.best_rank(selected)
-	var rk_lbl := UIKit.label(("BEST RANK: %s" % best_rk) if best_rk != "" else "BEST RANK: —", 8, UIKit.GOLD_SOFT if best_rk != "" else Color(0.62, 0.68, 0.8), "pixel_bold")
+	var btime: float = Game.best_time(selected)
+	var rk_txt: String = ("BEST RANK: %s" % best_rk) if best_rk != "" else "BEST RANK: —"
+	if btime > 0.0:
+		rk_txt += "   //   BEST TIME: %d:%02d" % [int(btime) / 60, int(btime) % 60]
+	var rk_lbl := UIKit.label(rk_txt, 8, UIKit.GOLD_SOFT if best_rk != "" else Color(0.62, 0.68, 0.8), "pixel_bold")
 	side_box.add_child(rk_lbl)
 	# reward card
 	var reward: Dictionary = t.get("reward", {})
@@ -511,6 +523,15 @@ func _refresh_sidebar() -> void:
 	var boss_txt: String = "BOSS: %s — %s" % [str(boss.get("name", "?")), str(boss.get("epithet", ""))]
 	var boss_lbl := UIKit.label_wrapped(boss_txt, 8, Color(1.0, 0.78, 0.68), "ui_semibold", 200)
 	side_box.add_child(boss_lbl)
+	# challenge modifier selector (cycle through clean modifier pipeline)
+	var mod_btn = UIKit.button("CHALLENGE: " + Game.modifier_label(), Color(0.92, 0.66, 0.36), false, Vector2(202, 24), 10)
+	mod_btn.pressed.connect(func():
+		Game.cycle_modifier()
+		mod_btn.text = "CHALLENGE: " + Game.modifier_label()
+		notice_text = "CHALLENGE: " + Game.modifier_label() + (" — no snacks, no healing" if Game.active_modifier == "no_snacks" else (" — Heelys locked, no jumping" if Game.active_modifier == "heelys_only" else (" — weapon damage −45%" if Game.active_modifier == "swordless" else " — standard rules")))
+		notice_t = 2.0
+	)
+	side_box.add_child(mod_btn)
 	# deploy button + secondary
 	var deploy_btn: Button
 	if owned:

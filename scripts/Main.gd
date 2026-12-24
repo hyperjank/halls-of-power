@@ -193,6 +193,7 @@ func _build_ui() -> void:
 	title_screen.new_game_requested.connect(start_new_campaign)
 	title_screen.continue_game_requested.connect(continue_campaign)
 	title_screen.ng_plus_requested.connect(_on_ng_plus_requested)
+	title_screen.medals_requested.connect(_open_medal_gallery)
 	title_screen.quit_requested.connect(func(): get_tree().quit())
 
 	strategy_screen = StrategyScreen.new()
@@ -386,6 +387,18 @@ func show_title() -> void:
 func start_new_campaign() -> void:
 	Game.new_game()
 	_enter_campaign(true, "")
+
+
+func _open_medal_gallery() -> void:
+	if current_overlay != "":
+		return
+	current_overlay = "medals"
+	var gal := MedalGallery.new()
+	ui_layer.add_child(gal)
+	gal.closed.connect(func():
+		current_overlay = ""
+		title_screen.refresh()
+	)
 
 
 func _on_ng_plus_requested() -> void:

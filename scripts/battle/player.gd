@@ -302,8 +302,10 @@ func _physics_process(delta: float) -> void:
 	if in_heavy and not is_on_floor() and atk_state == Atk.NONE and not air_slam_active and stun_t <= 0.0:
 		_start_air_slam()
 		in_heavy = false
-	if in_jump:
+	if in_jump and (battle == null or str(battle.get("modifier")) != "heelys_only"):
 		jump_buffer_t = 0.15
+	if battle != null and str(battle.get("modifier")) == "heelys_only":
+		heelys_on = true
 	if is_on_floor():
 		coyote_t = 0.12
 		jumps_left = 1
@@ -704,6 +706,8 @@ func _nearest_enemy(max_dist: float = 999.0, prefer_front: bool = false) -> Node
 func _execute_melee_hit() -> void:
 	atk_hit_done = true
 	var emp: float = 1.45 if empowered_t > 0.0 else 1.0
+	if battle != null and str(battle.get("modifier")) == "swordless":
+		emp *= 0.55
 	var wm: String = str(stats.get("weapon_model", ""))
 	var wtrait: String = str(stats.get("weapon_trait", "none"))
 	var wclass: String = "balanced"

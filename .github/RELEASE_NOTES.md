@@ -2,6 +2,22 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.5.0 (Medal Gallery, map badges/times, challenge modifiers, authored After School waves)
+
+- **Medal UX complete:** map nodes now show a coloured rank medal badge (S gold, A blue, B green, C gray) for every territory you have ranked; territory sidebar shows `BEST RANK / BEST TIME`; best clear times are saved (`Game.state.times`).
+- **Medal Gallery** (new `MedalGallery` screen, button on title): all 24 territories × best rank + best time, with footer counters `MEDALS / S-RANKS / CHALLENGE RECORDS / NG+ CYCLE`, rank legend and Back/Esc. Vision-checked layout (`screenshots/ui_medal_gallery.png`).
+- **Challenge modifiers pipeline:** `Game.MODIFIERS` = none / no snacks / heelys only / swordless; cycle with the new `CHALLENGE` button in the strategy sidebar (persistent help text). Effects wired into battle:
+  - **No Snacks:** snacks start at 0.
+  - **Heelys Only:** Heelys locked on, jump buffering disabled.
+  - **Swordless:** weapon damage ×0.55.
+  - Challenge runs record their own best ranks (`gym@no_snacks`), leaving normal ranks/times intact; first normal S-rank still pays +$120, challenge S pays +$40.
+- **Authored After School encounters:** all 11 non-war remix stages now have unique wave compositions and banners instead of copied school waves — Bus Loop (lobber + grappler mix), Corner Store (shield monitors + Pep Squad Captain), Rec Center (grappler/bully tryouts), Public Library (lobber volleys), Skate Park (dodgeballers), Laundromat (shield walls), Arcade (dodgeball swarm + cheer), Tunnel Walk (grappler ambush), Pizza Plaza (lobbers + cheer), Front Lawn (shield/grappler), City Hall (prefects + shields). Boss waves keep each new leader.
+- **NG+ record separation:** first NG+ stashes `normal_ranks` / `normal_times` before starting the new cycle, runs use separate `ranks`/`times`, so normal records are never corrupted; gallery shows current cycle + NG+ count.
+- **Also:** result line now shows `RANK / BEST / TIME / DAMAGE / CHALLENGE`; strategy challenge button has its own overlays.
+- **Tests:** `ReplayTest` green (`normal=S challenge=A time=95.5`, modifier cycle none→no_snacks→heelys_only→swordless, battle `no_snacks` → snacks 0, gallery render); validator clean; scan clean.
+- **Android:** versionCode 14 / version 2.5.0.
+- **Still open:** route branching lanes, settings/remapping/save slots, music variations, Windows CI build, opening/ending cutscene hooks, full all-route NG+ autoplay QA + manual Deck re-verification.
+
 ### What's new in v2.4.1 (native character voices, complete cutscene cast, punch-up extras)
 
 - **All 34 character/boss voice clips regenerated with Breeze native/designed voices** (Asher, Reeve, Deema, Alma, Neo, Jamie) — no personal/Zizek clone anywhere in the repo. Each speaker gets distinct pitch + FX (PA principal, manic Milo, crisp Priscilla, deadpan Dex, huge slow Tank, dreamy Sunny, camcorder Wren, sharp Marge, whispering Bookworm, warm Hilda, robotic Admin Admin, plus new Watch Captain/Food Truck Baron/Arcade Champ/HOA President and all 12 leaders' boss intros). `tools/gen_character_voices.py` is the repeatable pipeline; manifest marks every clip `native: true`.

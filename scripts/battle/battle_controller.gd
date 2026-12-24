@@ -84,6 +84,7 @@ var bookworm_whisper_active: bool = false
 var _admin_shield_t: float = 9.0
 var _hilda_wave_t: float = 5.0
 var queue_serving: int = 0
+var modifier: String = "none"
 var war_gates: Array = []
 var _war_rally_used: bool = false
 var _phase2_done: Dictionary = {}
@@ -128,6 +129,7 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	faction_color = Color(str(faction_data.get("color", "#3f86f0")))
 	faction_short = str(faction_data.get("short", "RIVALS"))
 	leader_id = str(territory.get("leader", ""))
+	modifier = Game.active_modifier
 	waves = encounter_data.get("waves", [])
 	wave_count = waves.size()
 	war_mode = str(encounter_data.get("mode", "")) == "war"
@@ -151,6 +153,10 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	player = Player.new()
 	add_child(player)
 	player.setup_player(self, autoplay)
+	if modifier == "no_snacks":
+		player.snacks_left = 0
+	if modifier != "none" and hud != null:
+		hud.quick_feed("CHALLENGE ACTIVE: %s" % Game.modifier_label(), Color(1.0, 0.82, 0.42))
 	player.global_position = Vector3(pspawn.x, 0.02, pspawn.z)
 	player.rotation.y = 0.0
 	player.cam_yaw = 0.0
@@ -986,7 +992,8 @@ func _victory() -> void:
 		rank = "A"
 	elif dmg_ratio <= 0.70:
 		rank = "B"
-	var rank_improved: bool = Game.record_rank(territory_id, rank)
+	var rank_improved: bool = Game.record_rank(territory_id, rank, modifier)
+	var time_improved: bool = Game.record_time(territory_id, elapsed)
 	Game.save_game()
 
 	var summary := {
@@ -999,8 +1006,9 @@ func _victory() -> void:
 		"items": items_collected.duplicate(), "bonus_text": str(cap.get("bonus_text", "")),
 		"chapter": chapter_unlocked, "victory_line": str(VICTORY_LINES.get(territory_id, "Another corner of Pinecrest belongs to you.")),
 		"campaign_complete": Game.campaign_complete(), "allies": allies.size(),
-		"rank": rank, "best_rank": Game.best_rank(territory_id), "rank_improved": rank_improved,
-		"damage_taken": dmg_taken
+		"rank": rank, "best_rank": Game.best_rank(territory_id, modifier), "rank_improved": rank_improved,
+		"damage_taken": dmg_taken, "modifier": modifier, "modifier_label": Game.modifier_label(),
+		"best_time": Game.best_time(territory_id), "time_improved": time_improved
 	}
 	battle_won.emit(summary)
 

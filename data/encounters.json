@@ -869,36 +869,24 @@
     "intro": "Bus Loop. The school day is over, but nobody told the hall_monitors. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  HALLWAY PATROL",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
           {
             "arch": "hall_monitor",
             "count": 6
           },
           {
-            "arch": "dodgeballer",
+            "arch": "lobber",
             "count": 1
           }
         ]
       },
       {
-        "banner": "WAVE 2  //  BULLY PATROL",
+        "banner": "WAVE 2  //  BUS LOOP RUSH",
         "spawns": [
           {
-            "arch": "bully",
-            "count": 2
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 2
-          },
-          {
             "arch": "hall_monitor",
-            "count": 3
-          },
-          {
-            "arch": "shield_monitor",
-            "count": 1
+            "count": 6
           },
           {
             "arch": "lobber",
@@ -929,43 +917,31 @@
     "intro": "Corner Store. The school day is over, but nobody told the recess_raiders. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  LUNCH LINE BRAWL",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
           {
-            "arch": "hall_monitor",
-            "count": 6
+            "arch": "shield_monitor",
+            "count": 2
           },
           {
-            "arch": "dodgeballer",
-            "count": 2
+            "arch": "bully",
+            "count": 1
           }
         ]
       },
       {
-        "banner": "WAVE 2  //  TABLE FIVE RUSH",
+        "banner": "WAVE 2  //  CORNER STORE RUSH",
         "spawns": [
+          {
+            "arch": "shield_monitor",
+            "count": 2
+          },
           {
             "arch": "bully",
             "count": 2
           },
           {
-            "arch": "dodgeballer",
-            "count": 3
-          },
-          {
-            "arch": "prefect",
-            "count": 1
-          },
-          {
-            "arch": "shield_monitor",
-            "count": 1
-          },
-          {
-            "arch": "lobber",
-            "count": 2
-          },
-          {
-            "arch": "grappler",
+            "arch": "cheer_captain",
             "count": 1
           }
         ]
@@ -997,47 +973,31 @@
     "intro": "Rec Center. The school day is over, but nobody told the recess_raiders. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  TEAM TRYOUTS",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
           {
+            "arch": "grappler",
+            "count": 3
+          },
+          {
             "arch": "bully",
-            "count": 4
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 4
-          },
-          {
-            "arch": "dodgeballer",
             "count": 1
           }
         ]
       },
       {
-        "banner": "WAVE 2  //  FULL-COURT PRESS",
+        "banner": "WAVE 2  //  REC CENTER RUSH",
         "spawns": [
+          {
+            "arch": "grappler",
+            "count": 3
+          },
           {
             "arch": "bully",
             "count": 3
           },
           {
-            "arch": "dodgeballer",
-            "count": 4
-          },
-          {
             "arch": "prefect",
-            "count": 2
-          },
-          {
-            "arch": "shield_monitor",
-            "count": 1
-          },
-          {
-            "arch": "lobber",
-            "count": 2
-          },
-          {
-            "arch": "grappler",
             "count": 1
           }
         ]
@@ -1069,55 +1029,31 @@
     "intro": "Public Library. The school day is over, but nobody told the honor_society. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  SILENCE PLEASE",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
           {
-            "arch": "prefect",
+            "arch": "lobber",
             "count": 3
           },
           {
             "arch": "dodgeballer",
-            "count": 4
-          },
-          {
-            "arch": "bully",
             "count": 1
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 2
           }
         ]
       },
       {
-        "banner": "WAVE 2  //  OVERDUE NOTICES",
+        "banner": "WAVE 2  //  PUBLIC LIBRARY RUSH",
         "spawns": [
           {
-            "arch": "prefect",
+            "arch": "lobber",
             "count": 3
           },
           {
             "arch": "dodgeballer",
-            "count": 4
-          },
-          {
-            "arch": "bully",
-            "count": 2
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 2
+            "count": 3
           },
           {
             "arch": "shield_monitor",
-            "count": 1
-          },
-          {
-            "arch": "lobber",
-            "count": 2
-          },
-          {
-            "arch": "grappler",
             "count": 1
           }
         ]
@@ -1149,52 +1085,32 @@
     "intro": "Skate Park. The school day is over, but nobody told the faculty. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  YARD DUTY",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
-          {
-            "arch": "prefect",
-            "count": 3
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 9
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 3
-          }
-        ]
-      },
-      {
-        "banner": "WAVE 2  //  FULL SCHOOL PRESS",
-        "spawns": [
-          {
-            "arch": "prefect",
-            "count": 3
-          },
-          {
-            "arch": "bully",
-            "count": 4
-          },
           {
             "arch": "dodgeballer",
             "count": 4
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 4
-          },
-          {
-            "arch": "shield_monitor",
-            "count": 1
-          },
-          {
-            "arch": "lobber",
-            "count": 2
           },
           {
             "arch": "grappler",
             "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  SKATE PARK RUSH",
+        "spawns": [
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "grappler",
+            "count": 2
+          },
+          {
+            "arch": "bully",
+            "count": 2
           }
         ]
       },
@@ -1229,15 +1145,11 @@
     "intro": "Laundromat. The school day is over, but nobody told the recess_raiders. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  STUDIO SESSION",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
           {
-            "arch": "bully",
+            "arch": "shield_monitor",
             "count": 2
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 4
           },
           {
             "arch": "hall_monitor",
@@ -1246,31 +1158,19 @@
         ]
       },
       {
-        "banner": "WAVE 2  //  CRITIQUE",
+        "banner": "WAVE 2  //  LAUNDROMAT RUSH",
         "spawns": [
           {
-            "arch": "bully",
-            "count": 3
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 4
-          },
-          {
-            "arch": "prefect",
-            "count": 1
-          },
-          {
             "arch": "shield_monitor",
-            "count": 1
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 5
           },
           {
             "arch": "lobber",
             "count": 2
-          },
-          {
-            "arch": "grappler",
-            "count": 1
           }
         ]
       },
@@ -1297,55 +1197,31 @@
     "intro": "Arcade. The school day is over, but nobody told the honor_society. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  LOGIN FAILED",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
-          {
-            "arch": "prefect",
-            "count": 3
-          },
           {
             "arch": "dodgeballer",
             "count": 5
           },
           {
-            "arch": "bully",
+            "arch": "grappler",
             "count": 1
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 2
           }
         ]
       },
       {
-        "banner": "WAVE 2  //  ACCESS DENIED",
+        "banner": "WAVE 2  //  ARCADE RUSH",
         "spawns": [
           {
-            "arch": "prefect",
-            "count": 3
-          },
-          {
-            "arch": "bully",
-            "count": 3
-          },
-          {
             "arch": "dodgeballer",
-            "count": 3
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 4
-          },
-          {
-            "arch": "shield_monitor",
-            "count": 1
-          },
-          {
-            "arch": "lobber",
-            "count": 2
+            "count": 5
           },
           {
             "arch": "grappler",
+            "count": 2
+          },
+          {
+            "arch": "cheer_captain",
             "count": 1
           }
         ]
@@ -1377,18 +1253,10 @@
     "intro": "Tunnel Walk. The school day is over, but nobody told the honor_society. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  SAFETY GOGGLES ON",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
           {
-            "arch": "prefect",
-            "count": 3
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 4
-          },
-          {
-            "arch": "bully",
+            "arch": "grappler",
             "count": 3
           },
           {
@@ -1398,34 +1266,18 @@
         ]
       },
       {
-        "banner": "WAVE 2  //  EXOTHERMIC",
+        "banner": "WAVE 2  //  TUNNEL WALK RUSH",
         "spawns": [
           {
-            "arch": "prefect",
+            "arch": "grappler",
             "count": 3
           },
           {
-            "arch": "bully",
-            "count": 4
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 4
-          },
-          {
             "arch": "hall_monitor",
-            "count": 4
+            "count": 5
           },
           {
-            "arch": "shield_monitor",
-            "count": 1
-          },
-          {
-            "arch": "lobber",
-            "count": 2
-          },
-          {
-            "arch": "grappler",
+            "arch": "prefect",
             "count": 1
           }
         ]
@@ -1461,44 +1313,32 @@
     "intro": "Pizza Plaza. The school day is over, but nobody told the recess_raiders. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  LUNCH LINE BRAWL",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
           {
-            "arch": "hall_monitor",
-            "count": 6
+            "arch": "lobber",
+            "count": 3
           },
           {
-            "arch": "dodgeballer",
-            "count": 2
+            "arch": "cheer_captain",
+            "count": 1
           }
         ]
       },
       {
-        "banner": "WAVE 2  //  TABLE FIVE RUSH",
+        "banner": "WAVE 2  //  PIZZA PLAZA RUSH",
         "spawns": [
           {
-            "arch": "bully",
-            "count": 2
-          },
-          {
-            "arch": "dodgeballer",
+            "arch": "lobber",
             "count": 3
           },
           {
-            "arch": "prefect",
+            "arch": "cheer_captain",
             "count": 1
           },
           {
-            "arch": "shield_monitor",
-            "count": 1
-          },
-          {
-            "arch": "lobber",
+            "arch": "bully",
             "count": 2
-          },
-          {
-            "arch": "grappler",
-            "count": 1
           }
         ]
       },
@@ -1529,44 +1369,32 @@
     "intro": "Front Lawn. The school day is over, but nobody told the hall_monitors. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  PLAYGROUND PATROL",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
-          {
-            "arch": "hall_monitor",
-            "count": 7
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 2
-          }
-        ]
-      },
-      {
-        "banner": "WAVE 2  //  RECESS ENFORCEMENT",
-        "spawns": [
-          {
-            "arch": "bully",
-            "count": 2
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 2
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 1
-          },
           {
             "arch": "shield_monitor",
-            "count": 1
-          },
-          {
-            "arch": "lobber",
             "count": 2
           },
           {
             "arch": "grappler",
             "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  FRONT LAWN RUSH",
+        "spawns": [
+          {
+            "arch": "shield_monitor",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
           }
         ]
       },
@@ -1593,56 +1421,32 @@
     "intro": "City Hall Steps. The school day is over, but nobody told the faculty. Bigger stage, same grudge.",
     "waves": [
       {
-        "banner": "WAVE 1  //  PLEASE TAKE A NUMBER",
+        "banner": "WAVE 1  //  AFTER-SCHOOL WARM-UP",
         "spawns": [
           {
             "arch": "prefect",
-            "count": 3
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 4
-          },
-          {
-            "arch": "bully",
             "count": 2
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 4
-          }
-        ]
-      },
-      {
-        "banner": "WAVE 2  //  THE PAPERWORK",
-        "spawns": [
-          {
-            "arch": "prefect",
-            "count": 3
-          },
-          {
-            "arch": "bully",
-            "count": 4
-          },
-          {
-            "arch": "dodgeballer",
-            "count": 4
-          },
-          {
-            "arch": "hall_monitor",
-            "count": 4
           },
           {
             "arch": "shield_monitor",
             "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  CITY HALL RUSH",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 2
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 2
           },
           {
             "arch": "lobber",
             "count": 2
-          },
-          {
-            "arch": "grappler",
-            "count": 1
           }
         ]
       },

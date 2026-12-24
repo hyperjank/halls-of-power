@@ -6,6 +6,7 @@ extends Control
 signal new_game_requested
 signal continue_game_requested
 signal ng_plus_requested
+signal medals_requested
 signal quit_requested
 
 var f_px: Font
@@ -15,6 +16,7 @@ var f_uib: Font
 var btn_new: Button
 var btn_continue: Button
 var btn_ng: Button
+var btn_medals: Button
 var btn_help: Button
 var btn_quit: Button
 var btn_update: Button
@@ -56,6 +58,10 @@ func _build_buttons() -> void:
 	btn_ng.visible = false
 	add_child(btn_ng)
 	btn_ng.pressed.connect(func(): ng_plus_requested.emit())
+	btn_medals = UIKit.button("MEDAL GALLERY", UIKit.TEAL, false, Vector2(150, 30), 10)
+	btn_medals.position = Vector2(x + 224, 255)
+	add_child(btn_medals)
+	btn_medals.pressed.connect(func(): medals_requested.emit())
 	btn_help = UIKit.button("HOW TO PLAY", UIKit.GOLD_SOFT, false, Vector2(208, 27), 11)
 	btn_help.position = Vector2(x, 290)
 	add_child(btn_help)

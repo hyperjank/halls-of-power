@@ -124,6 +124,7 @@ func _default_state() -> Dictionary:
 		"cleared": {},
 		"ranks": {},
 		"cutscenes": {},
+		"times": {},
 		"ng_plus": 0,
 		"active_territory": "",
 		"chronicle": [],
@@ -249,6 +250,8 @@ func _normalize_state() -> void:
 		state["ranks"] = {}
 	if not state.has("cutscenes") or typeof(state["cutscenes"]) != TYPE_DICTIONARY:
 		state["cutscenes"] = {}
+	if not state.has("times") or typeof(state["times"]) != TYPE_DICTIONARY:
+		state["times"] = {}
 	if typeof(state.get("inventory")) != TYPE_ARRAY:
 		state["inventory"] = []
 	if typeof(state.get("chronicle")) != TYPE_ARRAY:
@@ -925,23 +928,59 @@ func capture_territory(tid: String) -> Dictionary:
 
 
 const RANK_ORDER := {"C": 1, "B": 2, "A": 3, "S": 4}
+var active_modifier: String = "none"
+const MODIFIERS := ["none", "no_snacks", "heelys_only", "swordless"]
+const MODIFIER_LABELS := {"none": "NONE", "no_snacks": "NO SNACKS", "heelys_only": "HEELYS ONLY", "swordless": "SWORDLESS"}
 
 
-func best_rank(tid: String) -> String:
-	return str(state.get("ranks", {}).get(tid, ""))
+func cycle_modifier() -> String:
+	var i: int = MODIFIERS.find(active_modifier)
+	active_modifier = str(MODIFIERS[(i + 1) % MODIFIERS.size()])
+	return active_modifier
 
 
-func record_rank(tid: String, rank: String) -> bool:
+func modifier_label() -> String:
+	return str(MODIFIER_LABELS.get(active_modifier, "NONE"))
+
+
+func rank_key(tid: String, modifier: String = "") -> String:
+	var m: String = modifier if modifier != "" else "none"
+	return tid if (m == "" or m == "none") else "%s@%s" % [tid, m]
+
+
+func best_rank(tid: String, modifier: String = "") -> String:
+	return str(state.get("ranks", {}).get(rank_key(tid, modifier), ""))
+
+
+func record_rank(tid: String, rank: String, modifier: String = "") -> bool:
 	if not state.has("ranks") or typeof(state["ranks"]) != TYPE_DICTIONARY:
 		state["ranks"] = {}
-	var prev: String = str(state["ranks"].get(tid, ""))
+	var key: String = rank_key(tid, modifier)
+	var prev: String = str(state["ranks"].get(key, ""))
 	if prev != "" and int(RANK_ORDER.get(prev, 0)) >= int(RANK_ORDER.get(rank, 0)):
 		return false
-	state["ranks"][tid] = rank
-	log_event("Earned rank %s in %s." % [rank, str(GameData.territory(tid).get("name", tid))])
-	if rank == "S" and prev != "S":
+	state["ranks"][key] = rank
+	var mod_tag: String = "" if (modifier == "" or modifier == "none") else " [%s]" % str(MODIFIER_LABELS.get(modifier, modifier))
+	log_event("Earned rank %s%s in %s." % [rank, mod_tag, str(GameData.territory(tid).get("name", tid))])
+	if rank == "S" and prev != "S" and mod_tag == "":
 		gain_money(120)
 		log_event("S-rank bonus: +$120 for %s." % str(GameData.territory(tid).get("name", tid)))
+	elif rank == "S" and prev != "S":
+		gain_money(40)
+	return true
+
+
+func best_time(tid: String) -> float:
+	return float(state.get("times", {}).get(tid, -1.0))
+
+
+func record_time(tid: String, seconds: float) -> bool:
+	if not state.has("times") or typeof(state["times"]) != TYPE_DICTIONARY:
+		state["times"] = {}
+	var prev: float = float(state["times"].get(tid, -1.0))
+	if prev > 0.0 and prev <= seconds:
+		return false
+	state["times"][tid] = seconds
 	return true
 
 
@@ -958,12 +997,15 @@ func mark_cutscene(id: String) -> void:
 
 
 func start_ng_plus() -> void:
+	if int(state.get("ng_plus", 0)) == 0:
+		state["normal_ranks"] = state.get("ranks", {}).duplicate(true)
+		state["normal_times"] = state.get("times", {}).duplicate(true)
 	state["ng_plus"] = int(state.get("ng_plus", 0)) + 1
 	state["owned"] = ["rm101"]
 	state["cleared"] = {}
 	state["cutscenes"] = {}
-	state["ranks_ng"] = state.get("ranks", {})
 	state["ranks"] = {}
+	state["times"] = {}
 	log_event("New Game+ cycle %d started. Gear, crew and stats carried over." % int(state["ng_plus"]))
 	save_game()
 
