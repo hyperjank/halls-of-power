@@ -425,6 +425,8 @@ func _enter_campaign(new_game: bool, prefer: String) -> void:
 
 
 func _deferred_story_intro() -> void:
+	if bool(Game.get_flag("intro_seen", false)):
+		return
 	if screen == "strategy" and not _is_any_overlay_open():
 		strategy_screen.show_story_intro()
 
@@ -692,6 +694,8 @@ func _abandon_battle() -> void:
 
 
 func _force_close_overlays() -> void:
+	if strategy_screen != null and is_instance_valid(strategy_screen):
+		strategy_screen.close_modal()
 	if inventory_ui != null:
 		inventory_ui.visible = false
 	if pause_menu != null:

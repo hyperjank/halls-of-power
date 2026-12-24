@@ -55,6 +55,7 @@ var mantle_cd: float = 0.0
 var air_dash_available: bool = true
 var sprinting: bool = false
 var heelys_on: bool = false
+var input_swapped_t: float = 0.0
 var heal_cd: float = 0.0
 var snacks_left: int = 1
 var hype: float = 0.0
@@ -166,6 +167,7 @@ func _physics_process(delta: float) -> void:
 		return
 	tick_timers(delta)
 	dash_cd = maxf(0.0, dash_cd - delta)
+	input_swapped_t = maxf(0.0, input_swapped_t - delta)
 	heal_cd = maxf(0.0, heal_cd - delta)
 	combo_window_t = maxf(0.0, combo_window_t - delta)
 	atk_buffer_t = maxf(0.0, atk_buffer_t - delta)
@@ -225,6 +227,10 @@ func _physics_process(delta: float) -> void:
 		in_sprint = InputMap.has_action("sprint") and Input.is_action_pressed("sprint")
 		in_heelys = InputMap.has_action("heelys") and Input.is_action_just_pressed("heelys")
 
+	if input_swapped_t > 0.0:
+		var tmp_swap: bool = in_light
+		in_light = in_heavy
+		in_heavy = tmp_swap
 	if in_light:
 		atk_buffer_t = 0.24
 		atk_queued = "light"

@@ -88,6 +88,8 @@ var _wren_used: bool = false
 var _milo_tick_t: float = 6.0
 var _principal_record_t: float = 8.0
 var _tank_voiced: bool = false
+var _admin_swap_t: float = 7.0
+var _admin_pa_announced: bool = false
 # ---- whole-school war mode (base capture / armies / crowd units)
 var war_mode: bool = false
 var war_bases: Array = []
@@ -141,6 +143,9 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	var ally_count: int = int(stats.get("allies", 1))
 	var ally_spawns: Array = arena_info.get("ally_spawns", [])
 	active_crew = Game.active_companions()
+	if not war_mode and active_crew.size() >= 5 and ally_count >= 5:
+		ally_count += 1  # make room for a literal extra (Quiet Samantha, Timmy, Riley...)
+
 	for i in range(ally_count):
 		var a := Ally.new()
 		add_child(a)
@@ -468,6 +473,8 @@ func _next_wave() -> void:
 	else:
 		var taunt: String = str(WAVE_TAUNTS[(wave_index + level * 3 + int(territory_id.hash()) % 5) % WAVE_TAUNTS.size()])
 		if wave_index == 0:
+			if territory_id == "administration" and hud != null:
+				hud.quick_feed("ADMINISTRATION PA: PLEASE TAKE A NUMBER. NOW SERVING 12.", Color(1.0, 0.84, 0.48))
 			var ann: String = str(encounter_data.get("announcement", ""))
 			if ann != "":
 				taunt = "PRINCIPAL POWERS, LOUDSPEAKER: \"%s\"" % ann
@@ -487,6 +494,26 @@ func _next_wave() -> void:
 			if Audio.has_voice(vclip):
 				Audio.voice(vclip)
 	_crew_wave_tricks()
+	if hud != null and wave_index >= 1:
+		for a in allies:
+			if not is_instance_valid(a) or a.get("dead") == true:
+				continue
+			var an: String = str(a.ally_name)
+			if an == "Quiet Samantha":
+				hud.quick_feed("QUIET SAMANTHA: \"...\"", Color(0.86, 0.9, 1.0))
+				break
+			elif an == "Riley Recorder":
+				hud.quick_feed("RILEY RECORDER plays the recorder. Several nearby enemies cover their ears.", Color(0.95, 0.88, 0.6))
+				for e in get_tree().get_nodes_in_group("enemies"):
+					if is_instance_valid(e) and e.get("dead") != true and not bool(e.get("is_leader")) and e.has_method("apply_status"):
+						e.apply_status("stun", 1.6, 0.0)
+				break
+			elif an == "Timmy Two-Lunches":
+				hud.quick_feed("TIMMY TWO-LUNCHES stops to eat. Then he eats the other lunch.", Color(0.95, 0.86, 0.62))
+				break
+			elif an == "Late-Pass Leo":
+				hud.quick_feed("LATE-PASS LEO arrives. Twenty seconds late, every time.", Color(0.9, 0.88, 0.8))
+				break
 
 
 func _spawn_group(arch: String, count: int) -> void:
@@ -1273,6 +1300,15 @@ func _tick_battle_gags(delta: float) -> void:
 				"MILO: Somebody get this kid a microphone!",
 			]
 			hud.quick_feed(str(lines[randi() % lines.size()]), Color(0.95, 0.9, 0.7))
+	# Admin Admin swaps your light and heavy attacks ("YOUR SETTINGS HAVE BEEN UPDATED").
+	if territory_id == "administration" and leader_id == "admin_admin" and is_instance_valid(leader_node) and not leader_node.dead and (state == "fighting" or state == "war") and player != null and is_instance_valid(player):
+		_admin_swap_t -= delta
+		if _admin_swap_t <= 0.0:
+			_admin_swap_t = 11.0
+			player.input_swapped_t = 5.0
+			if hud != null:
+				hud.quick_feed("ADMIN ADMIN: YOUR SETTINGS HAVE BEEN UPDATED.", Color(0.82, 0.9, 1.0))
+			Audio.sfx("ui_back", 0.85, -4.0)
 	# Principal Powers reads your permanent record out loud during his fight.
 	_principal_record_t -= delta
 	if _principal_record_t <= 0.0 and leader_id == "principal_powers" and is_instance_valid(leader_node) and not leader_node.dead and hud != null:

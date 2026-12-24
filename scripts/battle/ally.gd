@@ -30,7 +30,7 @@ func setup_ally(p_battle, p_index: int, pos: Vector3, p_crew: Dictionary = {}) -
 	index = p_index
 	var ad: Dictionary = GameData.allies
 	var names: Array = ad.get("names", ["Sidekick"])
-	ally_name = str(names[p_index % names.size()])
+	ally_name = str(names[randi() % names.size()] if p_crew.is_empty() else names[p_index % names.size()])
 	var lvl: int = Game.level()
 	max_hp = float(ad.get("hp", 90)) + 12.0 * float(lvl - 1)
 	damage = float(ad.get("damage", 11)) + 2.3 * float(lvl - 1)
@@ -40,6 +40,23 @@ func setup_ally(p_battle, p_index: int, pos: Vector3, p_crew: Dictionary = {}) -
 		var cb: Dictionary = Game.companion_combat_bonus(str(p_crew.get("id", "")))
 		max_hp = round(max_hp * float(cb.get("hp_mult", 1.0)))
 		damage *= float(cb.get("damage_mult", 1.0))
+	else:
+		# literal extras
+		match ally_name:
+			"Quiet Samantha":
+				damage *= 1.35
+				max_hp *= 0.9
+			"Timmy Two-Lunches":
+				max_hp *= 1.35
+			"Riley Recorder":
+				damage *= 1.1
+			"Backpack Doug":
+				max_hp *= 1.18
+			"Hallway Gus":
+				pass
+			"Late-Pass Leo":
+				damage *= 1.25
+				max_hp *= 0.85
 	hp = max_hp
 	speed = float(ad.get("speed", 4.2))
 	var wkey: String = str(WEAPONS[p_index % WEAPONS.size()])

@@ -2,6 +2,16 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's fixed in v1.8.1 (story dialogue dismissal, cutscene pages, remaining gags)
+
+- **Story dialogue no longer stays up:** tapping **STEP INTO ROOM 1A** or **NOT YET — SHOW ME THE MAP** now always dismisses the modal — buttons grab keyboard/gamepad focus automatically, modal is hidden/removed immediately, and `Main` now force-closes any strategy modal whenever overlays close, changing screens, or entering campaign. Added `UiModalTest` covering both paths end-to-end.
+- **Opening is now a 3-page cutscene sequence** (still PS1 text/voice, no FMV): Page 1 = Principal Powers' verdict on the loudspeaker (voiced), Page 2 = The New Kid, Page 3 = The Plan (with controls reminder) and the go/map buttons. Back/Next/Skip on every page.
+- **Admin Admin — "YOUR SETTINGS HAVE BEEN UPDATED":** once his fight is underway, every ~11 seconds he swaps the player's light and heavy attacks for 5 seconds.
+- **Administration PA:** "PLEASE TAKE A NUMBER. NOW SERVING 12." appears in Administration fights.
+- **Literal extras actually appear:** full five-person crew squads now get one extra walk-on slot. Extras are shuffled and literal — Quiet Samantha ("...", +35% damage), Timmy Two-Lunches (+35% HP), Riley Recorder (stuns nearby regular enemies for 1.6 s with a quip), Backpack Doug (+18% HP), Late-Pass Leo (+25% damage, -15% HP), plus Hallway Gus, Fidgety Fiona, Milk Money Mike, Sticker-Pack Steph, Cafeteria Carl.
+- **Android:** versionCode 4, auto-update pipeline unchanged; installs over v1.8.0 with the same committed signing key.
+- **Still open:** Bookworm whisper already shipped; remaining todo is new enemy archetypes/traits beyond crowd + captains, and deeper multi-character/voice cutscenes.
+
 ### What's new in v1.8.0 (Atlyss/Pseudoregalia movement, solid furniture, Heelys, non-Zizek voices)
 
 - **Platforming movement kit:**

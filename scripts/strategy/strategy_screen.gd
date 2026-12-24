@@ -598,8 +598,14 @@ func _make_modal_base(w: float, h: float) -> VBoxContainer:
 
 func _close_modal() -> void:
 	if modal_layer != null and is_instance_valid(modal_layer):
+		modal_layer.visible = false
+		modal_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		modal_layer.queue_free()
 	modal_layer = null
+
+
+func close_modal() -> void:
+	_close_modal()
 
 
 func _show_item_popup(item: Dictionary, info: Dictionary) -> void:
@@ -641,43 +647,103 @@ func _show_item_popup(item: Dictionary, info: Dictionary) -> void:
 	row.add_child(keep)
 
 
+var _story_page: int = 0
+
+
 func show_story_intro() -> void:
 	if _is_modal_open():
 		return
-	var v: VBoxContainer = _make_modal_base(510, 272)
-	v.add_child(UIKit.label("PINECREST MIDDLE SCHOOL  //  MONDAY, 8:03 AM", 8, UIKit.GOLD, "pixel_bold"))
-	v.add_child(UIKit.label("THE NEW KID", 24, UIKit.INK, "ui_bold"))
-	v.add_child(UIKit.hsep(UIKit.GOLD_SOFT, 1))
-	v.add_child(UIKit.label_wrapped("PRINCIPAL POWERS, LOUDSPEAKER: \"A new student joined us today. Please do not learn their name.\"", 10, Color(1.0, 0.82, 0.44), "ui_bold", 490))
-	if Audio.has_voice("principal_1"):
-		Audio.voice("principal_1")
-	v.add_child(UIKit.label_wrapped("You have no friends, no status, and a locker with a shelf. Your homeroom teacher cannot remember your name. The Hall Monitor Corps runs these halls with clipboards and petty authority, and the big kids own everything else.", 11, Color(0.9, 0.92, 0.98), "ui", 490))
-	v.add_child(UIKit.spacer(2))
-	v.add_child(UIKit.label_wrapped("But you do have a meterstick. And an idea.", 12, Color(1.0, 0.88, 0.5), "ui_bold", 490))
-	v.add_child(UIKit.hsep(Color(0.3, 0.36, 0.52, 0.5), 1))
-	v.add_child(UIKit.label("THE PLAN", 8, UIKit.TEAL, "pixel_bold"))
-	v.add_child(UIKit.label_wrapped("Win fights. Take turf. Build a reputation. Recruit allies. Equip better stuff. Take the whole campus, one hallway at a time.", 10, Color(0.86, 0.9, 0.96), "ui_semibold", 490))
-	v.add_child(UIKit.spacer(4))
-	var row := UIKit.hbox(6)
-	v.add_child(row)
-	var go := UIKit.button("STEP INTO ROOM 1A  →", UIKit.GOLD, true, Vector2(220, 30), 13)
-	go.pressed.connect(func():
-		Game.set_flag("intro_seen", true)
-		Game.save_game()
-		_close_modal()
-		selected = "rm101"
-		_refresh_sidebar()
-		deploy_requested.emit("rm101")
-	)
-	row.add_child(go)
-	var back := UIKit.button("NOT YET — SHOW ME THE MAP", UIKit.MUTED, false, Vector2(0, 30), 10)
-	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back.pressed.connect(func():
-		Game.set_flag("intro_seen", true)
-		Game.save_game()
-		_close_modal()
-	)
-	row.add_child(back)
+	_story_page = 0
+	_render_story_page()
+
+
+func _story_skip_pressed() -> void:
+	Game.set_flag("intro_seen", true)
+	Game.save_game()
+	_close_modal()
+
+
+func _render_story_page() -> void:
+	_close_modal()
+	if _story_page <= 0:
+		var v0: VBoxContainer = _make_modal_base(510, 236)
+		v0.add_child(UIKit.label("PINECREST MIDDLE SCHOOL  //  MONDAY, 8:03 AM", 8, UIKit.GOLD, "pixel_bold"))
+		v0.add_child(UIKit.label("PRINCIPAL POWERS  //  LOUDSPEAKER", 24, UIKit.INK, "ui_bold"))
+		v0.add_child(UIKit.hsep(UIKit.GOLD_SOFT, 1))
+		v0.add_child(UIKit.label_wrapped("\"A new student joined us today. Please do not learn their name.\"", 14, Color(1.0, 0.88, 0.5), "ui_bold", 490))
+		v0.add_child(UIKit.label_wrapped("The intercom clicks. Somewhere in the office, a man with a permanent record and a microphone has decided this is his school. He has not met you yet.", 10, Color(0.9, 0.92, 0.98), "ui", 490))
+		v0.add_child(UIKit.label_wrapped("He is about to have a very loud semester.", 10, UIKit.MUTED, "ui", 490))
+		if Audio.has_voice("principal_1"):
+			Audio.voice("principal_1")
+		v0.add_child(UIKit.spacer(4))
+		var r0 := UIKit.hbox(6)
+		v0.add_child(r0)
+		var next0 := UIKit.button("NEXT  →", UIKit.GOLD, true, Vector2(200, 30), 12)
+		r0.add_child(next0)
+		next0.pressed.connect(func():
+			_story_page = 1
+			_render_story_page()
+		)
+		var skip0 := UIKit.button("SKIP TO THE MAP", UIKit.MUTED, false, Vector2(0, 30), 10)
+		skip0.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		skip0.pressed.connect(_story_skip_pressed)
+		r0.add_child(skip0)
+		next0.call_deferred("grab_focus")
+	elif _story_page == 1:
+		var v1: VBoxContainer = _make_modal_base(510, 246)
+		v1.add_child(UIKit.label("MONDAY, 8:07 AM  //  HOMEROOM", 8, UIKit.GOLD, "pixel_bold"))
+		v1.add_child(UIKit.label("THE NEW KID", 24, UIKit.INK, "ui_bold"))
+		v1.add_child(UIKit.hsep(UIKit.GOLD_SOFT, 1))
+		v1.add_child(UIKit.label_wrapped("You have no friends, no status, and a locker with a shelf. Your homeroom teacher cannot remember your name. The Hall Monitor Corps runs these halls with clipboards and petty authority, and the big kids own everything else.", 11, UIKit.INK, "ui", 490))
+		v1.add_child(UIKit.spacer(2))
+		v1.add_child(UIKit.label_wrapped("But you do have a meterstick. And an idea.", 12, Color(1.0, 0.88, 0.5), "ui_bold", 490))
+		v1.add_child(UIKit.spacer(4))
+		var r1 := UIKit.hbox(6)
+		v1.add_child(r1)
+		var back1 := UIKit.button("←  BACK", UIKit.MUTED, false, Vector2(110, 30), 10)
+		r1.add_child(back1)
+		back1.pressed.connect(func():
+			_story_page = 0
+			_render_story_page()
+		)
+		var next1 := UIKit.button("NEXT  →", UIKit.GOLD, true, Vector2(0, 30), 12)
+		next1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r1.add_child(next1)
+		next1.pressed.connect(func():
+			_story_page = 2
+			_render_story_page()
+		)
+		next1.call_deferred("grab_focus")
+	else:
+		var v2: VBoxContainer = _make_modal_base(510, 272)
+		v2.add_child(UIKit.label("PINECREST MIDDLE SCHOOL  //  THE PLAN", 8, UIKit.GOLD, "pixel_bold"))
+		v2.add_child(UIKit.label("TAKE THE WHOLE SCHOOL", 24, UIKit.INK, "ui_bold"))
+		v2.add_child(UIKit.hsep(UIKit.GOLD_SOFT, 1))
+		v2.add_child(UIKit.label_wrapped("Win fights. Take turf. Build a reputation. Recruit classmates with extremely specific problems. Equip better stuff. Climb on the desks if you have to.", 11, UIKit.INK, "ui", 490))
+		v2.add_child(UIKit.label_wrapped("Take the whole campus, one hallway at a time — and find out what Principal Powers keeps writing down.", 11, Color(0.9, 0.92, 0.98), "ui", 490))
+		v2.add_child(UIKit.label_wrapped("Jump with SPACE / RT. Double jump, wall jump, mantle ledges, air dash. Heelys are on L3.", 9, Color(0.75, 0.9, 1.0), "ui_semibold", 490))
+		v2.add_child(UIKit.spacer(4))
+		var row2 := UIKit.hbox(6)
+		v2.add_child(row2)
+		var go := UIKit.button("STEP INTO ROOM 1A  →", UIKit.GOLD, true, Vector2(220, 30), 13)
+		go.pressed.connect(func():
+			Game.set_flag("intro_seen", true)
+			Game.save_game()
+			_close_modal()
+			selected = "rm101"
+			_refresh_sidebar()
+			deploy_requested.emit("rm101")
+		)
+		row2.add_child(go)
+		var back2 := UIKit.button("NOT YET — SHOW ME THE MAP", UIKit.MUTED, false, Vector2(0, 30), 10)
+		back2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		back2.pressed.connect(func():
+			Game.set_flag("intro_seen", true)
+			Game.save_game()
+			_close_modal()
+		)
+		row2.add_child(back2)
+		go.call_deferred("grab_focus")
 
 
 func show_chapter_intro(grade_id: int) -> void:
