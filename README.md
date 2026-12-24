@@ -1,6 +1,6 @@
 # HALLS OF POWER
 
-A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.5.0** — see [What's new](.github/RELEASE_NOTES.md).
+A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.6.0** — see [What's new](.github/RELEASE_NOTES.md).
 
 You are the new kid at Pinecrest Middle School. You have no friends, no status, and a locker with a shelf — but you do have a meterstick. Fight through classrooms, hallways, the cafeteria, the gym, the library, the labs, the yard and the front office; collect loot, build a character, recruit classmates, defeat twelve named schoolyard bosses and take the whole campus one hallway at a time.
 
@@ -37,9 +37,20 @@ The build is produced by `.github/workflows/macos-release.yml` on every `v*` tag
 2. Right-click it → **Properties → Permissions → check "Is executable"** (or in Konsole: `chmod +x ~/Desktop/HOP_Launcher.sh`), then double-click it. It downloads the latest game into `~/.local/share/halls-of-power`, and **checks for updates and replaces the game automatically on every launch**. Your saves and settings are kept.
 3. Optional: run `./HOP_Launcher.sh --install-shortcut` once to create a Desktop + app-menu icon; in Steam, **Add a Non-Steam Game → Browse** to `~/Desktop/HALLS OF POWER.desktop` to launch from Gaming Mode.
 
-The launcher needs `curl` plus `unzip` (or `python3`); both ship with SteamOS. It works offline using the installed copy, writes `~/.local/share/halls-of-power/launcher.log`, and shows KDE/zenity notifications if available. It launches **fullscreen automatically on Steam Deck** (1280×800 screen or Deck DMI/env, plus the launcher always passes `--fullscreen` unless `--windowed`; F11 or Alt+Enter toggles anywhere; `--windowed` forces a 1280×720 window). The title screen shows the real version/platform bottom-left, e.g. `V1.4.2 // LINUX`. Native gamepad controls are built in: left stick move, right stick camera, **A** light, **X** heavy, **Y** Hall Storm, **B** dash, **LB** snack, **RB** interact, **Start** pause; menus navigate with D-pad/left stick + A/B. In Steam, set the non-Steam shortcut's controller layout to **Gamepad** so the Deck sends native gamepad input (or use the trackpads/touchscreen as mouse).
+The launcher needs `curl` plus `unzip` (or `python3`); both ship with SteamOS. It works offline using the installed copy, writes `~/.local/share/halls-of-power/launcher.log`, and shows KDE/zenity notifications if available. It launches **fullscreen automatically on Steam Deck** (1280×800 screen or Deck DMI/env, plus the launcher always passes `--fullscreen` unless `--windowed`; F11 or Alt+Enter toggles anywhere; `--windowed` forces a 1280×720 window). The title screen shows the real version/platform bottom-left, e.g. `V1.6.0 // LINUX`. Native gamepad controls are built in: left stick move, right stick camera, **A** light, **X** heavy, **Y** Hall Storm, **B** dash, **LB** snack, **RB** interact, **Start** pause; menus navigate with D-pad/left stick + A/B. In Steam, set the non-Steam shortcut's controller layout to **Gamepad** so the Deck sends native gamepad input (or use the trackpads/touchscreen as mouse).
 
 **Manual Linux launch:** unzip `HALLS_OF_POWER_linux.zip`, `chmod +x HALLS_OF_POWER.x86_64`, run it.
+
+### Android handhelds: Retroid Pocket 6 and Anbernic RG477M
+
+Debug-signed arm64 APKs are attached to every release:
+
+- **Retroid Pocket 6:** `HALLS_OF_POWER_rp6.apk` (package `io.github.hyperjank.hallsofpower.rp6`)
+- **Anbernic RG477M:** `HALLS_OF_POWER_rg477m.apk` (package `io.github.hyperjank.hallsofpower.rg477m`)
+
+Copy the APK to the device, open it in the Files app and allow **Install unknown apps** for that file manager. Both are minSdk 24 / targetSdk 36, landscape, GL Compatibility, and use the built-in gamepad mapping (left stick move, right stick camera, A light, X heavy, Y Hall Storm, B dash, LB snack, RB interact, Start pause; D-pad + A/B in menus). F11/Alt+Enter is desktop-only; use the system back gesture/button to exit.
+
+APKs are built by `tools/export_android_apks.sh` locally and by the release workflow (JDK 17 + Android SDK platform-36/build-tools 36.1.0).
 
 ## Controls
 

@@ -20,7 +20,7 @@ var arch: String = "hall_monitor"
 var is_leader: bool = false
 var leader_id: String = ""
 var role: String = "melee"
-var target: Actor = null
+var target = null
 var target_timer: float = 0.0
 var think_timer: float = 0.0
 var state: String = "approach"
@@ -232,7 +232,7 @@ func _pick_target() -> void:
 		target = null
 		return
 	var player = battle.player
-	var best: Actor = null
+	var best = null
 	var best_score: float = INF
 	if is_instance_valid(player) and not player.dead:
 		var d: float = global_position.distance_to(player.global_position)
@@ -368,7 +368,7 @@ func _think() -> void:
 			_start_melee_attack()
 
 
-func _has_line_of_sight(t: Actor) -> bool:
+func _has_line_of_sight(t) -> bool:
 	# walls only: quick ray at chest height
 	var space := get_world_3d().direct_space_state
 	if space == null:
@@ -724,4 +724,18 @@ func on_death(from_pos: Vector3, opts: Dictionary) -> void:
 	_cleanup_telegraph()
 	battle.remove_zones_from(self)
 	model.set_spin(false)
+	var rcol: Color = Color(0.78, 0.42, 0.34)
+	if leader_id == "principal_powers":
+		rcol = Color(0.66, 0.5, 0.86)
+	elif is_leader:
+		rcol = Color(0.86, 0.68, 0.32)
+	elif role == "dodgeballer":
+		rcol = Color(0.82, 0.32, 0.3)
+	var rdir: Vector3 = global_position - from_pos
+	rdir.y = 0.0
+	if rdir.length() > 0.01:
+		rdir = rdir.normalized()
+	Ragdoll.spawn(battle, global_position + Vector3(0, 0.95, 0), rcol, rdir * 3.6 + Vector3(0, 2.2, 0), is_leader or role == "bruiser")
 	super.on_death(from_pos, opts)
+	if model != null:
+		model.visible = false

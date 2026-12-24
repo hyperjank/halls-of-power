@@ -83,6 +83,16 @@ var _hitstop_token: int = 0
 var _hitstop_restore: float = 1.0
 var _ending_started: bool = false
 var _intro_label: String = ""
+# ---- whole-school war mode (base capture / armies / crowd units)
+var war_mode: bool = false
+var war_bases: Array = []
+var war_markers: Array = []
+var war_enemy_cap: int = 165
+var war_ally_cap: int = 70
+var war_spawn_t: float = 0.0
+var war_ally_spawn_t: float = 0.0
+var war_capture_t: float = 0.0
+var war_hud_banner_t: float = 0.0
 
 
 func start(p_territory_id: String, p_autoplay: bool = false) -> void:
@@ -98,6 +108,7 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	leader_id = str(territory.get("leader", ""))
 	waves = encounter_data.get("waves", [])
 	wave_count = waves.size()
+	war_mode = str(encounter_data.get("mode", "")) == "war"
 
 	# ---- arena geometry
 	var layout: String = str(territory.get("layout", "classroom_wing"))
@@ -138,6 +149,8 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 
 	# ---- unit accounting for territory control
 	total_units = 1
+	if war_mode:
+		total_units = 600
 	for w in waves:
 		var wboss: bool = w.has("leader") or bool(w.get("boss", false))
 		for sp in w.get("spawns", []):
@@ -146,6 +159,8 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 		if w.has("leader"):
 			total_units += 5
 	total_units = max(1, total_units)
+	if war_mode:
+		total_units = 600
 	pending_spawns.clear()
 
 	# ---- signals / music / input
@@ -320,7 +335,12 @@ func _physics_process(delta: float) -> void:
 		"intro":
 			wave_timer -= delta
 			if wave_timer <= 0.0:
-				_next_wave()
+				if war_mode:
+					_start_war()
+				else:
+					_next_wave()
+		"war":
+			_war_update(delta)
 		"between_waves":
 			wave_timer -= delta
 			if wave_timer <= 0.0:
@@ -439,6 +459,9 @@ func _next_wave() -> void:
 			if ann != "":
 				taunt = "PRINCIPAL POWERS, LOUDSPEAKER: \"%s\"" % ann
 				Audio.sfx("ui_confirm", 0.82, -4.0)
+				var ann_voice: String = {"rm101": "principal_1", "computer_lab": "principal_2", "auditorium": "principal_3"}.get(territory_id, "")
+				if ann_voice != "":
+					Audio.voice(ann_voice)
 		hud.show_banner(banner_text, taunt, 2.1, Color(1.0, 0.84, 0.4), boss_wave)
 	# crew barks on later waves (rotating through active classmates)
 	if wave_index >= 1 and hud != null and not active_crew.is_empty():
@@ -447,6 +470,9 @@ func _next_wave() -> void:
 		var line: String = Game.crew_moment_line(str(comp.get("id", "")), "wave")
 		if line != "":
 			hud.quick_feed(line, Color(0.92, 0.94, 0.78))
+			var vclip: String = str(comp.get("id", "")) + "_wave"
+			if Audio.has_voice(vclip):
+				Audio.voice(vclip)
 
 
 func _spawn_group(arch: String, count: int) -> void:
@@ -844,3 +870,301 @@ func _victory() -> void:
 
 func get_quick_status() -> Dictionary:
 	return {"state": state, "wave": wave_index + 1, "waves": wave_count, "kills": kills, "enemies": enemies_alive(), "hp": player.hp if is_instance_valid(player) else 0.0, "time": battle_time}
+
+
+# ====================================================================== WAR MODE
+func _base_world_pos(bd: Dictionary) -> Vector3:
+	var xf: float = float(bd.get("x", 0.0))
+	var zf: float = float(bd.get("z", 0.0))
+	var bx: float = arena_bounds.position.x + arena_bounds.size.x * (xf * 0.5 + 0.5)
+	var bz: float = arena_bounds.position.y + arena_bounds.size.y * (zf * 0.5 + 0.5)
+	return Vector3(bx, 0.02, bz)
+
+
+func _base_radius() -> float:
+	var a: float = minf(arena_bounds.size.x, arena_bounds.size.y)
+	return clampf(a * 0.095, 4.5, 11.0)
+
+
+func _make_base_marker(base: Dictionary) -> void:
+	var col: Color = Color(0.32, 0.62, 1.0) if str(base.owner) == "player" else Color(0.92, 0.3, 0.28)
+	var mi := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = float(base.radius) - 0.22
+	tm.outer_radius = float(base.radius)
+	tm.rings = 32
+	tm.ring_segments = 6
+	mi.mesh = tm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = col
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color.a = 0.85
+	mi.material_override = mat
+	add_child(mi)
+	mi.global_position = base.pos + Vector3(0, 0.09, 0)
+	mi.scale.y = 0.25
+	var lb := Label3D.new()
+	lb.text = str(base.name).to_upper()
+	lb.font_size = 42
+	lb.pixel_size = 0.013
+	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.no_depth_test = true
+	lb.modulate = Color(1.0, 0.96, 0.86)
+	lb.outline_modulate = Color(0.02, 0.02, 0.06)
+	lb.outline_size = 10
+	add_child(lb)
+	lb.global_position = base.pos + Vector3(0, 3.1, 0)
+	war_markers.append({"mesh": mi, "label": lb, "base": base})
+
+
+func _recolor_base(base: Dictionary) -> void:
+	for m in war_markers:
+		if m.base == base:
+			var col: Color = Color(0.32, 0.62, 1.0) if str(base.owner) == "player" else Color(0.92, 0.3, 0.28)
+			if float(base.capture_prog) > 0.02:
+				col = col.lerp(Color(1.0, 0.86, 0.36), clampf(float(base.capture_prog), 0.0, 1.0))
+			var mat: StandardMaterial3D = m.mesh.material_override
+			mat.albedo_color = Color(col.r, col.g, col.b, 0.85)
+			return
+
+
+func _start_war() -> void:
+	state = "war"
+	war_bases.clear()
+	war_markers.clear()
+	war_enemy_cap = int(encounter_data.get("war_enemy_cap", 165))
+	war_ally_cap = int(encounter_data.get("war_ally_cap", 70))
+	var rad: float = _base_radius()
+	var defs: Array = encounter_data.get("bases", [])
+	for i in defs.size():
+		var bd: Dictionary = defs[i]
+		var base: Dictionary = {
+			"name": str(bd.get("name", "BASE")),
+			"pos": _base_world_pos(bd),
+			"radius": rad,
+			"owner": str(bd.get("owner", "enemy")),
+			"captain_id": str(bd.get("captain", "")),
+			"captain_node": null,
+			"capture_prog": 0.0,
+			"home": bool(bd.get("home", false)),
+			"is_hq": bool(bd.get("hq", false)),
+			"index": i,
+		}
+		war_bases.append(base)
+		_make_base_marker(base)
+		if base.captain_id != "":
+			var scaled: Dictionary = GameData.leader_scaled(base.captain_id, level)
+			var cpos: Vector3 = base.pos + Vector3(1.8 if i % 2 == 0 else -1.8, 0.02, 1.0)
+			var cap = _spawn_enemy(scaled, cpos, float(i) * 1.1)
+			cap.died.connect(_on_war_captain_died.bind(i))
+			base.captain_node = cap
+			if base.is_hq:
+				leader_data = scaled
+				leader_node = cap
+	war_spawn_t = 0.3
+	war_ally_spawn_t = 0.2
+	wave_index = 0
+	wave_count = war_bases.size()
+	var ann: String = str(encounter_data.get("announcement", ""))
+	hud.show_banner("WHOLE-SCHOOL WAR", ann if ann != "" else "Take the bases. Take the school.", 3.8, Color(1.0, 0.82, 0.36), false)
+	Audio.sfx("ui_confirm", 1.0, -3.0)
+	if Audio.has_voice("principal_3"):
+		Audio.voice("principal_3")
+	# starting allied squads
+	for k in range(2):
+		_spawn_war_crowd("ally", "ally", _random_owned_base("player"))
+
+
+func _spawn_war_crowd(team: String, model: String, from_pos: Vector3) -> void:
+	var u := CrowdUnit.new()
+	add_child(u)
+	var off := Vector3(randf_range(-3.2, 3.2), 0.06, randf_range(-3.2, 3.2))
+	u.setup(self, team, model, Vector3(from_pos.x + off.x, 0.08, from_pos.z + off.z), level)
+
+
+func _random_owned_base(owner: String) -> Vector3:
+	var pool: Array = []
+	for b in war_bases:
+		if str(b.owner) == owner:
+			pool.append(b.pos)
+	if pool.is_empty():
+		return arena_info.get("center", Vector3.ZERO)
+	return pool[randi() % pool.size()]
+
+
+func _nearest_base_of_owner(owner: String, from_pos: Vector3) -> Vector3:
+	var best: Vector3 = arena_info.get("center", Vector3.ZERO)
+	var best_d: float = 1e9
+	for b in war_bases:
+		if str(b.owner) == owner:
+			var d: float = from_pos.distance_squared_to(b.pos)
+			if d < best_d:
+				best_d = d
+				best = b.pos
+	return best
+
+
+func war_march_point(team: String, from_pos: Vector3) -> Vector3:
+	if war_bases.is_empty():
+		return arena_info.get("center", Vector3.ZERO)
+	if team == "ally":
+		var target_owner: String = "enemy"
+		var p: Vector3 = _nearest_base_of_owner(target_owner, from_pos)
+		# if the enemy has no bases left, go to the HQ principal
+		if is_instance_valid(leader_node) and not leader_node.dead:
+			return leader_node.global_position
+		return p
+	else:
+		return _nearest_base_of_owner("player", from_pos)
+
+
+func _owned_count(owner: String) -> int:
+	var n: int = 0
+	for b in war_bases:
+		if str(b.owner) == owner:
+			n += 1
+	return n
+
+
+func _count_near(team: String, pos: Vector3, radius: float) -> int:
+	var n: int = 0
+	var grp: String = "allies" if team == "ally" else "enemies"
+	var r2: float = radius * radius
+	for a in get_tree().get_nodes_in_group(grp):
+		if not is_instance_valid(a) or a.get("dead") == true or a.get("downed") == true:
+			continue
+		if not (a is CrowdUnit):
+			continue
+		var dx: float = a.global_position.x - pos.x
+		var dz: float = a.global_position.z - pos.z
+		if dx * dx + dz * dz <= r2:
+			n += 1
+	return n
+
+
+func _war_update(delta: float) -> void:
+	if state != "war":
+		return
+	war_spawn_t -= delta
+	war_ally_spawn_t -= delta
+	war_capture_t -= delta
+	var enemy_grp: Array = get_tree().get_nodes_in_group("enemies")
+	var ally_grp: Array = get_tree().get_nodes_in_group("allies")
+	var crowd_enemy: int = 0
+	var crowd_ally: int = 0
+	for e in enemy_grp:
+		if is_instance_valid(e) and e is CrowdUnit and not e.dead:
+			crowd_enemy += 1
+	for a in ally_grp:
+		if is_instance_valid(a) and a is CrowdUnit and not a.dead:
+			crowd_ally += 1
+	# spawn streams from bases
+	if war_spawn_t <= 0.0:
+		war_spawn_t = 0.16
+		if enemy_grp.size() < war_enemy_cap:
+			var models: Array = ["hall_monitor", "hall_monitor", "hall_monitor", "bully", "dodgeballer", "prefect"]
+			for k in range(3):
+				if enemy_grp.size() + k >= war_enemy_cap:
+					break
+				var fromp: Vector3 = _random_owned_base("enemy")
+				_spawn_war_crowd("enemy", str(models[randi() % models.size()]), fromp)
+	if war_ally_spawn_t <= 0.0:
+		war_ally_spawn_t = 0.22
+		if ally_grp.size() < war_ally_cap:
+			for k in range(2):
+				if ally_grp.size() + k >= war_ally_cap:
+					break
+				_spawn_war_crowd("ally", "ally", _random_owned_base("player"))
+	# base capture / defence (do the geometry checks ~5x/sec)
+	if war_capture_t <= 0.0:
+		war_capture_t = 0.2
+		for b in war_bases:
+			if b.is_hq and b.owner == "enemy" and is_instance_valid(b.captain_node) and not b.captain_node.dead:
+				continue
+			var p_in: bool = is_instance_valid(player) and not player.dead and player.global_position.distance_to(b.pos) <= float(b.radius)
+			var a_n: int = _count_near("ally", b.pos, float(b.radius))
+			var e_n: int = _count_near("enemy", b.pos, float(b.radius))
+			if b.owner == "enemy":
+				if is_instance_valid(b.captain_node) and not b.captain_node.dead:
+					continue
+				var pressure: float = (1.0 if p_in else 0.0) + a_n * 0.5 - e_n * 0.85
+				if pressure > 0.0:
+					b.capture_prog = float(b.capture_prog) + 0.2 * (0.28 + pressure * 0.18)
+				else:
+					b.capture_prog = maxf(0.0, float(b.capture_prog) - 0.2 * 0.18)
+				if float(b.capture_prog) >= 1.0:
+					_capture_base(b, "player")
+				_recolor_base(b)
+			elif str(b.owner) == "player" and not bool(b.get("home", false)):
+				var pressure2: float = e_n * 0.55 - (0.8 if p_in else 0.0) - a_n * 0.45
+				if pressure2 > 0.0:
+					b.capture_prog = float(b.capture_prog) + 0.2 * (pressure2 * 0.22)
+				else:
+					b.capture_prog = maxf(0.0, float(b.capture_prog) - 0.2 * 0.25)
+				if float(b.capture_prog) >= 1.0:
+					_capture_base(b, "enemy")
+				_recolor_base(b)
+	# HUD feedback / shields / win
+	var pb: int = _owned_count("player")
+	wave_index = pb
+	control_pct = clampf(float(pb) / float(max(1, war_bases.size())), 0.0, 0.99)
+	# Principal is untouchable until the other bases are taken
+	if is_instance_valid(leader_node) and not leader_node.dead:
+		var need: int = war_bases.size() - 1
+		if pb < need:
+			leader_node.invuln_t = maxf(leader_node.invuln_t, 0.25)
+		elif leader_node.invuln_t > 0.0 and leader_node.invuln_t < 0.3:
+			leader_node.invuln_t = 0.0
+	if leader_killed and not _ending_started:
+		_victory()
+
+
+func _capture_base(b: Dictionary, new_owner: String) -> void:
+	b.owner = new_owner
+	b.capture_prog = 0.0
+	_recolor_base(b)
+	var col: Color = Color(0.45, 0.75, 1.0) if new_owner == "player" else Color(1.0, 0.45, 0.4)
+	if new_owner == "player":
+		for k in range(5):
+			_spawn_war_crowd("ally", "ally", b.pos)
+		hud.show_banner("BASE CAPTURED", "%s joins the coup!" % str(b.name), 2.2, col, false)
+		Audio.sfx("ui_confirm", 1.0, -4.0)
+	else:
+		for k in range(4):
+			var models: Array = ["hall_monitor", "bully"]
+			_spawn_war_crowd("enemy", str(models[randi() % models.size()]), b.pos)
+		hud.show_banner("BASE LOST", "%s is back under school control." % str(b.name), 2.2, col, false)
+		Audio.sfx("ui_back", 0.8, -5.0)
+
+
+func _on_war_captain_died(_e, base_idx: int) -> void:
+	if base_idx < 0 or base_idx >= war_bases.size():
+		return
+	var b: Dictionary = war_bases[base_idx]
+	b.captain_node = null
+	b.capture_prog = 0.0
+	kills += 3
+	var xr = Game.gain_xp(90.0)
+	xp_gained += int(xr.get("gained", 0))
+	if b.is_hq:
+		leader_killed = true
+		kills += 5
+		hud.show_banner("PRINCIPAL POWERS IS DOWN", "School's out.", 2.6, Color(1.0, 0.86, 0.42), true)
+		Audio.sfx("leader_down", 0.9, -2.0)
+	else:
+		hud.show_banner("CAPTAIN DOWN", "%s can be taken!" % str(b.name), 2.2, Color(1.0, 0.84, 0.4), false)
+		Audio.sfx("enemy_down", 0.9, -5.0)
+		Fx.ring(self, b.pos, float(b.radius), Color(1.0, 0.85, 0.4), 0.45, 0.3)
+
+
+func war_crowd_death(unit) -> void:
+	if state != "war":
+		return
+	kills += 1
+	var xr = Game.gain_xp(2.5)
+	xp_gained += int(xr.get("gained", 0))
+	if randf() < 0.08 and is_instance_valid(player):
+		var gain: int = 1 + randi() % 2
+		Game.gain_money(gain)
+		hud.quick_feed("+$%d" % gain, Color(0.96, 0.86, 0.45))

@@ -11,7 +11,7 @@ const LAYOUT_SCALE := {
 	"classroom_wing": 1.0,   # tutorial layout stays tight; its door routing is unscaled
 	"hallway": 1.35, "playground": 1.6, "cafeteria": 1.45, "art_room": 1.4, "gym": 1.75,
 	"library": 1.55, "computer_lab": 1.45, "science_lab": 1.5, "admin": 1.45,
-	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.4,
+	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.8,
 }
 const GLOW := {"emission": 0.55, "tex_mix": 0.9, "affine": 0.0}
 const WARM := Color(1.0, 0.94, 0.82)

@@ -569,6 +569,64 @@ CHARS["ally"]["sleeve_stripe"] = (250, 236, 200)
 CHARS["ally"]["cuff"] = (250, 236, 200)
 
 
+CROWD_PIVOTS = {
+    "hips": (0.0, 0.95, 0.0), "torso": (0.0, 1.01, 0.0), "head": (0.0, 1.56, 0.0),
+    "upper_arm": None, "lower_arm": None, "hand": None,
+    "upper_leg": None, "lower_leg": None, "foot": None,
+}
+CROWD_NAMES = ["hall_monitor", "bully", "dodgeballer", "prefect", "ally"]
+
+
+def build_crowd_kit(name, params):
+    """Single-mesh, rest-pose crowd variant used for mass horde soldiers (1 draw call)."""
+    clear_scene()
+    parts = build_character(name, params)
+    objs = []
+    for n, b in parts.items():
+        if b.empty():
+            continue
+        o = make_object(n, b, uvscale=2.5)
+        base = n.split("_")[0]
+        if n in ("hips", "torso", "head"):
+            o.location = CROWD_PIVOTS[n]
+        elif base == "shoulder":
+            side = 1.0 if n.endswith("_r") else -1.0
+            o.location = (0.232 * side, 1.465, 0.0)
+        elif base == "elbow":
+            side = 1.0 if n.endswith("_r") else -1.0
+            o.location = (0.232 * side, 1.19, 0.0)
+        elif base == "wrist":
+            side = 1.0 if n.endswith("_r") else -1.0
+            o.location = (0.232 * side, 0.928, 0.0)
+        elif base == "leg":
+            side = 1.0 if n.endswith("_r") else -1.0
+            o.location = (0.105 * side, 0.89, 0.0)
+        elif base == "knee":
+            side = 1.0 if n.endswith("_r") else -1.0
+            o.location = (0.105 * side, 0.47, 0.0)
+        elif base == "foot":
+            side = 1.0 if n.endswith("_r") else -1.0
+            o.location = (0.105 * side, 0.07, 0.0)
+        objs.append(o)
+    # a generic wooden hallway baton in the right hand
+    wb = B()
+    wb.box(0, 0, 0.28, 0.052, 0.052, 0.62, (212, 166, 94))
+    wb.box(0, 0, -0.04, 0.066, 0.066, 0.14, (64, 50, 40))
+    bo = make_object("baton", wb, uvscale=1.5)
+    bo.location = (0.31, 0.95, 0.06)
+    bo.rotation_euler = (0.4, 0.0, 0.15)
+    objs.append(bo)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.join()
+    joined = bpy.context.view_layer.objects.active
+    joined.name = "CrowdBody"
+    export_glb(os.path.join(MODELS, "chars", "crowd_" + name + ".glb"), [joined])
+
+
 def build_chars(only=None):
     os.makedirs(os.path.join(MODELS, "chars"), exist_ok=True)
     for name, params in CHARS.items():
@@ -578,6 +636,8 @@ def build_chars(only=None):
         parts = build_character(name, params)
         objs = [make_object(n, b, uvscale=2.5) for n, b in parts.items() if not b.empty()]
         export_glb(os.path.join(MODELS, "chars", name + ".glb"), objs)
+        if name in CROWD_NAMES:
+            build_crowd_kit(name, params)
 
 
 # =========================================================================== WEAPONS

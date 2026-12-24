@@ -8,10 +8,13 @@ const SFX_NAMES := [
 	"ui_back", "throw", "bounce", "roar", "slam", "capture", "crowd", "whoosh"
 ]
 const MUSIC_NAMES := ["campaign", "battle", "boss"]
+const VOICE_IDS := ["principal_1", "principal_2", "principal_3", "milo_wave", "priscilla_wave", "dex_wave", "tank_wave", "sunny_wave", "wren_wave", "marge_wave"]
 const POOL_SIZE := 14
 
 var sfx_streams: Dictionary = {}
 var music_streams: Dictionary = {}
+var voice_streams: Dictionary = {}
+var voice_player: AudioStreamPlayer
 var pool: Array = []
 var _next: int = 0
 var music_a: AudioStreamPlayer
@@ -53,6 +56,23 @@ func _ready() -> void:
 		m.volume_db = -60.0
 		add_child(m)
 	_active_music = null
+	voice_player = AudioStreamPlayer.new()
+	voice_player.bus = "Master"
+	voice_player.volume_db = -1.0
+	add_child(voice_player)
+	for vid in VOICE_IDS:
+		var vp: String = "res://assets/audio/voice/%s.wav" % vid
+		if ResourceLoader.exists(vp):
+			voice_streams[vid] = load(vp)
+	var vdir := DirAccess.open("res://assets/audio/voice")
+	if vdir != null:
+		for fn in vdir.get_files():
+			if fn.ends_with(".wav"):
+				var extra: String = fn.get_basename()
+				if not voice_streams.has(extra):
+					var ep: String = "res://assets/audio/voice/" + fn
+					if ResourceLoader.exists(ep):
+						voice_streams[extra] = load(ep)
 
 
 func sfx(name: String, pitch: float = 1.0, volume_db: float = 0.0, pitch_random: float = 0.06) -> void:
@@ -105,3 +125,19 @@ func play_ui_click() -> void:
 
 func play_ui_hover() -> void:
 	sfx("ui_hover", 1.0, -10.0, 0.02)
+
+
+func has_voice(id: String) -> bool:
+	return voice_streams.has(id)
+
+
+func voice(id: String, pitch: float = 1.0, volume_db: float = 0.0) -> bool:
+	if not voice_streams.has(id):
+		return false
+	if voice_player == null:
+		return false
+	voice_player.stream = voice_streams[id]
+	voice_player.pitch_scale = pitch
+	voice_player.volume_db = volume_db
+	voice_player.play()
+	return true

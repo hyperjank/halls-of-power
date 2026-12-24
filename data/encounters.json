@@ -729,6 +729,54 @@
         "boss": true
       }
     ],
-    "announcement": "Let's discuss your permanent record. I have it right here. It is getting heavier."
+    "announcement": "Let's discuss your permanent record. I have it right here. It is getting heavier.",
+    "mode": "war",
+    "war_enemy_cap": 165,
+    "war_ally_cap": 70,
+    "bases": [
+      {
+        "name": "Front Gate",
+        "x": 0.0,
+        "z": 0.86,
+        "owner": "player",
+        "home": true
+      },
+      {
+        "name": "Courtyard",
+        "x": -0.18,
+        "z": 0.5,
+        "owner": "enemy",
+        "captain": "captain_chad"
+      },
+      {
+        "name": "West Hall",
+        "x": -0.72,
+        "z": 0.02,
+        "owner": "enemy",
+        "captain": "the_bookworm"
+      },
+      {
+        "name": "Old Gym",
+        "x": 0.74,
+        "z": 0.0,
+        "owner": "enemy",
+        "captain": "coach_brenda"
+      },
+      {
+        "name": "Cafeteria",
+        "x": 0.62,
+        "z": 0.52,
+        "owner": "enemy",
+        "captain": "lunch_lady_hilda"
+      },
+      {
+        "name": "Auditorium HQ",
+        "x": 0.0,
+        "z": -0.62,
+        "owner": "enemy",
+        "captain": "principal_powers",
+        "hq": true
+      }
+    ]
   }
 }

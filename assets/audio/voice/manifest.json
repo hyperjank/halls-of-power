@@ -1,0 +1,52 @@
+{
+  "principal_1": {
+    "file": "principal_1.wav",
+    "speaker": "Principal Powers",
+    "text": "A new student joined us today. Please do not learn their name."
+  },
+  "principal_2": {
+    "file": "principal_2.wav",
+    "speaker": "Principal Powers",
+    "text": "Whoever has the bells, please give back the bells. This is not a drill. It is a noise."
+  },
+  "principal_3": {
+    "file": "principal_3.wav",
+    "speaker": "Principal Powers",
+    "text": "Lets discuss your permanent record. I have it right here. It is getting heavier."
+  },
+  "milo_wave": {
+    "file": "milo_wave.wav",
+    "speaker": "Milo",
+    "text": "The crowd goes wild! There are nine people here! The crowd of NINE goes wild!"
+  },
+  "priscilla_wave": {
+    "file": "priscilla_wave.wav",
+    "speaker": "Priscilla",
+    "text": "I would like to remind everyone, this is a coup. I filed the paperwork."
+  },
+  "dex_wave": {
+    "file": "dex_wave.wav",
+    "speaker": "Dex",
+    "text": "Page forty-one. Cut in front of me at the water fountain. Twice."
+  },
+  "tank_wave": {
+    "file": "tank_wave.wav",
+    "speaker": "Tank",
+    "text": "Hi! Sorry in advance."
+  },
+  "sunny_wave": {
+    "file": "sunny_wave.wav",
+    "speaker": "Sunny",
+    "text": "There. Now he has a past."
+  },
+  "wren_wave": {
+    "file": "wren_wave.wav",
+    "speaker": "Wren",
+    "text": "I am taping over the school play, but I am getting this."
+  },
+  "marge_wave": {
+    "file": "marge_wave.wav",
+    "speaker": "Marge",
+    "text": "Walk. Do not run. ...Oh. Running. During hall duty. Ticket."
+  }
+}

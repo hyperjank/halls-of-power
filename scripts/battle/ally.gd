@@ -11,7 +11,7 @@ var ally_name: String = "Sidekick"
 var crew_id: String = ""
 var damage: float = 11.0
 var speed: float = 4.2
-var target: Actor = null
+var target = null
 var target_timer: float = 0.0
 var think_timer: float = 0.0
 var state: String = "approach"
@@ -110,7 +110,7 @@ func _has_los(t: Node3D) -> bool:
 
 
 func _pick_target() -> void:
-	var best: Enemy = null
+	var best = null
 	var best_score: float = INF
 	var ppos: Vector3 = battle.player.global_position if is_instance_valid(battle.player) else global_position
 	for e in get_tree().get_nodes_in_group("enemies"):

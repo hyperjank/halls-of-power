@@ -281,7 +281,16 @@ func _draw_hud() -> void:
 	_panel(obj_x, 8, obj_w, 47, Color(0.06, 0.08, 0.14, 0.82), Color(0.95, 0.78, 0.36, 0.85))
 	_text(obj_x + obj_w * 0.5, 11, "OBJECTIVE  //  " + t_name.to_upper(), 6, Color(0.96, 0.8, 0.42), f_px, 1)
 	var obj_text: String = "CLEAR THE AREA"
-	if leader_alive:
+	var is_war: bool = bool(battle.get("war_mode"))
+	if is_war:
+		if leader_alive:
+			if battle.wave_index >= battle.wave_count - 1:
+				obj_text = "DEFEAT PRINCIPAL POWERS"
+			else:
+				obj_text = "CAPTURE BASES — SHIELD THE PRINCIPAL"
+		else:
+			obj_text = "TAKE THE SCHOOL"
+	elif leader_alive:
 		obj_text = "DEFEAT " + str(leader_data.get("name", "THE LEADER")).to_upper()
 	elif battle.state == "between_waves":
 		obj_text = "HOLD THE HALL..."
@@ -293,8 +302,11 @@ func _draw_hud() -> void:
 	var fac_col: Color = battle.faction_color
 	_bar(obj_x + 8, 32, obj_w - 16, 9, cfrac, Color(0.3, 0.88, 0.62))
 	canvas.draw_rect(Rect2(obj_x + 8 + (obj_w - 16) * (1.0 - cfrac), 32, (obj_w - 16) * (1.0 - cfrac), 9), Color(fac_col.r, fac_col.g, fac_col.b, 0.55))
-	_text(obj_x + obj_w * 0.5, 32, "TERRITORY CONTROL  %d%%" % int(round(cfrac * 100.0)), 7, Color(1, 1, 1), f_pxb, 1)
-	_text(obj_x + 8, 43, "WAVE %d/%d   FOES %d   KILLS %d" % [battle.wave_index + 1 if battle.wave_index < battle.wave_count else battle.wave_count, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
+	_text(obj_x + obj_w * 0.5, 32, ("SCHOOL CONTROL  %d%%" if is_war else "TERRITORY CONTROL  %d%%") % int(round(cfrac * 100.0)), 7, Color(1, 1, 1), f_pxb, 1)
+	if is_war:
+		_text(obj_x + 8, 43, "BASES %d/%d   ARMY %d   KILLS %d" % [battle.wave_index, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
+	else:
+		_text(obj_x + 8, 43, "WAVE %d/%d   FOES %d   KILLS %d" % [battle.wave_index + 1 if battle.wave_index < battle.wave_count else battle.wave_count, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
 
 	# ---------------- boss bar
 	if leader_alive:

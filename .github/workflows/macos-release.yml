@@ -92,6 +92,74 @@ jobs:
           bash -n launcher/HOP_Launcher.sh
           chmod +x launcher/HOP_Launcher.sh
 
+      # ---- Android (Retroid Pocket 6 / Anbernic RG477M) ----
+      # Simple non-Gradle export: Godot patches the prebuilt android_debug.apk
+      # template, zipaligns it and debug-signs it with the debug keystore.
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK (command-line tools, platform 36, build-tools 36.1.0)
+        run: |
+          set -euo pipefail
+          # Godot 4.8 checks for build-tools/36.1.0, platforms/android-36 and
+          # cmdline-tools/latest under the Android SDK path.
+          SDK_ROOT="$HOME/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools" "$RUNNER_TEMP/dl"
+          cd "$RUNNER_TEMP/dl"
+          curl -fL --retry 3 -o cmdline-tools.zip \
+            "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+          unzip -q cmdline-tools.zip -d "$SDK_ROOT/cmdline-tools"
+          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+          (yes || true) | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses > /dev/null
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" \
+            "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          ls "$SDK_ROOT/build-tools" "$SDK_ROOT/platforms"
+
+      - name: Configure Godot editor settings and debug keystore for Android
+        run: |
+          set -euo pipefail
+          # Headless Godot has no UI, so write the EditorSettings resource it would
+          # normally save (Android SDK + JDK paths, debug keystore) and create the
+          # debug keystore with the JDK's keytool.
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          KEYSTORE_DIR="$HOME/.local/share/godot/keystores"
+          mkdir -p "$KEYSTORE_DIR" "$HOME/.config/godot"
+          if [ ! -f "$KEYSTORE_DIR/debug.keystore" ]; then
+            keytool -genkeypair -keystore "$KEYSTORE_DIR/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<'TRES'
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "__ANDROID_SDK__"
+          export/android/java_sdk_path = "__JAVA_SDK__"
+          export/android/debug_keystore = "__KEYSTORE__"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          TRES
+          sed -i \
+            -e "s|__ANDROID_SDK__|$ANDROID_HOME|" \
+            -e "s|__JAVA_SDK__|$JAVA_HOME|" \
+            -e "s|__KEYSTORE__|$KEYSTORE_DIR/debug.keystore|" \
+            "$HOME/.config/godot/editor_settings-4.8.tres"
+          cat "$HOME/.config/godot/editor_settings-4.8.tres"
+
+      - name: Export Android APKs (Retroid Pocket 6, Anbernic RG477M)
+        run: |
+          set -euo pipefail
+          bash -n tools/export_android_apks.sh
+          GODOT_BIN="$GODOT_BIN" bash tools/export_android_apks.sh
+          sha256sum build/android/HALLS_OF_POWER_rp6.apk build/android/HALLS_OF_POWER_rg477m.apk
+
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -99,6 +167,8 @@ jobs:
           path: |
             build/HALLS_OF_POWER_macOS.zip
             build/HALLS_OF_POWER_linux.zip
+            build/android/HALLS_OF_POWER_rp6.apk
+            build/android/HALLS_OF_POWER_rg477m.apk
             launcher/HOP_Launcher.sh
           if-no-files-found: error
 
@@ -109,10 +179,17 @@ jobs:
         run: |
           set -euo pipefail
           TAG="$GITHUB_REF_NAME"
+          ASSETS=(
+            build/HALLS_OF_POWER_macOS.zip
+            build/HALLS_OF_POWER_linux.zip
+            build/android/HALLS_OF_POWER_rp6.apk
+            build/android/HALLS_OF_POWER_rg477m.apk
+            launcher/HOP_Launcher.sh
+          )
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" build/HALLS_OF_POWER_macOS.zip build/HALLS_OF_POWER_linux.zip launcher/HOP_Launcher.sh --clobber
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
-            gh release create "$TAG" build/HALLS_OF_POWER_macOS.zip build/HALLS_OF_POWER_linux.zip launcher/HOP_Launcher.sh \
+            gh release create "$TAG" "${ASSETS[@]}" \
               --title "HALLS OF POWER $TAG" \
               --notes-file .github/RELEASE_NOTES.md \
               --latest

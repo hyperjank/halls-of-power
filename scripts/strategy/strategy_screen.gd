@@ -648,6 +648,9 @@ func show_story_intro() -> void:
 	v.add_child(UIKit.label("PINECREST MIDDLE SCHOOL  //  MONDAY, 8:03 AM", 8, UIKit.GOLD, "pixel_bold"))
 	v.add_child(UIKit.label("THE NEW KID", 24, UIKit.INK, "ui_bold"))
 	v.add_child(UIKit.hsep(UIKit.GOLD_SOFT, 1))
+	v.add_child(UIKit.label_wrapped("PRINCIPAL POWERS, LOUDSPEAKER: \"A new student joined us today. Please do not learn their name.\"", 10, Color(1.0, 0.82, 0.44), "ui_bold", 490))
+	if Audio.has_voice("principal_1"):
+		Audio.voice("principal_1")
 	v.add_child(UIKit.label_wrapped("You have no friends, no status, and a locker with a shelf. Your homeroom teacher cannot remember your name. The Hall Monitor Corps runs these halls with clipboards and petty authority, and the big kids own everything else.", 11, Color(0.9, 0.92, 0.98), "ui", 490))
 	v.add_child(UIKit.spacer(2))
 	v.add_child(UIKit.label_wrapped("But you do have a meterstick. And an idea.", 12, Color(1.0, 0.88, 0.5), "ui_bold", 490))

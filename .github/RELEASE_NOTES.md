@@ -2,6 +2,28 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v1.6.0 (whole-school war scale, voiced school, crowd ragdolls, RN handhelds)
+
+- **Whole-school war mode (Auditorium finale):** the last battle is now a 0.9×-scale push-and-pull war, not a 3-wave room:
+  - Campus battlefield enlarged to **~103 × 76 m** (campus_showdown 1.8×) with **six capturable bases**: Front Gate (home), Courtyard, West Hall, Old Gym, Cafeteria, Auditorium HQ.
+  - **~235 simultaneous units** — 165 enemy crowd soldiers + 70 allied student soldiers + named captains, crew and Principal Powers — on a single-mesh crowd kit (~1 draw call per soldier), released as continuous base-fed squads. Smoke test held **60 fps at 165+ active enemies / 296 kills in ~16 s** on the test box.
+  - **Push and pull:** bases flip when their captain is down and you/allied crowd hold the ring; enemy squads march on your bases and flip them back; Captain Down banners, base rings/labels turn blue/red, school control bar counts bases, and **Principal Powers is shielded until five bases are held**.
+  - HUD now shows `SCHOOL CONTROL`, `BASES x/6`, `ARMY` and updated objective text in war mode.
+- **Combat variety + ragdolls:** enemy deaths (regulars, captains, principal) and war crowd deaths now spawn lightweight rigid-body ragdoll chunks (colored torso/head/limbs with bounce, spin, gravity, auto-cleanup and an active cap so 200-unit battles don't drown in debris) — full 5-piece goon topples for captains/bruisers, 2-piece for crowd soldiers.
+- **Goofy voices — real Breeze TTS clips shipped:** 10 voiced 22 kHz mono WAV clips (Principal Powers on a nasal PA filter, Milo fast/high, Priscilla crisp, Dex low, Tank very low/slow, Sunny dreamy, Wren radio-voiced, Marge sharp) in `assets/audio/voice/`, wired through `Audio.voice()`:
+  - Principal's announcements are voiced on Room 1A, Computer Lab and Auditorium.
+  - Crew wave barks play their voiced lines (one per wave, rotating).
+  - The opening story intro modal now includes Principal's first loudspeaker line with voice.
+- **Crowd kits in the asset pipeline:** `tools/blender_build_assets.py` now builds `crowd_hall_monitor/bully/dodgeballer/prefect/ally.glb` single-mesh soldiers (rest-pose merged geometry + baton) alongside the 16 rigged character kits; validator now counts 21 character kits and still passes.
+- **Android handheld builds: Retroid Pocket 6 and Anbernic RG477M** (new export presets, arm64-v8a, landscape, GL Compatibility, debug-signed sideloadable APK, minSdk 24, targetSdk 36):
+  - `build/android/HALLS_OF_POWER_rp6.apk` (~30 MB, package `io.github.hyperjank.hallsofpower.rp6`)
+  - `build/android/HALLS_OF_POWER_rg477m.apk` (~30 MB, package `io.github.hyperjank.hallsofpower.rg477m`)
+  - Verified locally with `apksigner verify`, `aapt2 dump badging`, arm64 native lib and assets present.
+  - CI workflow now installs JDK 17 + Android SDK platform-36/build-tools 36.1.0, runs `tools/export_android_apks.sh`, and uploads/publishes both APKs with the macOS/Linux/launcher assets.
+  - Project setting `rendering/textures/vram_compression/import_etc2_astc=true` enabled (Godot 4.8 requires it for Android export; desktop unaffected).
+- **Fix:** restored `config/version` so the title screen bottom line shows `V1.6.0 // LINUX`/`ANDROID`/`MACOS` again and the window title carries the version.
+- **Still pending from the punch-up/story list (next pass):** full sidekick signature moves (TV cart, mustache crits, binder target call-outs, ticket forms), permanent-record screen + Principal reading it mid-fight, extra crew gimmicks, rest of boss gags, multi-scene cutscene player, and combat variety beyond war crowds/captains (new archetypes/traits).
+
 ### What's new in v1.5.0 (inventory character preview, living crew, school announcements, ground flicker)
 
 - **Inventory now has an actual character graphic:** the Gear screen's middle column renders a live 3D **New Kid loadout preview** (rotating, holding your equipped weapon). Click any weapon in the bag and the preview shows the New Kid *trying it on* with a `TRYING // <name>` caption; otherwise it shows `WEARING // <equipped>`. No more stat-sheet-only inventory.

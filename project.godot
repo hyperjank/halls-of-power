@@ -6,6 +6,7 @@ config_version=5
 [application]
 
 config/name="HALLS OF POWER"
+config/version="1.6.0"
 config/description="A late-PS1 schoolyard conquest action RPG."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
@@ -120,4 +121,4 @@ anti_aliasing/quality/msaa_2d=0
 scaling_3d/mode=0
 environment/defaults/default_clear_color=Color(0.36, 0.55, 0.78, 1)
 lights_and_shadows/directional_shadow/size=512
-textures/vram_compression/import_etc2_astc=false
+textures/vram_compression/import_etc2_astc=true
