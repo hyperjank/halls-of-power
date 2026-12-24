@@ -1,0 +1,623 @@
+{
+	"battles": 12,
+	"complete": true,
+	"defeats": 0,
+	"shots": [
+		{
+			"battle": "rm101:fighting:wave1:5foes",
+			"file": "res://screenshots/playthrough/shot_001.png",
+			"idx": 1,
+			"overlay": "",
+			"screen": "battle",
+			"t": 11.6
+		},
+		{
+			"battle": "rm101:fighting:wave1:2foes",
+			"file": "res://screenshots/playthrough/shot_002.png",
+			"idx": 2,
+			"overlay": "",
+			"screen": "battle",
+			"t": 21.6
+		},
+		{
+			"battle": "rm101:fighting:wave2:3foes",
+			"file": "res://screenshots/playthrough/shot_003.png",
+			"idx": 3,
+			"overlay": "",
+			"screen": "battle",
+			"t": 31.6
+		},
+		{
+			"battle": "east_hall:fighting:wave0:4foes",
+			"file": "res://screenshots/playthrough/shot_004.png",
+			"idx": 4,
+			"overlay": "",
+			"screen": "battle",
+			"t": 41.7
+		},
+		{
+			"battle": "east_hall:fighting:wave1:7foes",
+			"file": "res://screenshots/playthrough/shot_005.png",
+			"idx": 5,
+			"overlay": "",
+			"screen": "battle",
+			"t": 51.6
+		},
+		{
+			"battle": "east_hall:fighting:wave1:1foes",
+			"file": "res://screenshots/playthrough/shot_006.png",
+			"idx": 6,
+			"overlay": "",
+			"screen": "battle",
+			"t": 61.7
+		},
+		{
+			"battle": "east_hall:fighting:wave2:1foes",
+			"file": "res://screenshots/playthrough/shot_007.png",
+			"idx": 7,
+			"overlay": "",
+			"screen": "battle",
+			"t": 71.7
+		},
+		{
+			"battle": "little_yard:fighting:wave0:5foes",
+			"file": "res://screenshots/playthrough/shot_008.png",
+			"idx": 8,
+			"overlay": "",
+			"screen": "battle",
+			"t": 81.7
+		},
+		{
+			"battle": "little_yard:fighting:wave0:1foes",
+			"file": "res://screenshots/playthrough/shot_009.png",
+			"idx": 9,
+			"overlay": "",
+			"screen": "battle",
+			"t": 91.7
+		},
+		{
+			"battle": "little_yard:fighting:wave1:3foes",
+			"file": "res://screenshots/playthrough/shot_010.png",
+			"idx": 10,
+			"overlay": "",
+			"screen": "battle",
+			"t": 101.7
+		},
+		{
+			"battle": "little_yard:fighting:wave1:1foes",
+			"file": "res://screenshots/playthrough/shot_011.png",
+			"idx": 11,
+			"overlay": "",
+			"screen": "battle",
+			"t": 111.7
+		},
+		{
+			"battle": "little_yard:fighting:wave2:2foes",
+			"file": "res://screenshots/playthrough/shot_012.png",
+			"idx": 12,
+			"overlay": "",
+			"screen": "battle",
+			"t": 121.7
+		},
+		{
+			"battle": "cafeteria:fighting:wave0:5foes",
+			"file": "res://screenshots/playthrough/shot_013.png",
+			"idx": 13,
+			"overlay": "",
+			"screen": "battle",
+			"t": 131.8
+		},
+		{
+			"battle": "cafeteria:fighting:wave1:5foes",
+			"file": "res://screenshots/playthrough/shot_014.png",
+			"idx": 14,
+			"overlay": "",
+			"screen": "battle",
+			"t": 141.8
+		},
+		{
+			"battle": "cafeteria:fighting:wave1:3foes",
+			"file": "res://screenshots/playthrough/shot_015.png",
+			"idx": 15,
+			"overlay": "",
+			"screen": "battle",
+			"t": 151.8
+		},
+		{
+			"battle": "cafeteria:fighting:wave1:1foes",
+			"file": "res://screenshots/playthrough/shot_016.png",
+			"idx": 16,
+			"overlay": "",
+			"screen": "battle",
+			"t": 161.8
+		},
+		{
+			"battle": "cafeteria:fighting:wave2:6foes",
+			"file": "res://screenshots/playthrough/shot_017.png",
+			"idx": 17,
+			"overlay": "",
+			"screen": "battle",
+			"t": 171.8
+		},
+		{
+			"battle": "cafeteria:fighting:wave2:3foes",
+			"file": "res://screenshots/playthrough/shot_018.png",
+			"idx": 18,
+			"overlay": "",
+			"screen": "battle",
+			"t": 181.8
+		},
+		{
+			"battle": "",
+			"file": "res://screenshots/playthrough/shot_019.png",
+			"idx": 19,
+			"overlay": "",
+			"screen": "strategy",
+			"t": 191.8
+		},
+		{
+			"battle": "art_room:between_waves:wave0:0foes",
+			"file": "res://screenshots/playthrough/shot_020.png",
+			"idx": 20,
+			"overlay": "",
+			"screen": "battle",
+			"t": 201.8
+		},
+		{
+			"battle": "art_room:fighting:wave1:6foes",
+			"file": "res://screenshots/playthrough/shot_021.png",
+			"idx": 21,
+			"overlay": "",
+			"screen": "battle",
+			"t": 211.8
+		},
+		{
+			"battle": "art_room:fighting:wave1:1foes",
+			"file": "res://screenshots/playthrough/shot_022.png",
+			"idx": 22,
+			"overlay": "",
+			"screen": "battle",
+			"t": 221.9
+		},
+		{
+			"battle": "art_room:fighting:wave2:6foes",
+			"file": "res://screenshots/playthrough/shot_023.png",
+			"idx": 23,
+			"overlay": "",
+			"screen": "battle",
+			"t": 231.9
+		},
+		{
+			"battle": "art_room:fighting:wave2:3foes",
+			"file": "res://screenshots/playthrough/shot_024.png",
+			"idx": 24,
+			"overlay": "",
+			"screen": "battle",
+			"t": 241.9
+		},
+		{
+			"battle": "gym:fighting:wave0:10foes",
+			"file": "res://screenshots/playthrough/shot_025.png",
+			"idx": 25,
+			"overlay": "",
+			"screen": "battle",
+			"t": 251.9
+		},
+		{
+			"battle": "gym:fighting:wave1:13foes",
+			"file": "res://screenshots/playthrough/shot_026.png",
+			"idx": 26,
+			"overlay": "",
+			"screen": "battle",
+			"t": 261.9
+		},
+		{
+			"battle": "gym:fighting:wave1:12foes",
+			"file": "res://screenshots/playthrough/shot_027.png",
+			"idx": 27,
+			"overlay": "",
+			"screen": "battle",
+			"t": 271.9
+		},
+		{
+			"battle": "gym:fighting:wave1:5foes",
+			"file": "res://screenshots/playthrough/shot_028.png",
+			"idx": 28,
+			"overlay": "",
+			"screen": "battle",
+			"t": 281.9
+		},
+		{
+			"battle": "gym:fighting:wave2:6foes",
+			"file": "res://screenshots/playthrough/shot_029.png",
+			"idx": 29,
+			"overlay": "",
+			"screen": "battle",
+			"t": 292.0
+		},
+		{
+			"battle": "gym:fighting:wave2:5foes",
+			"file": "res://screenshots/playthrough/shot_030.png",
+			"idx": 30,
+			"overlay": "",
+			"screen": "battle",
+			"t": 301.9
+		},
+		{
+			"battle": "gym:fighting:wave2:1foes",
+			"file": "res://screenshots/playthrough/shot_031.png",
+			"idx": 31,
+			"overlay": "",
+			"screen": "battle",
+			"t": 312.0
+		},
+		{
+			"battle": "library:fighting:wave0:8foes",
+			"file": "res://screenshots/playthrough/shot_032.png",
+			"idx": 32,
+			"overlay": "",
+			"screen": "battle",
+			"t": 322.0
+		},
+		{
+			"battle": "library:fighting:wave0:3foes",
+			"file": "res://screenshots/playthrough/shot_033.png",
+			"idx": 33,
+			"overlay": "",
+			"screen": "battle",
+			"t": 332.0
+		},
+		{
+			"battle": "library:fighting:wave1:16foes",
+			"file": "res://screenshots/playthrough/shot_034.png",
+			"idx": 34,
+			"overlay": "",
+			"screen": "battle",
+			"t": 342.0
+		},
+		{
+			"battle": "library:fighting:wave1:7foes",
+			"file": "res://screenshots/playthrough/shot_035.png",
+			"idx": 35,
+			"overlay": "",
+			"screen": "battle",
+			"t": 352.0
+		},
+		{
+			"battle": "library:fighting:wave1:3foes",
+			"file": "res://screenshots/playthrough/shot_036.png",
+			"idx": 36,
+			"overlay": "",
+			"screen": "battle",
+			"t": 362.0
+		},
+		{
+			"battle": "library:between_waves:wave1:0foes",
+			"file": "res://screenshots/playthrough/shot_037.png",
+			"idx": 37,
+			"overlay": "",
+			"screen": "battle",
+			"t": 372.1
+		},
+		{
+			"battle": "library:fighting:wave2:6foes",
+			"file": "res://screenshots/playthrough/shot_038.png",
+			"idx": 38,
+			"overlay": "",
+			"screen": "battle",
+			"t": 382.0
+		},
+		{
+			"battle": "library:fighting:wave2:2foes",
+			"file": "res://screenshots/playthrough/shot_039.png",
+			"idx": 39,
+			"overlay": "",
+			"screen": "battle",
+			"t": 392.1
+		},
+		{
+			"battle": "library:fighting:wave2:1foes",
+			"file": "res://screenshots/playthrough/shot_040.png",
+			"idx": 40,
+			"overlay": "",
+			"screen": "battle",
+			"t": 402.1
+		},
+		{
+			"battle": "",
+			"file": "res://screenshots/playthrough/shot_041.png",
+			"idx": 41,
+			"overlay": "",
+			"screen": "strategy",
+			"t": 412.1
+		},
+		{
+			"battle": "computer_lab:fighting:wave0:5foes",
+			"file": "res://screenshots/playthrough/shot_042.png",
+			"idx": 42,
+			"overlay": "",
+			"screen": "battle",
+			"t": 422.1
+		},
+		{
+			"battle": "computer_lab:fighting:wave0:1foes",
+			"file": "res://screenshots/playthrough/shot_043.png",
+			"idx": 43,
+			"overlay": "",
+			"screen": "battle",
+			"t": 432.1
+		},
+		{
+			"battle": "computer_lab:fighting:wave1:8foes",
+			"file": "res://screenshots/playthrough/shot_044.png",
+			"idx": 44,
+			"overlay": "",
+			"screen": "battle",
+			"t": 442.1
+		},
+		{
+			"battle": "computer_lab:fighting:wave1:3foes",
+			"file": "res://screenshots/playthrough/shot_045.png",
+			"idx": 45,
+			"overlay": "",
+			"screen": "battle",
+			"t": 452.1
+		},
+		{
+			"battle": "computer_lab:fighting:wave2:8foes",
+			"file": "res://screenshots/playthrough/shot_046.png",
+			"idx": 46,
+			"overlay": "",
+			"screen": "battle",
+			"t": 462.2
+		},
+		{
+			"battle": "computer_lab:fighting:wave2:3foes",
+			"file": "res://screenshots/playthrough/shot_047.png",
+			"idx": 47,
+			"overlay": "",
+			"screen": "battle",
+			"t": 472.2
+		},
+		{
+			"battle": "science_lab:fighting:wave0:15foes",
+			"file": "res://screenshots/playthrough/shot_048.png",
+			"idx": 48,
+			"overlay": "",
+			"screen": "battle",
+			"t": 482.2
+		},
+		{
+			"battle": "science_lab:fighting:wave0:6foes",
+			"file": "res://screenshots/playthrough/shot_049.png",
+			"idx": 49,
+			"overlay": "",
+			"screen": "battle",
+			"t": 492.2
+		},
+		{
+			"battle": "science_lab:fighting:wave1:30foes",
+			"file": "res://screenshots/playthrough/shot_050.png",
+			"idx": 50,
+			"overlay": "",
+			"screen": "battle",
+			"t": 502.2
+		},
+		{
+			"battle": "science_lab:fighting:wave1:14foes",
+			"file": "res://screenshots/playthrough/shot_051.png",
+			"idx": 51,
+			"overlay": "",
+			"screen": "battle",
+			"t": 512.2
+		},
+		{
+			"battle": "science_lab:fighting:wave1:2foes",
+			"file": "res://screenshots/playthrough/shot_052.png",
+			"idx": 52,
+			"overlay": "",
+			"screen": "battle",
+			"t": 522.2
+		},
+		{
+			"battle": "science_lab:fighting:wave2:7foes",
+			"file": "res://screenshots/playthrough/shot_053.png",
+			"idx": 53,
+			"overlay": "",
+			"screen": "battle",
+			"t": 532.2
+		},
+		{
+			"battle": "science_lab:fighting:wave2:3foes",
+			"file": "res://screenshots/playthrough/shot_054.png",
+			"idx": 54,
+			"overlay": "",
+			"screen": "battle",
+			"t": 542.3
+		},
+		{
+			"battle": "",
+			"file": "res://screenshots/playthrough/shot_055.png",
+			"idx": 55,
+			"overlay": "",
+			"screen": "strategy",
+			"t": 552.3
+		},
+		{
+			"battle": "big_yard:fighting:wave0:13foes",
+			"file": "res://screenshots/playthrough/shot_056.png",
+			"idx": 56,
+			"overlay": "",
+			"screen": "battle",
+			"t": 562.3
+		},
+		{
+			"battle": "big_yard:fighting:wave1:32foes",
+			"file": "res://screenshots/playthrough/shot_057.png",
+			"idx": 57,
+			"overlay": "",
+			"screen": "battle",
+			"t": 572.3
+		},
+		{
+			"battle": "big_yard:fighting:wave1:20foes",
+			"file": "res://screenshots/playthrough/shot_058.png",
+			"idx": 58,
+			"overlay": "",
+			"screen": "battle",
+			"t": 582.3
+		},
+		{
+			"battle": "big_yard:fighting:wave1:4foes",
+			"file": "res://screenshots/playthrough/shot_059.png",
+			"idx": 59,
+			"overlay": "",
+			"screen": "battle",
+			"t": 592.3
+		},
+		{
+			"battle": "big_yard:fighting:wave2:11foes",
+			"file": "res://screenshots/playthrough/shot_060.png",
+			"idx": 60,
+			"overlay": "",
+			"screen": "battle",
+			"t": 602.3
+		},
+		{
+			"battle": "big_yard:fighting:wave2:3foes",
+			"file": "res://screenshots/playthrough/shot_061.png",
+			"idx": 61,
+			"overlay": "",
+			"screen": "battle",
+			"t": 612.4
+		},
+		{
+			"battle": "big_yard:fighting:wave2:3foes",
+			"file": "res://screenshots/playthrough/shot_062.png",
+			"idx": 62,
+			"overlay": "",
+			"screen": "battle",
+			"t": 622.4
+		},
+		{
+			"battle": "admin:fighting:wave0:15foes",
+			"file": "res://screenshots/playthrough/shot_063.png",
+			"idx": 63,
+			"overlay": "",
+			"screen": "battle",
+			"t": 632.4
+		},
+		{
+			"battle": "admin:fighting:wave0:8foes",
+			"file": "res://screenshots/playthrough/shot_064.png",
+			"idx": 64,
+			"overlay": "",
+			"screen": "battle",
+			"t": 642.4
+		},
+		{
+			"battle": "admin:fighting:wave0:1foes",
+			"file": "res://screenshots/playthrough/shot_065.png",
+			"idx": 65,
+			"overlay": "",
+			"screen": "battle",
+			"t": 652.4
+		},
+		{
+			"battle": "admin:fighting:wave1:17foes",
+			"file": "res://screenshots/playthrough/shot_066.png",
+			"idx": 66,
+			"overlay": "",
+			"screen": "battle",
+			"t": 662.4
+		},
+		{
+			"battle": "admin:fighting:wave1:5foes",
+			"file": "res://screenshots/playthrough/shot_067.png",
+			"idx": 67,
+			"overlay": "",
+			"screen": "battle",
+			"t": 672.4
+		},
+		{
+			"battle": "admin:fighting:wave2:7foes",
+			"file": "res://screenshots/playthrough/shot_068.png",
+			"idx": 68,
+			"overlay": "",
+			"screen": "battle",
+			"t": 682.4
+		},
+		{
+			"battle": "admin:fighting:wave2:5foes",
+			"file": "res://screenshots/playthrough/shot_069.png",
+			"idx": 69,
+			"overlay": "",
+			"screen": "battle",
+			"t": 692.4
+		},
+		{
+			"battle": "admin:fighting:wave2:1foes",
+			"file": "res://screenshots/playthrough/shot_070.png",
+			"idx": 70,
+			"overlay": "",
+			"screen": "battle",
+			"t": 702.4
+		},
+		{
+			"battle": "auditorium:war:wave1:46foes",
+			"file": "res://screenshots/playthrough/shot_071.png",
+			"idx": 71,
+			"overlay": "",
+			"screen": "battle",
+			"t": 712.5
+		},
+		{
+			"battle": "auditorium:war:wave4:84foes",
+			"file": "res://screenshots/playthrough/shot_072.png",
+			"idx": 72,
+			"overlay": "",
+			"screen": "battle",
+			"t": 722.5
+		},
+		{
+			"battle": "auditorium:war:wave4:31foes",
+			"file": "res://screenshots/playthrough/shot_073.png",
+			"idx": 73,
+			"overlay": "",
+			"screen": "battle",
+			"t": 732.5
+		},
+		{
+			"battle": "auditorium:war:wave4:47foes",
+			"file": "res://screenshots/playthrough/shot_074.png",
+			"idx": 74,
+			"overlay": "",
+			"screen": "battle",
+			"t": 742.5
+		},
+		{
+			"battle": "auditorium:war:wave4:34foes",
+			"file": "res://screenshots/playthrough/shot_075.png",
+			"idx": 75,
+			"overlay": "",
+			"screen": "battle",
+			"t": 752.5
+		},
+		{
+			"battle": "auditorium:war:wave5:36foes",
+			"file": "res://screenshots/playthrough/shot_076.png",
+			"idx": 76,
+			"overlay": "",
+			"screen": "battle",
+			"t": 762.5
+		},
+		{
+			"battle": "",
+			"file": "res://screenshots/playthrough/shot_077.png",
+			"idx": 77,
+			"overlay": "",
+			"screen": "strategy",
+			"t": 772.5
+		}
+	]
+}

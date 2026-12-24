@@ -8,7 +8,7 @@ func _ready() -> void:
 func _run() -> void:
 	var checks := [["playground", "floor_asphalt", 0.055], ["playground", "floor_grass", 0.03],
 		["schoolyard", "floor_asphalt", 0.055], ["gym", "floor_wood", 0.04],
-		["library", "floor_wood", 0.04]]
+		["library", "floor_wood", 0.04], ["cafeteria", "floor_linoleum", 0.06]]
 	var all_ok := true
 	for ch in checks:
 		var lid: String = str(ch[0])

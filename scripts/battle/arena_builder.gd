@@ -280,6 +280,12 @@ static func _campus_showdown(c: Ctx) -> void:
 	for tz in [-32.0, -22.0, 32.0]:
 		c.prop("tree", -18.0 if tz < 0 else -24.0, tz, 0.0)
 		c.prop("tree", 18.0 if tz < 0 else 24.0, tz, 0.0)
+	# lawn hedges + brick walk paths between lanes (visual density, non-blocking)
+	for hz in [-18.0, 20.0]:
+		for hx in [-44.0, -30.0, 30.0, 44.0]:
+			c.b("fabric").add_box(Vector3(hx, 0.35, hz), Vector3(7.5, 0.7, 0.8), Color(0.2, 0.5, 0.24), 0.8)
+	c.b("wall_brick").add_floor(-2.2, 2.2, -26.0, 34.0, 0.028, Color(0.86, 0.72, 0.58), 0.7)
+	c.b("wall_brick").add_floor(-48.0, 48.0, -2.2, 2.2, 0.028, Color(0.86, 0.72, 0.58), 0.7)
 	# small cover props at gates/shortcuts
 	for sz in [-12.0, 12.0]:
 		c.prop("cafeteria_table", 8.0, sz, 0.0)
@@ -689,15 +695,20 @@ static func _cafeteria(c: Ctx) -> void:
 		Vector3(25, 0, -7), Vector3(25, 0, 7),
 	]
 	# floors: base tile, checkered dining hall, patio, serving line
-	c.b("floor_tile_blue").add_floor(-30, 30, -21, 21, 0.0, Color(0.94, 0.97, 0.96), 0.5)
-	c.b("floor_linoleum").add_floor(-18, 20, -15, 12, 0.004, Color(0.95, 0.9, 0.8), 0.5)
-	c.b("floor_wood").add_floor(21, 29.6, -12, 12, 0.006, Color(0.86, 0.72, 0.52), 0.45)
-	c.b("floor_tile_blue").add_floor(-28, 18, -20, -15, 0.005, Color(0.8, 0.88, 0.92), 0.5)
-	# checker accents in dining hall
+	# Depth-separated ground layers (camera near/far + PS1 vertex snap made 4-6 mm
+	# offsets z-fight/flash at distance): base 0 cm, zone floors 2.6-3.2 cm, checker
+	# accents 4.8 cm — all under the 6.5 cm ground-FX plane (GroundHeights).
+	c.b("floor_linoleum").add_floor(-30, 30, -21, 21, 0.0, Color(0.76, 0.8, 0.84), 0.5)
+	c.b("floor_linoleum").add_floor(-18, 20, -15, 12, 0.026, Color(0.95, 0.9, 0.8), 0.5)
+	c.b("floor_wood").add_floor(21, 29.6, -12, 12, 0.030, Color(0.86, 0.72, 0.52), 0.45)
+	c.b("floor_linoleum").add_floor(-28, 18, -20, -15, 0.032, Color(0.82, 0.88, 0.9), 0.5)
+	# checker accents in dining hall (flat quads at 4.8 cm — no coplanar boxes)
 	for ix in range(9):
 		for iz in range(6):
 			if (ix + iz) % 2 == 0:
-				c.b("floor_linoleum").add_box(Vector3(-14 + ix * 4.0, 0.012, -12 + iz * 4.0), Vector3(3.9, 0.006, 3.9), Color(0.88, 0.82, 0.74), 0.5)
+				var cx: float = -14.0 + ix * 4.0
+				var cz: float = -12.0 + iz * 4.0
+				c.b("floor_linoleum").add_floor(cx - 1.95, cx + 1.95, cz - 1.95, cz + 1.95, 0.048, Color(0.88, 0.82, 0.74), 0.5)
 	# shell
 	c.ceiling(-30, 30, -21, 21, H)
 	c.wall(-30.15, -21, 30.15, -21, 0, H, 0.3, WHITE)
@@ -884,7 +895,7 @@ static func _gym(c: Ctx) -> void:
 	for t in range(4):
 		var bx: float = -15.2 + t * 1.0
 		var bh: float = 0.5 + t * 0.5
-		var colb: Color = Color(0.26, 0.46, 0.8) if t % 2 == 0 else Color(0.3, 0.52, 0.86)
+		var colb: Color = Color(0.52, 0.38, 0.26) if t % 2 == 0 else Color(0.6, 0.45, 0.31)
 		c.b("wood").add_box(Vector3(bx, bh * 0.5, -4.0), Vector3(0.96, bh, 18.0), colb, 0.65)
 		c.b("wood").add_box(Vector3(bx, bh + 0.04, -4.0), Vector3(1.0, 0.08, 18.0), Color(0.86, 0.82, 0.72), 0.7)
 		c.block(bx, -4.0, 1.0, 18.0, 0.0, 0.0, bh + 0.08)
@@ -941,8 +952,8 @@ static func _library(c: Ctx) -> void:
 	# HAND-AUTHORED LIBRARY v2: 64 x 44 m, multi-level stacks + reading pit + balcony route.
 	var H: float = 5.8
 	c.ceiling_h = H
-	c.params["ambient_color"] = Color(0.5, 0.46, 0.4)
-	c.params["fog_color"] = Color(0.56, 0.52, 0.46)
+	c.params["ambient_color"] = Color(0.58, 0.54, 0.47)
+	c.params["fog_color"] = Color(0.58, 0.54, 0.48)
 	c.params["fog_start"] = 22.0
 	c.params["fog_end"] = 86.0
 	c.player_spawn = Vector3(0, 0, 17.5)
@@ -1023,6 +1034,10 @@ static func _library(c: Ctx) -> void:
 	c.prop("flag", 30.0, 9.0, 0.0)
 	c.prop("planter", -8.0, 16.0, 0.0, 0.0, 0.85)
 	c.prop("planter", 8.0, 16.0, 0.0, 0.0, 0.85)
+	# reading rugs break up the big dark floor pools seen in campaign screenshots
+	c.b("floor_carpet").add_floor(-21.0, -13.0, 7.5, 12.5, 0.032, Color(0.46, 0.24, 0.26), 0.5)
+	c.b("floor_carpet").add_floor(10.0, 19.0, 7.5, 12.5, 0.032, Color(0.28, 0.34, 0.48), 0.5)
+	c.b("floor_carpet").add_floor(-20.0, -13.0, -14.5, -11.0, 0.032, Color(0.34, 0.38, 0.28), 0.5)
 	c.prop("trash_can", 12.0, 14.5)
 	c.prop("trash_can", -12.0, 14.5)
 	# tall arched windows + warm lights

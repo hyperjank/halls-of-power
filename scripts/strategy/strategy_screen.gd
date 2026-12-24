@@ -394,18 +394,22 @@ func _draw_nodes() -> void:
 		var status: String = "HELD" if owned else ("OPEN  •  FIGHT!" if avail else "LOCKED")
 		var name_col: Color = Color(1.0, 0.9, 0.62) if owned else (Color(0.95, 0.98, 1.0) if avail else Color(0.62, 0.68, 0.8))
 		var stat_col: Color = Color(1.0, 0.8, 0.3) if owned else (Color(0.45, 0.95, 0.88) if avail else Color(0.48, 0.54, 0.66))
-		var name_size: int = 8
+		var name_size: int = 7
 		var line1: String = name_str
 		var line2: String = "LV %d  •  %s" % [lvl, status]
+		var show_line2: bool = (id == selected) or avail
 		if side == "below":
 			_txt(p.x, p.y + rad + 3, line1, name_size, name_col, f_pxb, 1)
-			_txt(p.x, p.y + rad + 13, line2, 6, stat_col, f_pxb, 1)
+			if show_line2:
+				_txt(p.x, p.y + rad + 12, line2, 6, stat_col, f_pxb, 1)
 		elif side == "left":
 			_txt(p.x - rad - 6, p.y - 8, line1, name_size, name_col, f_pxb, 2)
-			_txt(p.x - rad - 6, p.y + 3, line2, 6, stat_col, f_pxb, 2)
+			if show_line2:
+				_txt(p.x - rad - 6, p.y + 3, line2, 6, stat_col, f_pxb, 2)
 		else:
 			_txt(p.x + rad + 6, p.y - 8, line1, name_size, name_col, f_pxb)
-			_txt(p.x + rad + 6, p.y + 3, line2, 6, stat_col, f_pxb)
+			if show_line2:
+				_txt(p.x + rad + 6, p.y + 3, line2, 6, stat_col, f_pxb)
 
 
 func _draw_legend() -> void:
@@ -416,9 +420,9 @@ func _draw_legend() -> void:
 	draw_circle(Vector2(x + 4, y + 10), 4.0, Color(0.98, 0.8, 0.3)); _txt(x + 12, y + 6, "HELD", 7, Color(0.96, 0.9, 0.78), f_pxb); x += 52
 	draw_circle(Vector2(x + 4, y + 10), 4.0, Color(0.35, 0.9, 0.86)); _txt(x + 12, y + 6, "OPEN", 7, Color(0.96, 0.9, 0.78), f_pxb); x += 52
 	draw_circle(Vector2(x + 4, y + 10), 4.0, Color(0.3, 0.35, 0.46)); _txt(x + 12, y + 6, "LOCKED", 7, Color(0.7, 0.76, 0.86), f_pxb); x += 64
-	_txt(410, y + 7, "CLICK NODE • DOUBLE-CLICK TO DEPLOY", 6, Color(0.68, 0.74, 0.86, 0.8), f_px, 2)
+	_txt(634, y + 7, "CLICK NODE • DOUBLE-CLICK TO DEPLOY", 6, Color(0.68, 0.74, 0.86, 0.8), f_px, 2)
 	# route lane mini-legend with visited/completed markers
-	var lx: float = 286.0
+	var lx: float = 246.0
 	for rid in ["WATCH", "MAIN", "HOME"]:
 		var rc: Color = Color(1.0, 0.74, 0.3) if rid == "WATCH" else (Color(0.3, 0.86, 0.82) if rid == "MAIN" else Color(0.78, 0.56, 0.98))
 		var prog: Array = Game.route_progress(rid)

@@ -61,7 +61,7 @@ void fragment() {
 	float fog = clamp((v_depth - fog_start) / max(fog_end - fog_start, 0.01), 0.0, 1.0);
 	fog = fog * fog * (3.0 - 2.0 * fog);
 	col = mix(col, fog_color, fog);
-	col = mix(col, vec3(1.0, 0.97, 0.86), clamp(flash, 0.0, 1.0));
+	col = mix(col, vec3(1.0, 0.89, 0.68), clamp(flash, 0.0, 1.0) * 0.65);
 	// gentle late-PS1 palette grade: a little more saturation and contrast
 	float lum = dot(col, vec3(0.299, 0.587, 0.114));
 	col = mix(vec3(lum), col, 1.10);

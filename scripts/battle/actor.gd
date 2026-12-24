@@ -117,7 +117,7 @@ func take_damage(amount: float, from_pos: Vector3, knock_force: float = 0.0, opt
 		return 0.0
 	var dmg: float = maxf(1.0, amount * (1.0 - defense_reduction))
 	hp -= dmg
-	model.flash(1.0, 0.08)
+	model.flash(0.8, 0.065)
 	var dir: Vector3 = global_position - from_pos
 	dir.y = 0.0
 	if dir.length_squared() < 0.001:

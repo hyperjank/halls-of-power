@@ -22,7 +22,7 @@ var message: String = ""
 var message_color: Color = Color(1, 1, 1)
 var message_t: float = 0.0
 var feed: Array = []
-var feed_max: int = 5
+var feed_max: int = 4
 var hurt_t: float = 0.0
 var gold_t: float = 0.0
 var deny_t: float = 0.0
@@ -283,11 +283,10 @@ func _draw_hud() -> void:
 	var obj_text: String = "CLEAR THE AREA"
 	var is_war: bool = bool(battle.get("war_mode"))
 	if is_war:
-		if leader_alive:
-			if battle.wave_index >= battle.wave_count - 1:
-				obj_text = "DEFEAT PRINCIPAL POWERS"
-			else:
-				obj_text = "CAPTURE BASES — SHIELD THE PRINCIPAL"
+		if bool(battle.hq_unlocked):
+			obj_text = "DEFEAT PRINCIPAL POWERS!"
+		elif leader_alive:
+			obj_text = "TAKE 5 BASES — BREAK THE PRINCIPAL'S SHIELD"
 		else:
 			obj_text = "TAKE THE SCHOOL"
 	elif leader_alive:
@@ -318,8 +317,6 @@ func _draw_hud() -> void:
 				var chp: float = clampf(float(cap.hp) / maxf(1.0, float(cap.max_hp)), 0.0, 1.0)
 				canvas.draw_rect(Rect2(pip_x + bi * 15.0, pip_y + 9.0, 12.0 * chp, 2.0), Color(1.0, 0.9, 0.45), true)
 		_text(pip_x + bases.size() * 15.0 + 6.0, 42, "FRONT: %s   ARMY %d   KILLS %d" % [str(battle.get("war_frontline_name")).to_upper(), battle.enemies_alive(), battle.kills], 6, Color(0.82, 0.86, 0.92), f_px)
-		var obj2: String = "DEFEAT PRINCIPAL POWERS!" if bool(battle.hq_unlocked) else "TAKE 5 BASES, THEN DEFEAT PRINCIPAL POWERS"
-		_text(obj_x + 8, 54, "OBJECTIVE: " + obj2, 6, Color(1.0, 0.86, 0.4), f_px)
 	else:
 		_text(obj_x + 8, 43, "WAVE %d/%d   FOES %d   KILLS %d" % [battle.wave_index + 1 if battle.wave_index < battle.wave_count else battle.wave_count, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
 

@@ -2,6 +2,23 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v3.1.0 (cafeteria floor fix + bot-playthrough visual pass)
+
+- **Cafeteria floor flash fixed:** the authored cafeteria's zone overlays were 4–6 mm above the base floor — z-fighting at distance with PS1 vertex snapping. Now depth-separated: base 0 cm, dining 2.6 cm, patio 3.0 cm, serving line 3.2 cm, checker accents as flat quads at 4.8 cm (no thin coplanar boxes); base floor switched from the harsh cyan checker texture to calm linoleum with soft grey tint. `GroundHeights` verifies cafeteria floor tops (`0.0480 m` / `0.0320 m`) stay under the 6.5 cm FX plane.
+- **Bot playthrough + per-image QA:** new `tests/PlaythroughBot.tscn` plays the full campaign with autoplay, grabbing a screenshot every 10 s wall-clock (4× battle speed). Result: **12/12 battles, 0 defeats, `complete=true`, 77 screenshots (13 min)**, saved in `screenshots/playthrough/shot_001..077.png` with contact sheets and per-image ledger `IMPROVEMENTS.md`.
+- **Improvements driven by the screenshots:**
+  1. **Hit flash** no longer turns enemies into pure-white mannequins: shader mix reduced to 65% and tinted warm; actor flash 0.8 / 0.065 s.
+  2. **Quick-feed** capped 5→4 lines to reduce left-HUD clutter.
+  3. **Cafeteria floor** depth/calm base fix above.
+  4. **War HUD** objective corrected to `TAKE 5 BASES — BREAK THE PRINCIPAL'S SHIELD` → `DEFEAT PRINCIPAL POWERS!` when HQ unlocks; removed duplicate/overlapping objective line.
+  5. **Strategy map** decluttered: label font 8→7, status line only for selected/available nodes, route legend moved clear of the click hint.
+  6. **Gym** bleachers recoloured warm wood (giant blue slabs in foreground gone).
+  7. **Library** ambient lifted slightly + three reading rugs added to break up empty dark floor pools.
+  8. **Campus** non-blocking lawn hedges + brick walk paths added for war shots.
+  - Every one of the 77 images is mapped to at least one implemented improvement in `screenshots/playthrough/IMPROVEMENTS.md` (many share the systemic flash/feed fixes).
+- **Validation:** scan clean; content validator clean; GroundHeights all_ok; CafeteriaTest clean; StageTest auditorium 60.1 fps; bot run clean.
+- **Android:** versionCode 20 / version 3.1.0.
+
 ### What's new in v3.0.0 (war finale completion + reliability, ending cutscene, mix)
 
 - **War finale can now actually finish:**
