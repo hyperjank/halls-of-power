@@ -31,6 +31,21 @@ const OUTDOOR := {
 }
 
 
+const PROP_COLS := {
+	"desk": Vector3(1.15, 0.78, 0.75), "teacher_desk": Vector3(1.5, 0.9, 0.8),
+	"locker_bank": Vector3(2.2, 2.0, 0.5), "bookshelf": Vector3(1.4, 1.9, 0.42),
+	"cafeteria_table": Vector3(2.0, 0.78, 0.9), "bench": Vector3(1.6, 0.75, 0.55),
+	"trophy_case": Vector3(1.1, 1.8, 0.45), "vending_machine": Vector3(1.0, 2.0, 0.75),
+	"computer_station": Vector3(1.1, 1.0, 0.7), "art_easel": Vector3(0.65, 1.5, 0.55),
+	"bleachers": Vector3(4.2, 1.5, 2.2), "planter": Vector3(1.3, 0.65, 1.3),
+	"trash_can": Vector3(0.55, 0.85, 0.55), "water_fountain": Vector3(0.75, 1.0, 0.55),
+	"basketball_hoop": Vector3(0.4, 3.1, 0.4), "podium": Vector3(0.95, 1.05, 0.65),
+	"tree": Vector3(0.5, 3.4, 0.5), "swing_set": Vector3(2.4, 1.9, 0.3),
+	"bike_rack": Vector3(1.3, 1.0, 0.5), "filing_cabinet": Vector3(1.1, 1.35, 0.55),
+	"flag": Vector3(0.18, 3.0, 0.18),
+}
+
+
 class Ctx:
 	var root: Node3D
 	var props_root: Node3D
@@ -59,6 +74,10 @@ class Ctx:
 		n.rotation.y = deg_to_rad(rot_deg)
 		n.scale = Vector3.ONE * scl
 		props_root.add_child(n)
+		# solid furniture gets a static collider (wall-mounted / ceiling decor is skipped)
+		if PROP_COLS.has(key) and y < 0.45:
+			var dim: Vector3 = PROP_COLS[key] * scl
+			block(x, z, dim.x, dim.z, rot_deg, y, y + dim.y)
 		return n
 
 	func block(cx: float, cz: float, sx: float, sz: float, rot_deg: float = 0.0, y0: float = 0.0, y1: float = 4.2) -> void:

@@ -2,6 +2,22 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v1.8.0 (Atlyss/Pseudoregalia movement, solid furniture, Heelys, non-Zizek voices)
+
+- **Platforming movement kit:**
+  - **Jump** — Space / gamepad **RT** (right trigger), with coyote time and jump buffering.
+  - **Double jump** — one air jump (blue ring + confirm blip).
+  - **Wall jump** — kick off walls, lockers, bookshelves and other vertical faces; resets air jump and air dash.
+  - **Ledge mantle** — jump toward a desk/table/bleacher/locker top within reach and the New Kid auto-pulls up and vaults onto it.
+  - **Air dash** — one dash in mid-air per airtime (resets on landing or wall jump).
+  - **Sprint** — hold Shift / gamepad **LT** on the ground for 1.34× speed.
+  - **Heelys toggle on L3 (or V on keyboard)** — low-friction rolling: 1.5× top speed, lazy acceleration, long glide when you let go; popup confirms HEELYS ON/OFF.
+  - Air control and knockback still work while airborne; lower camera/attack systems unchanged.
+- **Solid furniture (no more clipping through desks):** every solid prop now gets a static collision footprint + height scaled/rotated with it — desks, teacher desks, cafeteria tables, benches, lockers, bookshelves, trophy cases, vending machines, computer stations, easels, bleachers, planters, trash cans, water fountains, hoops, podiums, trees, swing frames, bike racks, filing cabinets and flags. Wall-mounted boards/clocks/doors/curtains are skipped. That adds **~75 static colliders** in Room 1A alone and turns furniture tops into real platforming surfaces.
+- **Voices regenerated without the Zizek clone:** all 10 clips now use other Breeze voices (Principal = Jamie Calder through the PA filter, Milo = Deema, Priscilla = Alma, Dex = Jamie Calder, Tank = Neo, Sunny = Reeve, Wren = White-Ra radio band, Marge = Deema sharp) with the same goofy character effects; old clone audio removed. Credits: ~10 short clips.
+- **Android:** versionCode 3 / version 1.8.0, same committed debug signing key, auto-update from GitHub Releases continues to work; updates install over v1.7.0.
+- **Testing:** `MovementTest` reports jump apex 1.71 m, double jump rising past 1.98 m, clean landing, Heelys 6.5 m/s with glide, 75 colliders in Room 1A; headless parse/validator clean.
+
 ### What's new in v1.7.0 (sidekick signatures, permanent record, boss gags, Android auto-update)
 
 - **Sidekick signature moves in fights** (visible mechanics, not just barks):

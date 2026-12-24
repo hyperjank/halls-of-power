@@ -89,9 +89,9 @@ func move_actor(delta: float, desired_vel: Vector3, accel: float = 38.0) -> void
 	kb_vel = kb_vel.move_toward(Vector3.ZERO, kb_decay * delta)
 	velocity.x = hv.x + kb_vel.x
 	velocity.z = hv.z + kb_vel.z
-	if is_on_floor():
+	if is_on_floor() and velocity.y <= 0.0:
 		velocity.y = -0.5
-	else:
+	elif not is_on_floor():
 		velocity.y -= gravity * delta
 	move_and_slide()
 

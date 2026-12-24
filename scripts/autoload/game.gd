@@ -30,6 +30,13 @@ func _ready() -> void:
 	_install_gamepad_bindings()
 
 
+func _has_action_key(action: String, keycode: int) -> bool:
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey and (e.physical_keycode == keycode or e.keycode == keycode):
+			return true
+	return false
+
+
 func _bind_joy_button(action: String, button: int) -> void:
 	if not InputMap.has_action(action):
 		return
@@ -57,6 +64,24 @@ func _bind_joy_axis(action: String, axis: int, value: float) -> void:
 
 func _install_gamepad_bindings() -> void:
 	# Steam Deck / Xbox-style layout. Keyboard + mouse bindings stay untouched.
+	for act in ["jump", "sprint", "heelys"]:
+		if not InputMap.has_action(act):
+			InputMap.add_action(act)
+	if not _has_action_key("jump", KEY_SPACE):
+		var jk := InputEventKey.new()
+		jk.physical_keycode = KEY_SPACE
+		InputMap.action_add_event("jump", jk)
+	if not _has_action_key("sprint", KEY_SHIFT):
+		var sk := InputEventKey.new()
+		sk.physical_keycode = KEY_SHIFT
+		InputMap.action_add_event("sprint", sk)
+	if not _has_action_key("heelys", KEY_V):
+		var hk := InputEventKey.new()
+		hk.physical_keycode = KEY_V
+		InputMap.action_add_event("heelys", hk)
+	_bind_joy_axis("jump", JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	_bind_joy_axis("sprint", JOY_AXIS_TRIGGER_LEFT, 1.0)
+	_bind_joy_button("heelys", JOY_BUTTON_LEFT_STICK)
 	_bind_joy_button("attack", JOY_BUTTON_A)
 	_bind_joy_button("heavy_attack", JOY_BUTTON_X)
 	_bind_joy_button("special_attack", JOY_BUTTON_Y)

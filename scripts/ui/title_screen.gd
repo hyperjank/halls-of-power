@@ -172,14 +172,14 @@ func _build_help() -> void:
 	left.add_child(UIKit.label("CONTROLS  //  HALLWAY COMBAT", 9, UIKit.TEAL, "pixel_bold"))
 	for line in [
 		"WASD  move     MOUSE  camera     WHEEL  zoom",
+		"SPACE  jump / double jump / wall jump / auto-mantle",
+		"SHIFT  sprint     C  dash (one air dash per jump too)",
+		"V  toggle HEELYS (roll fast, glide, lazy turns)",
 		"LMB  light combo (chain 3 swings)",
 		"RMB  heavy crowd-breaker (wide 360° hit)",
-		"Q  HALL STORM special — spends 50 HYPE",
-		"SPACE  dash (brief invulnerability)",
-		"R  eat a snack (heals 36% max HP)",
-		"E  pick up nearby loot",
-		"TAB / I  gear, loot & attribute points",
-		"ESC  pause"
+		"Q  HALL STORM special — spends 60 HYPE",
+		"R  eat a snack     E  pick up nearby loot",
+		"TAB / I  gear, loot & permanent record     ESC  pause"
 	]:
 		left.add_child(UIKit.label(line, 8, UIKit.INK, "ui"))
 	left.add_child(UIKit.label("Hit enemies to build HYPE. Heavy attacks stagger. Red rings and lanes are leader attacks — move out!", 8, UIKit.MUTED, "ui"))

@@ -1,6 +1,6 @@
 # HALLS OF POWER
 
-A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.7.0** — see [What's new](.github/RELEASE_NOTES.md).
+A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.8.0** — see [What's new](.github/RELEASE_NOTES.md).
 
 You are the new kid at Pinecrest Middle School. You have no friends, no status, and a locker with a shelf — but you do have a meterstick. Fight through classrooms, hallways, the cafeteria, the gym, the library, the labs, the yard and the front office; collect loot, build a character, recruit classmates, defeat twelve named schoolyard bosses and take the whole campus one hallway at a time.
 
@@ -53,6 +53,8 @@ Copy the APK to the device, open it in the Files app and allow **Install unknown
 APKs are built by `tools/export_android_apks.sh` locally and by the release workflow (JDK 17 + Android SDK platform-36/build-tools 36.1.0). The app checks GitHub Releases on launch and opens the matching latest APK when a newer version exists (Android requires you to confirm the install); the title screen also shows an UPDATE button.
 
 ## Controls
+
+**Movement / platforming:** WASD move, mouse camera, **Space = jump**, **Space in air = double jump**, **jump into a wall = wall jump**, **jump at a ledge/desk/locker = auto-mantle**, **Shift = sprint**, **C = dash** (was Space; Space is jump now), **V = toggle Heelys** (low-friction rolling, 1.5× top speed, long glide), **Left click = light**, **Right click = heavy**, **Q = Hall Storm**, **E = interact**, **R = snack**, **I/TAB = gear**, **ESC = pause**. On gamepad: left stick move, right stick camera, **RT = jump**, **LT = sprint**, **L3 = toggle Heelys**, A light, X heavy, Y special, B dash, LB snack, RB interact. Desks, tables, lockers, bookshelves and bleachers are solid and climbable — no more walking through furniture.
 
 | Input | Action |
 |---|---|

@@ -46,6 +46,15 @@ var dash_t: float = 0.0
 var dash_cd: float = 0.0
 var dash_dir: Vector3 = Vector3.ZERO
 var dash_fx_t: float = 0.0
+# platforming movement (Atlyss / Pseudoregalia-inspired)
+var jump_buffer_t: float = 0.0
+var coyote_t: float = 0.0
+var jumps_left: int = 1
+var wall_jump_cd: float = 0.0
+var mantle_cd: float = 0.0
+var air_dash_available: bool = true
+var sprinting: bool = false
+var heelys_on: bool = false
 var heal_cd: float = 0.0
 var snacks_left: int = 1
 var hype: float = 0.0
@@ -188,6 +197,9 @@ func _physics_process(delta: float) -> void:
 	var in_dash := false
 	var in_heal := false
 	var in_interact := false
+	var in_jump := false
+	var in_sprint := false
+	var in_heelys := false
 	if autoplay:
 		_ai_think(delta)
 		move_dir = _ai_move
@@ -209,6 +221,9 @@ func _physics_process(delta: float) -> void:
 		in_dash = Input.is_action_just_pressed("dash")
 		in_heal = Input.is_action_just_pressed("heal")
 		in_interact = Input.is_action_just_pressed("interact")
+		in_jump = InputMap.has_action("jump") and Input.is_action_just_pressed("jump")
+		in_sprint = InputMap.has_action("sprint") and Input.is_action_pressed("sprint")
+		in_heelys = InputMap.has_action("heelys") and Input.is_action_just_pressed("heelys")
 
 	if in_light:
 		atk_buffer_t = 0.24
@@ -220,6 +235,81 @@ func _physics_process(delta: float) -> void:
 		battle.try_collect_nearest(self)
 	if in_heal:
 		_try_snack()
+
+	# ---- platforming: jump, double jump, wall jump, ledge mantle, sprint, heelys
+	jump_buffer_t = maxf(0.0, jump_buffer_t - delta)
+	wall_jump_cd = maxf(0.0, wall_jump_cd - delta)
+	mantle_cd = maxf(0.0, mantle_cd - delta)
+	if in_heelys:
+		heelys_on = not heelys_on
+		if battle != null and battle.hud != null:
+			battle.hud.quick_feed("HEELYS %s" % ("ON — lean into it!" if heelys_on else "OFF"), Color(0.65, 0.92, 1.0))
+		Audio.sfx("ui_confirm" if heelys_on else "ui_back", 1.1 if heelys_on else 0.9, -7.0)
+	if in_jump:
+		jump_buffer_t = 0.15
+	if is_on_floor():
+		coyote_t = 0.12
+		jumps_left = 1
+		air_dash_available = true
+	else:
+		coyote_t = maxf(0.0, coyote_t - delta)
+	if jump_buffer_t > 0.0 and stun_t <= 0.0 and atk_state != Atk.SPECIAL:
+		if not is_on_floor() and is_on_wall() and wall_jump_cd <= 0.0:
+			var wn: Vector3 = get_wall_normal()
+			wn.y = 0.0
+			if wn.length() > 0.1:
+				wn = wn.normalized()
+				velocity.x = wn.x * 8.5
+				velocity.z = wn.z * 8.5
+				velocity.y = 8.8
+				rotation.y = atan2(-wn.x, -wn.z)
+				cam_yaw = rotation.y
+			else:
+				velocity.y = 8.8
+			jumps_left = 1
+			air_dash_available = true
+			wall_jump_cd = 0.18
+			jump_buffer_t = 0.0
+			Fx.ring(battle, global_position + Vector3(0, 0.9, 0), 1.1, Color(0.8, 0.95, 1.0), 0.22, 0.22)
+			Audio.sfx("dash", 1.15, -5.0)
+		elif is_on_floor() or coyote_t > 0.0:
+			velocity.y = 9.0
+			coyote_t = 0.0
+			jump_buffer_t = 0.0
+			Fx.burst(battle, global_position + Vector3(0, 0.05, 0), Color(0.9, 0.88, 0.78), 3, 0.8, 0.2, "fx_glow", 0.24)
+			Audio.sfx("swing_light", 1.3, -10.0)
+		elif jumps_left > 0:
+			jumps_left -= 1
+			velocity.y = 8.2
+			jump_buffer_t = 0.0
+			Fx.ring(battle, global_position + Vector3(0, 0.35, 0), 0.95, Color(0.65, 0.9, 1.0), 0.2, 0.25)
+			Audio.sfx("ui_confirm", 1.35, -9.0)
+	# ledge mantle: airborne + moving into a low enough ledge (desks, tables, lockers)
+	if not is_on_floor() and mantle_cd <= 0.0 and stun_t <= 0.0 and atk_state != Atk.SPECIAL:
+		var mv_h: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+		if mv_h.length() > 0.6:
+			var fwd: Vector3 = mv_h.normalized()
+			var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+			var from: Vector3 = global_position + Vector3(0, 1.15, 0)
+			var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + fwd * 0.85, 1)
+			q.exclude = [get_rid()]
+			var h1: Dictionary = space.intersect_ray(q)
+			if not h1.is_empty():
+				var tp_from: Vector3 = Vector3(h1.position.x, global_position.y + 1.75, h1.position.z) + fwd * 0.35
+				var q2: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(tp_from, tp_from + Vector3(0, -1.15, 0), 1)
+				q2.exclude = [get_rid()]
+				var h2: Dictionary = space.intersect_ray(q2)
+				if not h2.is_empty() and h2.normal.y > 0.55:
+					var top_y: float = h2.position.y
+					if top_y > global_position.y + 0.45 and top_y <= global_position.y + 2.05:
+						global_position = Vector3(h2.position.x, top_y + 0.08, h2.position.z)
+						var carry: float = maxf(Vector2(mv_h.x, mv_h.z).length() * 0.8, 3.5)
+						velocity = Vector3(fwd.x * carry, 0.0, fwd.z * carry)
+						mantle_cd = 0.35
+						jumps_left = 1
+						air_dash_available = true
+						Fx.burst(battle, global_position + Vector3(0, 0.4, 0), Color(0.95, 0.9, 0.7), 2, 0.8, 0.15, "fx_glow", 0.25)
+						Audio.sfx("swing_light", 0.9, -10.0)
 
 	# ---- dash (cancels light/heavy, not the special)
 	if dash_t > 0.0:
@@ -234,9 +324,12 @@ func _physics_process(delta: float) -> void:
 		_update_camera(delta)
 		return
 	if in_dash and dash_cd <= 0.0 and atk_state != Atk.SPECIAL:
-		_start_dash(move_dir)
-		_update_camera(delta)
-		return
+		if is_on_floor() or air_dash_available:
+			if not is_on_floor():
+				air_dash_available = false
+			_start_dash(move_dir)
+			_update_camera(delta)
+			return
 	if in_special and atk_state != Atk.SPECIAL:
 		if hype + 0.01 >= float(stats.special_cost):
 			_start_special()
@@ -280,22 +373,34 @@ func _physics_process(delta: float) -> void:
 	# ---- locomotion
 	var speed: float = float(stats.move_speed)
 	var speed_mult: float = 1.0
+	sprinting = in_sprint and is_on_floor() and atk_state == Atk.NONE and stun_t <= 0.0 and move_dir.length() > 0.1
 	if atk_state == Atk.LIGHT:
 		speed_mult = 0.34
 	elif atk_state == Atk.HEAVY:
 		speed_mult = 0.0
 	elif atk_state == Atk.SPECIAL:
 		speed_mult = 0.56
+	elif sprinting:
+		speed_mult = 1.34
 	var desired := Vector3.ZERO
 	if stun_t > 0.0:
 		desired = Vector3.ZERO
 	else:
-		desired = move_dir * speed * speed_mult
-		if atk_state == Atk.NONE and move_dir.length() > 0.05:
-			set_facing_dir(move_dir, delta, 15.0)
-	move_actor(delta, desired, 42.0)
+		if heelys_on and is_on_floor() and atk_state == Atk.NONE:
+			# Heelys: low-friction rolling — fast top speed, lazy acceleration, long glide
+			if move_dir.length() > 0.05:
+				desired = move_dir * speed * 1.5
+				set_facing_dir(move_dir, delta, 9.0)
+				move_actor(delta, desired, 6.5)
+			else:
+				move_actor(delta, Vector3.ZERO, 3.2)
+		else:
+			desired = move_dir * speed * speed_mult
+			if atk_state == Atk.NONE and move_dir.length() > 0.05:
+				set_facing_dir(move_dir, delta, 15.0)
+			move_actor(delta, desired, 42.0 if not heelys_on else 9.0)
 	var actual_speed: float = Vector2(velocity.x, velocity.z).length()
-	model.set_locomotion(clampf(actual_speed / 5.8, 0.0, 1.25))
+	model.set_locomotion(clampf(actual_speed / 5.8, 0.0, 1.4))
 	_update_camera(delta)
 	if autoplay and not dead:
 		# keep the camera trailing behind the player for readable demo footage
