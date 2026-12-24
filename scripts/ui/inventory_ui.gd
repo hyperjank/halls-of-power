@@ -436,10 +436,8 @@ func _refresh_right() -> void:
 		var pct: float = (pnew / maxf(pcur, 0.01) - 1.0) * 100.0
 		var ccol: Color = UIKit.GREEN if pct >= 0.0 else UIKit.RED
 		var arrow: String = "▲" if pct >= 0.0 else "▼"
-		body.add_child(UIKit.label("VS EQUIPPED: %s" % str(GameData.display_name(cur)), 7, UIKit.MUTED, "pixel_bold"))
-		var prow := UIKit.hbox(4)
-		body.add_child(prow)
-		prow.add_child(UIKit.label("POWER %s %d%%" % [arrow, int(round(absf(pct)))], 11, ccol, "pixel_bold"))
+		body.add_child(UIKit.label_wrapped("VS EQUIPPED: %s" % str(GameData.display_name(cur)), 7, UIKit.MUTED, "pixel_bold", COL_R - 28))
+		body.add_child(UIKit.label_wrapped("POWER %s %d%%" % [arrow, int(round(absf(pct)))], 11, ccol, "pixel_bold", COL_R - 28))
 		var key_stats := ["damage", "attack_rate", "reach", "armor", "max_hp", "crit", "attack_speed", "move_speed", "special_power"]
 		var cst: Dictionary = cur.get("stats", {})
 		for k in key_stats:

@@ -477,7 +477,7 @@
       "grade": 4,
       "faction": "faculty",
       "level": 12,
-      "layout": "auditorium",
+      "layout": "campus_showdown",
       "leader": "principal_powers",
       "connections": [
         "admin"

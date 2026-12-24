@@ -2,7 +2,7 @@ extends Node3D
 ## Quick visual QA: builds all 12 tactical arenas in turn and saves a screenshot of each.
 
 const LAYOUTS := ["classroom_wing", "hallway", "playground", "cafeteria", "art_room", "gym", "library", "computer_lab",
-	"science_lab", "admin", "schoolyard", "auditorium"]
+	"science_lab", "admin", "schoolyard", "auditorium", "campus_showdown"]
 const CAMS := {
 	"classroom_wing": [Vector3(0, 2.8, 11.8), Vector3(0, 1.2, -6.0)],
 	"hallway": [Vector3(-9.5, 2.4, 0.6), Vector3(7.0, 1.2, 0.0)],
@@ -16,6 +16,7 @@ const CAMS := {
 	"admin": [Vector3(0, 3.0, 7.4), Vector3(0, 1.0, -2.5)],
 	"schoolyard": [Vector3(0, 9.0, 18.0), Vector3(0, 1.0, -3.0)],
 	"auditorium": [Vector3(0, 4.4, 11.0), Vector3(0, 1.8, -6.0)],
+	"campus_showdown": [Vector3(0, 3.7, 18.9), Vector3(0, 2.6, -6.0)],
 }
 var only := ""
 var cam: Camera3D
@@ -69,6 +70,18 @@ func _run() -> void:
 		var img := get_viewport().get_texture().get_image()
 		img.save_png(ProjectSettings.globalize_path("res://screenshots/arena_%s.png" % str(lid)))
 		print("TOUR_SAVED ", lid)
+		if str(lid) == "campus_showdown":
+			# cutaway: hide roof shells and pull the camera up for a whole-campus overview
+			for ch in holder.find_children("Geo_ceiling", "", true, false):
+				ch.visible = false
+			cam.position = Vector3(0, 30.0, 27.0)
+			cam.look_at(Vector3(0, 0.0, -2.0))
+			for i in range(3):
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var img2 := get_viewport().get_texture().get_image()
+			img2.save_png(ProjectSettings.globalize_path("res://screenshots/arena_campus_showdown_top.png"))
+			print("TOUR_SAVED campus_showdown_top")
 		holder.queue_free()
 		await get_tree().process_frame
 		await get_tree().process_frame

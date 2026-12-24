@@ -42,7 +42,10 @@ func setup_ally(p_battle, p_index: int, pos: Vector3, p_crew: Dictionary = {}) -
 	speed = float(ad.get("speed", 4.2))
 	var wkey: String = str(WEAPONS[p_index % WEAPONS.size()])
 	var scl: float = 0.95 + 0.02 * float(p_index % 3)
-	setup_actor("ally", "ally", scl, wkey, 0.4)
+	var model_key: String = "ally"
+	if not p_crew.is_empty():
+		model_key = str(p_crew.get("model", "ally"))
+	setup_actor(model_key, "ally", scl, wkey, 0.4)
 	knock_resist = 0.25
 	invuln_after = 0.25
 	slot_angle = PI + (float(p_index) - 1.0) * 0.72

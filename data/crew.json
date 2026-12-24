@@ -1,40 +1,82 @@
 {
   "companions": [
     {
-      "id": "milo", "name": "Milo \"Motor\" Chen", "role": "Hype Man", "unlock": "start", "color": "#f2b84b",
+      "id": "milo",
+      "name": "Milo \"Motor\" Chen",
+      "role": "Hype Man",
+      "unlock": "start",
+      "color": "#f2b84b",
       "tagline": "If it's loud, he's already on your side.",
       "quote": "Lessgooo! Hit 'em with the encore!",
-      "perk_key": "hype_gain", "perk_value": 0.12, "perk_text": "+12% HYPE gain"
+      "perk_key": "hype_gain",
+      "perk_value": 0.12,
+      "perk_text": "+12% HYPE gain",
+      "model": "ally_milo"
     },
     {
-      "id": "priscilla", "name": "Priscilla \"Rules\" Okafor", "role": "Class Secretary", "unlock": "start", "color": "#64d8c8",
+      "id": "priscilla",
+      "name": "Priscilla \"Rules\" Okafor",
+      "role": "Class Secretary",
+      "unlock": "start",
+      "color": "#64d8c8",
       "tagline": "She read the handbook so you don't have to.",
       "quote": "Technically, this is a coup. I filed the paperwork.",
-      "perk_key": "xp_bonus", "perk_value": 0.10, "perk_text": "+10% XP from every fight"
+      "perk_key": "xp_bonus",
+      "perk_value": 0.1,
+      "perk_text": "+10% XP from every fight",
+      "model": "ally_priscilla"
     },
     {
-      "id": "dex", "name": "Dex \"Binder\" Alvarez", "role": "Playground Captain", "unlock": "little_yard", "color": "#f08a4b",
+      "id": "dex",
+      "name": "Dex \"Binder\" Alvarez",
+      "role": "Playground Captain",
+      "unlock": "little_yard",
+      "color": "#f08a4b",
       "tagline": "Carries three binders and one very old grudge.",
       "quote": "You take the big one. I'll take everything else.",
-      "perk_key": "damage_pct", "perk_value": 0.07, "perk_text": "+7% damage"
+      "perk_key": "damage_pct",
+      "perk_value": 0.07,
+      "perk_text": "+7% damage",
+      "model": "ally_dex"
     },
     {
-      "id": "tank", "name": "Tank Kowalski", "role": "Linebacker", "unlock": "gym", "color": "#d45a5a",
+      "id": "tank",
+      "name": "Tank Kowalski",
+      "role": "Linebacker",
+      "unlock": "gym",
+      "color": "#d45a5a",
       "tagline": "Mostly shoulders. Surprisingly polite.",
       "quote": "Excuse me. I'm about to be rude.",
-      "perk_key": "max_hp", "perk_value": 18.0, "perk_text": "+18 max HP"
+      "perk_key": "max_hp",
+      "perk_value": 18.0,
+      "perk_text": "+18 max HP",
+      "model": "ally_tank"
     },
     {
-      "id": "sunny", "name": "Sunny Park", "role": "Art Room Legend", "unlock": "art_room", "color": "#c48cff",
+      "id": "sunny",
+      "name": "Sunny Park",
+      "role": "Art Room Legend",
+      "unlock": "art_room",
+      "color": "#c48cff",
       "tagline": "Sees every opening before it opens.",
-      "quote": "Ooh — composition. I like your angles.",
-      "perk_key": "crit", "perk_value": 0.04, "perk_text": "+4% critical chance"
+      "quote": "Ooh \u2014 composition. I like your angles.",
+      "perk_key": "crit",
+      "perk_value": 0.04,
+      "perk_text": "+4% critical chance",
+      "model": "ally_sunny"
     },
     {
-      "id": "wren", "name": "Wren Ito", "role": "AV Club", "unlock": "computer_lab", "color": "#7fb4ff",
+      "id": "wren",
+      "name": "Wren Ito",
+      "role": "AV Club",
+      "unlock": "computer_lab",
+      "color": "#7fb4ff",
       "tagline": "Knows where all the good stuff is kept.",
       "quote": "Inventory says we're winning. I checked twice.",
-      "perk_key": "loot_luck", "perk_value": 0.15, "perk_text": "+15% loot luck"
+      "perk_key": "loot_luck",
+      "perk_value": 0.15,
+      "perk_text": "+15% loot luck",
+      "model": "ally_wren"
     }
   ]
 }

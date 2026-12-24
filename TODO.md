@@ -28,6 +28,13 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 - [x] Companion depth: six named classmates in `data/crew.json` with personalities, quotes, perks, unlock territories, gifted gear; `CrewUI` overlay with roster/activation cap 5, gift/return gear, perks feeding stats; allies spawn from active crew. (Still open: per-companion gear *slots* beyond one gift, perk tiers, visual recolours.)
 - [x] Allies no longer target or hit through walls (chest-height LOS on target pick, approach and hit resolve).
 
+## P1.5 — Art & scale roadmap (from v1.2 playtest notes)
+
+- [ ] **Modern/real bar:** raise key floor/wall texture resolution (128–256 px with richer motifs), add character geometry/facial variety, more wear and set dressing, stronger lighting contrast; keep the PS1 charm.
+- [ ] **More whole-school layouts:** apply the `campus_showdown` zone pipeline to other late territories (Big Yard outdoor quad/sport fields, Administration two-floor office block); add navmesh or room-graph routing for true multi-room walls and functional stairwells/upper floors.
+- [ ] **More weapon models:** new families (stapler already added; consider drafting compass, lunch cart, mop bucket, projector) with distinct silhouettes and attack feel.
+- [ ] **Companion depth 2:** per-companion loadout slots beyond one gift, perk tiers, bond levels, more barks and model poses.
+
 ## P2 — Content & campaign depth
 
 - [ ] Territory-specific tactical gimmicks: cafeteria tables as cover, gym dodgeballs as hazards, computer-lab alarm spawning prefects, science-lab slip zones, art-room paint slicks, etc. Most arenas are currently "same combat, different layout + leader abilities".
@@ -48,6 +55,8 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 - [ ] Remove the benign anchor warning noise by replacing `UIKit.full_rect(self)` + `size = Vector2(640,360)` with plain `position/size` where appropriate.
 
 ## Done (verified)
+
+- [x] **v1.2.0 round:** wrapped `VS EQUIPPED`/`POWER` lines in Inventory detail (long-name regression screenshot); six unique companion kits + `CrewLineup`; three new weapon models/bases (12 weapons / 32 bases, all GLBs present); new 57×42 m `campus_showdown` whole-school finale layout (courtyard, stairwell, hallway, classroom/arts, gym+aux, auditorium, cafeteria) assigned to Auditorium; `CampusBattleTest` victory 45.1 s game/40 kills/zero errors; HUD HALL STORM caption shortened.
 
 - [x] **v1.1.1 hotfix:** outdoor/gym/other ground overlays reduced to a 1–5 cm band after scaling so feet sit on the floor and boss telegraphs/blobs show above it (regression: `GroundHeights`, `all_ok=true`); `hype_regen` added to float upgrade keys so TRAIN no longer zeroes it (regression: `FeatureTest` probe, 0.05 → 0.054).
 

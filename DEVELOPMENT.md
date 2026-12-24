@@ -128,6 +128,18 @@ See `TODO.md` for the prioritized list. Highest priority after the ending rerun:
 - **TRAIN float stats:** added `"hype_regen"` to `float_keys` in `Game.upgrade_item`. `FeatureTest` now upgrades a probe item carrying every fractional stat: `hype_regen=0.054`, `lifesteal=0.0216`, `guard_break=0.054`, `all_positive=true`; the normal TRAIN case rose 305.7 → 349.0 power for $311.
 - `tests/ArenaTour.tscn`: 12/12 arenas saved after the height changes; playground and gym visually checked (swing sets upright, lawn clean, court paint sitting just above the parquet).
 
+## v1.2.0 playtest round 2
+
+Second round of friend feedback and what changed:
+
+- **Horizontal menu overflow:** the Inventory detail's `VS EQUIPPED: <name>` and `POWER …` lines were unwrapped labels inside the right-hand box; a long equipped name could push past the panel. Both now use fixed-width wrapped labels, with the detail still inside the clipped ScrollContainer and the action row pinned. Regression: `FeatureTest` adds a long-named spare and captures `ui_inventory_compare_long.png` against a 78-character equipped name.
+- **Unique companion models:** added six `CHARS` entries in `tools/blender_build_assets.py` (`ally_milo`: orange track hoodie/spiky hair/headband; `ally_priscilla`: teal blazer/ponytail/glasses/lanyard; `ally_dex`: orange varsity jacket/headband; `ally_tank`: bulky red tee/buzz cut/wristbands; `ally_sunny`: purple track/glasses/ponytail; `ally_wren`: blue hoodie/glasses/lanyard). `crew.json` carries `model`, and `Ally.setup_ally` passes it to `setup_actor`. `tests/CrewLineup.tscn` renders all six with weapons (`ui_crew_lineup.png`).
+- **Weapon models:** added `lunch_tray` (80 faces), `tennis_racket` (216 faces) and `stapler` (84 faces) to `build_weapon`, the `WEAPONS` list, `CharacterModel.WEAPON_SCALE` and `data/items.json` bases (tier 2/2/3), for 12 weapon GLBs / 32 equipment bases. Script check confirms every weapon base has a built GLB.
+- **Whole-school finale layout (`campus_showdown`):** 57 × 42 m connected campus assigned to the Auditorium territory. Non-overlapping floor plan: classroom/arts wing west, main locker hallway centre, gymnasium + aux gym east, carpeted auditorium north-centre (stage, curtains, podium, flags, four bench rows per side, red-carpet aisle), cafeteria south-east, open-sky courtyard south-west (lawn, stone paths, trees, planters, benches, swing set, hopscotch, flag, bike rack, **exterior stairwell with steps/rails/landing**). Roofs/ceiling slabs cover indoor zones; a brick fascia, columns and an entrance plaque form the courtyard-facing school facade. No solid internal walls, so autopilot/AI cross zones freely; 23 spawn points cover every zone. Cutaway and ground QA shots: `arena_campus_showdown_top.png`, `arena_campus_showdown.png`.
+- **Finale battle test (`tests/CampusBattleTest.tscn`):** level-16 build with 5 active companions, `auditorium` autoplay at 2×: **victory in 45.1 s game / 21 s real, 40 kills, 3 waves**, player moved cafeteria → hallway → gym/auditorium, zero script errors. Screenshots `campus_battle_01..03`, `campus_battle_result`.
+- **HUD polish:** HALL STORM caption shortened to `Q: STORM` / `Q: STORM READY` so it no longer collides with the HYPE label/bar fill.
+- **Not yet:** functional multi-storey stairwell traversal, navmesh/generic AI routing for more multi-room layouts, higher-resolution textures/character geometry for the "modern/real" bar, companion gear slots beyond one gift.
+
 ## How to run & test
 
 See `README.md` (run, controls, layout, test commands) and `docs/ASSET_PIPELINE.md` (how to rebuild/extend assets).

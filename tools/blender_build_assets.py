@@ -535,6 +535,29 @@ CHARS = {
                              tie=(236, 190, 52), crown=None, inner=(246, 244, 234),
                              colors=dict(skin=(228, 176, 132), hair=(188, 190, 198), shirt=(104, 34, 48), shirt2=(70, 22, 34),
                                          lapel=(70, 22, 34), pants=(74, 74, 88), shoes=(30, 26, 30), accent=(238, 190, 52))),
+    # ---- named crew companions (six distinct silhouettes)
+    "ally_milo": dict(style="track", hair_style="spiky", headband=(250, 204, 64),
+                      colors=dict(skin=(226, 170, 122), hair=(42, 30, 26), shirt=(242, 178, 52), shirt2=(178, 118, 26),
+                                  pants=(44, 62, 104), shoes=(244, 238, 226), accent=(34, 158, 176))),
+    "ally_priscilla": dict(style="blazer", hair_style="ponytail", glasses=(40, 80, 90), lanyard=(84, 214, 196),
+                           inner=(246, 244, 234), cuff=None,
+                           colors=dict(skin=(150, 96, 66), hair=(34, 26, 26), shirt=(38, 108, 118), shirt2=(22, 70, 84),
+                                       lapel=(22, 70, 84), pants=(48, 50, 66), shoes=(34, 32, 40), accent=(96, 224, 208))),
+    "ally_dex": dict(style="jacket", hair_style="short", headband=(240, 140, 60), varsity_letter=(250, 236, 200),
+                     cuff=(250, 236, 200), sleeve_stripe=(250, 236, 200), bulk=1.1, wide=1.04, short_sleeve=False,
+                     colors=dict(skin=(198, 132, 88), hair=(48, 32, 24), shirt=(230, 120, 44), shirt2=(160, 76, 24),
+                                 lapel=(160, 76, 24), pants=(58, 94, 70), shoes=(242, 236, 222), accent=(250, 204, 64),
+                                 inner=(246, 240, 224))),
+    "ally_tank": dict(style="tee", hair_style="buzz", bulk=1.32, wide=1.12, head_w=1.05, short_sleeve=True,
+                      wide_stance=True, headband=(196, 52, 48), wristband=(244, 244, 236),
+                      colors=dict(skin=(234, 186, 146), hair=(120, 94, 60), shirt=(196, 54, 48), shirt2=(140, 34, 34),
+                                  pants=(42, 46, 58), shoes=(240, 240, 232), accent=(250, 204, 66))),
+    "ally_sunny": dict(style="track", hair_style="ponytail", glasses=(120, 82, 186),
+                       colors=dict(skin=(242, 198, 158), hair=(42, 30, 44), shirt=(150, 106, 206), shirt2=(100, 68, 154),
+                                   pants=(60, 54, 92), shoes=(246, 238, 226), accent=(250, 214, 110))),
+    "ally_wren": dict(style="hoodie", hair_style="messy", glasses=(58, 92, 170), lanyard=(110, 170, 255), backpack=None,
+                      colors=dict(skin=(228, 182, 142), hair=(36, 32, 40), shirt=(62, 106, 176), shirt2=(40, 70, 124),
+                                  pants=(42, 46, 64), shoes=(236, 238, 244), accent=(122, 184, 250), hem=(122, 184, 250))),
 }
 # principal gets a small gold "authority crown"
 CHARS["leader_principal"]["crown"] = (244, 200, 64)
@@ -646,6 +669,44 @@ def build_weapon(key):
             w.pyramid(x, y * 0.5, 0.93, 0.10, 0.10, 0.11, glow, top_shift=(x * 0.5, 0.02))
         w.sphere(0, 0.06, 0.93, 0.055, 0.045, 0.055, blue, seg=6, rings=3)
         w.box(0.0, 0.0, 0.47, 0.07, 0.07, 0.05, red)
+    elif key == "lunch_tray":
+        steel = (192, 202, 214); rim = (144, 156, 172); tray = (64, 128, 190); grip = (198, 72, 58); food = (240, 196, 72); peas = (96, 170, 82)
+        w.cyl(0, 0, 0.10, 0.030, 0.036, 0.46, grip, n=8)
+        w.cyl(0, 0, 0.30, 0.050, 0.050, 0.045, steel, n=8)
+        w.box(0, 0, 0.60, 0.62, 0.07, 0.58, tray)
+        w.box(0, 0, 0.90, 0.68, 0.09, 0.055, rim)
+        w.box(-0.33, 0, 0.60, 0.05, 0.10, 0.60, rim)
+        w.box(0.33, 0, 0.60, 0.05, 0.10, 0.60, rim)
+        w.box(0, 0, 0.31, 0.68, 0.09, 0.055, rim)
+        w.box(-0.15, 0.046, 0.68, 0.22, 0.018, 0.22, steel)
+        w.box(0.14, 0.046, 0.68, 0.20, 0.018, 0.22, steel)
+        w.box(-0.15, 0.058, 0.68, 0.15, 0.02, 0.15, food)
+        w.box(0.14, 0.058, 0.68, 0.13, 0.02, 0.15, peas)
+        w.box(0, 0.05, 0.46, 0.5, 0.02, 0.12, steel)
+    elif key == "tennis_racket":
+        frame = (216, 58, 48); white = (246, 242, 232); grip = (42, 62, 124); strings = (236, 236, 224); ink = (30, 30, 38)
+        w.cyl(0, 0, 0.12, 0.030, 0.034, 0.44, grip, n=8)
+        for z in (0.02, 0.10, 0.20, 0.28):
+            w.cyl(0, 0, z, 0.035, 0.038, 0.035, white, n=8)
+        w.box(-0.045, 0, 0.42, 0.035, 0.035, 0.26, frame, rot=(0, 0, -0.34))
+        w.box(0.045, 0, 0.42, 0.035, 0.035, 0.26, frame, rot=(0, 0, 0.34))
+        w.ring_band(0, 0, 0.76, 0.25, 0.19, 0.045, frame, n=16, thick=0.04)
+        for i in range(-3, 4):
+            w.box(i * 0.055, 0, 0.76, 0.010, 0.32 * (1.0 - abs(i) * 0.07), 0.010, strings)
+            w.box(0, i * 0.06, 0.76, 0.44 * (1.0 - abs(i) * 0.08), 0.010, 0.010, strings)
+        w.box(0, 0.036, 0.76, 0.12, 0.02, 0.07, ink)
+    elif key == "stapler":
+        body = (54, 60, 76); arm = (92, 102, 124); steel = (206, 212, 220); rubber = (204, 54, 48); lever = (238, 190, 60)
+        w.cyl(0, 0, 0.06, 0.040, 0.046, 0.30, rubber, n=8)
+        w.cyl(0, 0, 0.24, 0.058, 0.058, 0.06, steel, n=8)
+        w.box(0, 0, 0.52, 0.30, 0.24, 0.42, body)
+        w.box(0, 0.02, 0.30, 0.34, 0.28, 0.12, steel)
+        w.box(0, 0.0, 0.82, 0.40, 0.20, 0.16, arm, rot=(0.16, 0, 0))
+        w.box(0, 0.02, 0.92, 0.24, 0.16, 0.06, rubber, rot=(0.16, 0, 0))
+        w.cyl(-0.16, 0.0, 0.62, 0.055, 0.055, 0.36, steel, n=8, rot=(0, math.pi / 2, 0))
+        w.box(0, 0.13, 0.58, 0.16, 0.02, 0.26, lever)
+        for i in range(4):
+            w.box(-0.1 + i * 0.066, 0.15, 0.58, 0.03, 0.02, 0.18, body)
     objs = [make_object(key, w, uvscale=1.5)]
     export_glb(os.path.join(MODELS, "weapons", key + ".glb"), objs)
 
@@ -1019,7 +1080,7 @@ def build_prop(key):
 PROPS = ["desk", "teacher_desk", "locker_bank", "bookshelf", "cafeteria_table", "bench", "trophy_case", "vending_machine",
          "computer_station", "art_easel", "bleachers", "planter", "trash_can", "chalkboard", "bulletin_board", "door", "clock",
          "water_fountain", "basketball_hoop", "podium", "stage_curtain", "tree", "swing_set", "bike_rack", "filing_cabinet", "flag"]
-WEAPONS = ["meterstick", "ruler", "spork", "dodgeball", "encyclopedia", "plunger", "broom", "extinguisher", "hallpass"]
+WEAPONS = ["meterstick", "ruler", "spork", "dodgeball", "encyclopedia", "plunger", "broom", "extinguisher", "hallpass", "lunch_tray", "tennis_racket", "stapler"]
 
 
 def main():

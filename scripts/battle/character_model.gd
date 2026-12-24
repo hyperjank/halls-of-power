@@ -7,7 +7,8 @@ extends Node3D
 ## late-PS1 character models.
 
 const WEAPON_SCALE := {"meterstick": 0.86, "ruler": 0.86, "spork": 0.92, "dodgeball": 0.92, "encyclopedia": 0.82,
-	"plunger": 0.82, "broom": 0.72, "extinguisher": 0.9, "hallpass": 0.92}
+	"plunger": 0.82, "broom": 0.72, "extinguisher": 0.9, "hallpass": 0.92,
+	"lunch_tray": 0.84, "tennis_racket": 0.82, "stapler": 0.86}
 
 var model_name: String = "player"
 var model_scale: float = 1.0

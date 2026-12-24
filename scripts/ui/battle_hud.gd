@@ -257,9 +257,9 @@ func _draw_hud() -> void:
 	_text(55, 55, "HYPE", 6, Color(0.08, 0.06, 0.02, 0.9), f_pxb, 0, -1.0, false)
 	if ready:
 		var pu: float = 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.012)
-		_text(198, 55, "Q: HALL STORM READY!", 6, Color(1.0, 0.95, 0.65, pu), f_pxb, 2)
+		_text(198, 55, "Q: STORM READY", 6, Color(1.0, 0.95, 0.65, pu), f_pxb, 2)
 	else:
-		_text(198, 55, "Q: HALL STORM", 6, Color(0.92, 0.88, 0.78), f_pxb, 2)
+		_text(198, 55, "Q: STORM", 6, Color(0.92, 0.88, 0.78), f_pxb, 2)
 	# snacks / stats line
 	var snack_col: Color = Color(1.0, 0.72, 0.35) if p.snacks_left > 0 else Color(0.6, 0.6, 0.65)
 	_text(51, 69, "SNACKS x%d  [R]" % p.snacks_left, 7, snack_col, f_pxb)

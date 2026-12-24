@@ -83,6 +83,16 @@ func _run() -> void:
 	await _wait(0.2)
 	await _snap("ui_inventory_after_junk")
 
+	# --- comparison against a very long equipped name (far-right detail must wrap)
+	var compare_spare: Dictionary = GameData.roll_item(8, {"base_id": "ruler", "slot": "weapon", "rarity": "rare"})
+	compare_spare["name"] = "Reinforced After-School Supplemental Regulation Meterstick of the Student Council"
+	Game.add_item(compare_spare, false)
+	inventory_ui._selected_id = str(compare_spare.get("id", ""))
+	inventory_ui.refresh()
+	await _wait(0.3)
+	await _snap("ui_inventory_compare_long")
+	print("FEATURE compare_long selected_spare=", inventory_ui._selected_id == str(compare_spare.get("id", "")))
+
 	# --- TRAIN upgrade
 	var wid: String = str(Game.get_equipped("weapon").get("id", ""))
 	var p0: float = GameData.item_power(Game.get_item(wid))
