@@ -994,6 +994,10 @@ func _victory() -> void:
 		rank = "B"
 	var rank_improved: bool = Game.record_rank(territory_id, rank, modifier)
 	var time_improved: bool = Game.record_time(territory_id, elapsed)
+	var route_name_c: String = str(territory.get("route_name", ""))
+	var route_cleared: bool = bool(territory.get("route_final", false)) and str(territory.get("route_id", "")) != ""
+	if route_cleared:
+		Game.mark_route_clear(str(territory.get("route_id", "")))
 	Game.save_game()
 
 	var summary := {
@@ -1008,7 +1012,8 @@ func _victory() -> void:
 		"campaign_complete": Game.campaign_complete(), "allies": allies.size(),
 		"rank": rank, "best_rank": Game.best_rank(territory_id, modifier), "rank_improved": rank_improved,
 		"damage_taken": dmg_taken, "modifier": modifier, "modifier_label": Game.modifier_label(),
-		"best_time": Game.best_time(territory_id), "time_improved": time_improved
+		"best_time": Game.best_time(territory_id), "time_improved": time_improved,
+		"route_cleared": route_cleared, "route_name": route_name_c
 	}
 	battle_won.emit(summary)
 

@@ -98,6 +98,8 @@ func _build_victory() -> void:
 	var bsec: float = float(s.get("best_time", 0.0))
 	var mod_lbl: String = str(s.get("modifier_label", "NONE"))
 	left.add_child(UIKit.label("RANK  %s%s   //   BEST %s   //   TIME %d:%02d   //   DAMAGE %d%s" % [rk, ("  NEW!" if bool(s.get("rank_improved", false)) else ""), str(s.get("best_rank", rk)), tsec / 60, tsec % 60, int(s.get("damage_taken", 0)), ("" if mod_lbl == "NONE" else "   //   CHALLENGE: " + mod_lbl)], 9, rkc, "pixel_bold"))
+	if bool(s.get("route_cleared", false)):
+		left.add_child(UIKit.label("LANE CLEARED: " + str(s.get("route_name", "ROUTE")).to_upper(), 10, Color(0.8, 0.66, 1.0), "pixel_bold"))
 	var badge := PanelContainer.new()
 	badge.add_theme_stylebox_override("panel", UIKit.sb(Color(0.3, 0.24, 0.08, 0.95), UIKit.GOLD, 1, 6))
 	var bv := UIKit.vbox(0)

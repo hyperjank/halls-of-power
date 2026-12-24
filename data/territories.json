@@ -525,7 +525,9 @@
       "layout": "hallway",
       "leader": "watch_captain",
       "connections": [
-        "corner_store"
+        "auditorium",
+        "corner_store",
+        "auditorium"
       ],
       "requires": [
         "auditorium"
@@ -549,7 +551,11 @@
         "label": "left"
       },
       "start": false,
-      "twist": "night"
+      "twist": "night",
+      "route_id": "WATCH",
+      "route_name": "WATCH ROUTE",
+      "route_step": 1,
+      "route_final": false
     },
     {
       "id": "corner_store",
@@ -561,6 +567,7 @@
       "layout": "cafeteria",
       "leader": "food_truck_baron",
       "connections": [
+        "bus_loop",
         "rec_center"
       ],
       "requires": [
@@ -585,7 +592,11 @@
         "label": "right"
       },
       "start": false,
-      "twist": "extra_platforms"
+      "twist": "extra_platforms",
+      "route_id": "WATCH",
+      "route_name": "WATCH ROUTE",
+      "route_step": 2,
+      "route_final": false
     },
     {
       "id": "rec_center",
@@ -597,6 +608,7 @@
       "layout": "gym",
       "leader": "coach_brenda",
       "connections": [
+        "corner_store",
         "public_library"
       ],
       "requires": [
@@ -622,7 +634,11 @@
         "label": "left"
       },
       "start": false,
-      "twist": "blocked_doors"
+      "twist": "blocked_doors",
+      "route_id": "WATCH",
+      "route_name": "WATCH ROUTE",
+      "route_step": 3,
+      "route_final": false
     },
     {
       "id": "public_library",
@@ -634,13 +650,13 @@
       "layout": "library",
       "leader": "the_bookworm",
       "connections": [
-        "skate_park"
+        "rec_center"
       ],
       "requires": [
         "rec_center"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Public Library. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: night.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: night. LANE FINAL: The Bookworm.",
       "reward": {
         "xp": 264,
         "money": 54,
@@ -658,7 +674,11 @@
         "label": "right"
       },
       "start": false,
-      "twist": "night"
+      "twist": "night",
+      "route_id": "WATCH",
+      "route_name": "WATCH ROUTE",
+      "route_step": 4,
+      "route_final": true
     },
     {
       "id": "skate_park",
@@ -670,10 +690,12 @@
       "layout": "schoolyard",
       "leader": "captain_chad",
       "connections": [
-        "laundromat"
+        "auditorium",
+        "laundromat",
+        "auditorium"
       ],
       "requires": [
-        "public_library"
+        "auditorium"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Skate Park. Bigger blocks, bigger grudges, same meterstick.",
       "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: extra_platforms.",
@@ -696,7 +718,11 @@
         "label": "left"
       },
       "start": false,
-      "twist": "extra_platforms"
+      "twist": "extra_platforms",
+      "route_id": "MAIN",
+      "route_name": "MAIN STREET RUN",
+      "route_step": 1,
+      "route_final": false
     },
     {
       "id": "laundromat",
@@ -708,6 +734,7 @@
       "layout": "art_room",
       "leader": "lunch_lady_hilda",
       "connections": [
+        "skate_park",
         "arcade"
       ],
       "requires": [
@@ -732,7 +759,11 @@
         "label": "right"
       },
       "start": false,
-      "twist": "blocked_doors"
+      "twist": "blocked_doors",
+      "route_id": "MAIN",
+      "route_name": "MAIN STREET RUN",
+      "route_step": 2,
+      "route_final": false
     },
     {
       "id": "arcade",
@@ -744,6 +775,7 @@
       "layout": "computer_lab",
       "leader": "arcade_champ",
       "connections": [
+        "laundromat",
         "tunnel_walk"
       ],
       "requires": [
@@ -769,7 +801,11 @@
         "label": "left"
       },
       "start": false,
-      "twist": "night"
+      "twist": "night",
+      "route_id": "MAIN",
+      "route_name": "MAIN STREET RUN",
+      "route_step": 3,
+      "route_final": false
     },
     {
       "id": "tunnel_walk",
@@ -781,13 +817,13 @@
       "layout": "science_lab",
       "leader": "officer_marge",
       "connections": [
-        "pizza_plaza"
+        "arcade"
       ],
       "requires": [
         "arcade"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Tunnel Walk. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: extra_platforms.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: extra_platforms. LANE FINAL: Officer Marge.",
       "reward": {
         "xp": 366,
         "money": 72,
@@ -806,7 +842,11 @@
         "label": "right"
       },
       "start": false,
-      "twist": "extra_platforms"
+      "twist": "extra_platforms",
+      "route_id": "MAIN",
+      "route_name": "MAIN STREET RUN",
+      "route_step": 4,
+      "route_final": true
     },
     {
       "id": "pizza_plaza",
@@ -818,10 +858,12 @@
       "layout": "cafeteria",
       "leader": "lunch_lady_hilda",
       "connections": [
-        "front_lawn"
+        "auditorium",
+        "front_lawn",
+        "auditorium"
       ],
       "requires": [
-        "tunnel_walk"
+        "auditorium"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Pizza Plaza. Bigger blocks, bigger grudges, same meterstick.",
       "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: blocked_doors.",
@@ -842,7 +884,11 @@
         "label": "left"
       },
       "start": false,
-      "twist": "blocked_doors"
+      "twist": "blocked_doors",
+      "route_id": "HOME",
+      "route_name": "HOME STRETCH",
+      "route_step": 1,
+      "route_final": false
     },
     {
       "id": "front_lawn",
@@ -854,6 +900,7 @@
       "layout": "playground",
       "leader": "hoa_president",
       "connections": [
+        "pizza_plaza",
         "city_hall"
       ],
       "requires": [
@@ -878,7 +925,11 @@
         "label": "right"
       },
       "start": false,
-      "twist": "night"
+      "twist": "night",
+      "route_id": "HOME",
+      "route_name": "HOME STRETCH",
+      "route_step": 2,
+      "route_final": false
     },
     {
       "id": "city_hall",
@@ -890,6 +941,7 @@
       "layout": "admin",
       "leader": "admin_admin",
       "connections": [
+        "front_lawn",
         "block_party"
       ],
       "requires": [
@@ -918,7 +970,11 @@
         "label": "left"
       },
       "start": false,
-      "twist": "extra_platforms"
+      "twist": "extra_platforms",
+      "route_id": "HOME",
+      "route_name": "HOME STRETCH",
+      "route_step": 3,
+      "route_final": false
     },
     {
       "id": "block_party",
@@ -929,12 +985,14 @@
       "level": 24,
       "layout": "campus_showdown",
       "leader": "principal_powers",
-      "connections": [],
+      "connections": [
+        "city_hall"
+      ],
       "requires": [
         "city_hall"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: The Block Party. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: blocked_doors.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: blocked_doors. LANE FINAL: Principal Powers.",
       "reward": {
         "xp": 840,
         "money": 180,
@@ -954,7 +1012,11 @@
         "label": "right"
       },
       "start": false,
-      "twist": "blocked_doors"
+      "twist": "blocked_doors",
+      "route_id": "HOME",
+      "route_name": "HOME STRETCH",
+      "route_step": 4,
+      "route_final": true
     }
   ]
 }

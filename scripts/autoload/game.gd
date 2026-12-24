@@ -438,6 +438,58 @@ func campaign_complete() -> bool:
 	return is_owned("auditorium")
 
 
+func route_ids() -> Array:
+	var seen: Array = []
+	for tid in GameData.territory_order:
+		var rid: String = str(GameData.territory(str(tid)).get("route_id", ""))
+		if rid != "" and not seen.has(rid):
+			seen.append(rid)
+	return seen
+
+
+func route_name(rid: String) -> String:
+	for tid in GameData.territory_order:
+		var t: Dictionary = GameData.territory(str(tid))
+		if str(t.get("route_id", "")) == rid:
+			return str(t.get("route_name", rid))
+	return rid
+
+
+func route_progress(rid: String) -> Array:
+	var total: int = 0
+	var held: int = 0
+	for tid in GameData.territory_order:
+		var t: Dictionary = GameData.territory(str(tid))
+		if str(t.get("route_id", "")) == rid:
+			total += 1
+			if is_owned(str(tid)):
+				held += 1
+	return [held, total]
+
+
+func route_visited(rid: String) -> bool:
+	var prog: Array = route_progress(rid)
+	return int(prog[0]) > 0
+
+
+func route_complete(rid: String) -> bool:
+	for tid in GameData.territory_order:
+		var t: Dictionary = GameData.territory(str(tid))
+		if str(t.get("route_id", "")) == rid and bool(t.get("route_final", false)):
+			return is_owned(str(tid))
+	return false
+
+
+func mark_route_clear(rid: String) -> void:
+	if rid == "":
+		return
+	if not state.has("routes") or typeof(state["routes"]) != TYPE_DICTIONARY:
+		state["routes"] = {}
+	if not bool(state["routes"].get(rid, false)):
+		state["routes"][rid] = true
+		log_event("Route cleared: %s." % route_name(rid))
+
+
 func owned_in_grade(grade_id: int) -> int:
 	return int(grade_progress(grade_id)[0])
 

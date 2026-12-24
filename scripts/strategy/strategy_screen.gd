@@ -252,7 +252,24 @@ func _draw_connections() -> void:
 			var ob: bool = Game.is_owned(b)
 			var col := Color(0.55, 0.66, 0.86, 0.26)
 			var w: float = 1.6
-			if oa and ob:
+			var ra: String = str(t.get("route_id", ""))
+			var rb: String = str(GameData.territory(b).get("route_id", ""))
+			var lane: String = ra if (ra != "" and ra == rb) else (rb if (ra == "" or a == "auditorium") and rb != "" else "")
+			if lane != "":
+				if lane == "WATCH":
+					col = Color(1.0, 0.74, 0.3, 0.35)
+				elif lane == "MAIN":
+					col = Color(0.3, 0.86, 0.82, 0.35)
+				else:
+					col = Color(0.78, 0.56, 0.98, 0.35)
+				w = 2.0
+				if oa or ob:
+					col.a = 0.62
+					w = 2.4
+				if oa and ob:
+					col.a = 0.9
+					w = 3.0
+			elif oa and ob:
 				col = Color(1.0, 0.82, 0.35, 0.75)
 				w = 2.4
 			elif oa or ob:
@@ -400,6 +417,14 @@ func _draw_legend() -> void:
 	draw_circle(Vector2(x + 4, y + 10), 4.0, Color(0.35, 0.9, 0.86)); _txt(x + 12, y + 6, "OPEN", 7, Color(0.96, 0.9, 0.78), f_pxb); x += 52
 	draw_circle(Vector2(x + 4, y + 10), 4.0, Color(0.3, 0.35, 0.46)); _txt(x + 12, y + 6, "LOCKED", 7, Color(0.7, 0.76, 0.86), f_pxb); x += 64
 	_txt(410, y + 7, "CLICK NODE • DOUBLE-CLICK TO DEPLOY", 6, Color(0.68, 0.74, 0.86, 0.8), f_px, 2)
+	# route lane mini-legend with visited/completed markers
+	var lx: float = 286.0
+	for rid in ["WATCH", "MAIN", "HOME"]:
+		var rc: Color = Color(1.0, 0.74, 0.3) if rid == "WATCH" else (Color(0.3, 0.86, 0.82) if rid == "MAIN" else Color(0.78, 0.56, 0.98))
+		var prog: Array = Game.route_progress(rid)
+		draw_rect(Rect2(lx, y + 8, 12, 3), rc if Game.route_visited(rid) else Color(rc.r, rc.g, rc.b, 0.4), true)
+		_txt(lx + 15, y + 5, "%s %d/%d" % [rid, int(prog[0]), int(prog[1])], 6, rc if Game.route_visited(rid) else Color(rc.r, rc.g, rc.b, 0.55), f_px)
+		lx += 46.0
 
 
 func _draw_top_bar() -> void:
@@ -491,6 +516,12 @@ func _refresh_sidebar() -> void:
 		rk_txt += "   //   BEST TIME: %d:%02d" % [int(btime) / 60, int(btime) % 60]
 	var rk_lbl := UIKit.label(rk_txt, 8, UIKit.GOLD_SOFT if best_rk != "" else Color(0.62, 0.68, 0.8), "pixel_bold")
 	side_box.add_child(rk_lbl)
+	if str(t.get("route_id", "")) != "":
+		var rid: String = str(t.get("route_id", ""))
+		var rcol: Color = Color(1.0, 0.76, 0.36) if rid == "WATCH" else (Color(0.35, 0.88, 0.84) if rid == "MAIN" else Color(0.8, 0.6, 1.0))
+		var rstat: String = "LANE CLEARED" if Game.route_complete(rid) else ("LANE FINAL" if bool(t.get("route_final", false)) else "IN PROGRESS")
+		var route_lbl := UIKit.label("ROUTE: %s  •  STEP %d/4  •  %s" % [str(t.get("route_name", rid)), int(t.get("route_step", 1)), rstat], 8, rcol, "pixel_bold")
+		side_box.add_child(route_lbl)
 	# reward card
 	var reward: Dictionary = t.get("reward", {})
 	var rcard := PanelContainer.new()

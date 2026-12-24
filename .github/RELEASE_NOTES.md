@@ -2,6 +2,19 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.6.0 (Route branching: three After School lanes)
+
+- **Branching route structure after the Auditorium anchor:** the 12 After School territories are now three independent 4-stage lanes, all branching from Auditorium (3 choices open at once), rather than one linear chain:
+  - **WATCH ROUTE** (amber): Bus Loop → Corner Store → Rec Center → **Public Library** (lane final: The Bookworm, authored Library arena).
+  - **MAIN STREET RUN** (cyan): Skate Park → Laundromat → Arcade → **Tunnel Walk** (lane final: Officer Marge, Science Lab arena).
+  - **HOME STRETCH** (violet): Pizza Plaza → Front Lawn → City Hall → **Block Party** (lane final: Principal Powers, authored 110×80 Campus war arena).
+- **Data-driven lanes:** each territory carries `route_id / route_name / route_step / route_final`; `requires`/`connections` now chain within each lane and require Auditorium only for lane step 1. Taking a stage in one lane never unlocks another lane.
+- **Map visuals:** lane connections are colour-coded (amber/cyan/violet) with intensity showing progress; a route mini-legend at the bottom of the map shows `WATCH x/4  MAIN x/4  HOME x/4` with visited lanes lit; territory sidebar shows `ROUTE: <name> • STEP n/4 • IN PROGRESS / LANE FINAL / LANE CLEARED`.
+- **Route clear flow:** defeating a lane's final boss records a saved route-clear (`Game.state.routes`), logs `Route cleared: <lane>.` in the Permanent Record, and adds `LANE CLEARED: ...` to the result screen.
+- **Tests:** `RouteTest` green — with Auditorium held, exactly `bus_loop, skate_park, pizza_plaza` open; owning Bus Loop opens Corner Store only (other lanes unchanged); lanes resolve distinct finals/bosses/arenas (Bookworm/Library, Marge/Science Lab, Principal/Campus); clearing WATCH sets watch=true, main=false, home=false and logs the clear. Validator/scan clean.
+- **Android:** versionCode 15 / version 2.6.0.
+- **Still open:** settings/remapping/save slots, music variations, Windows CI build, opening/ending cutscene hooks, full all-route NG+ autoplay QA and manual Deck re-verification.
+
 ### What's new in v2.5.0 (Medal Gallery, map badges/times, challenge modifiers, authored After School waves)
 
 - **Medal UX complete:** map nodes now show a coloured rank medal badge (S gold, A blue, B green, C gray) for every territory you have ranked; territory sidebar shows `BEST RANK / BEST TIME`; best clear times are saved (`Game.state.times`).
