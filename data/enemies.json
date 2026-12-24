@@ -152,6 +152,97 @@
         "TOO LOUD IN HALLWAY",
         "POMS OUT OF UNIFORM"
       ]
+    },
+    "shield_monitor": {
+      "name": "Shield Hall Monitor",
+      "model": "prefect",
+      "scale": 1.06,
+      "role": "elite",
+      "hp": 112,
+      "damage": 13,
+      "speed": 2.9,
+      "radius": 0.46,
+      "attack_range": 2.25,
+      "attack_arc": 85,
+      "windup": 0.36,
+      "recover": 0.48,
+      "cooldown": 0.85,
+      "knock_resist": 0.5,
+      "xp": 30,
+      "money": [
+        8,
+        14
+      ],
+      "loot_chance": 0.32,
+      "poise": 1,
+      "double_strike": true,
+      "desc": "Shield up, badge out. Heavy or air-slam breaks the guard; flank works too.",
+      "offenses": [
+        "SHIELD IN HALLWAY",
+        "BADGE BLOCKING TRAFFIC",
+        "AUTHORITY, LEANED ON"
+      ]
+    },
+    "lobber": {
+      "name": "Substitute Lobber",
+      "model": "dodgeballer",
+      "scale": 0.98,
+      "role": "ranged",
+      "hp": 44,
+      "damage": 9,
+      "speed": 2.6,
+      "radius": 0.4,
+      "attack_range": 10.5,
+      "keep_distance": 7.0,
+      "attack_arc": 20,
+      "windup": 0.55,
+      "recover": 0.45,
+      "cooldown": 2.5,
+      "knock_resist": 0.0,
+      "xp": 22,
+      "money": [
+        3,
+        7
+      ],
+      "loot_chance": 0.16,
+      "projectile_speed": 15.0,
+      "desc": "Lobs lunch trays in high arcs. Watch the landing ring and keep moving.",
+      "offenses": [
+        "SUBSTITUTE MISCONDUCT",
+        "TRAY IN FLIGHT",
+        "NO LUNCH PASS",
+        "AIMLESS THROW"
+      ]
+    },
+    "grappler": {
+      "name": "Hallway Enforcer",
+      "model": "bully",
+      "scale": 1.12,
+      "role": "bruiser",
+      "hp": 118,
+      "damage": 14,
+      "speed": 3.0,
+      "radius": 0.52,
+      "attack_range": 2.35,
+      "attack_arc": 85,
+      "windup": 0.72,
+      "recover": 0.85,
+      "cooldown": 1.35,
+      "knock_resist": 0.65,
+      "xp": 30,
+      "money": [
+        5,
+        10
+      ],
+      "loot_chance": 0.22,
+      "poise": 2,
+      "desc": "Counters a third straight light hit with a hallway grab. Weave in heavy or back off.",
+      "offenses": [
+        "UNNECESSARY GRABBING",
+        "HALLWAY HOSTILITY",
+        "COUNTER INFRACTION",
+        "PHYSICAL HALL PASS"
+      ]
     }
   },
   "leaders": {
@@ -515,6 +606,133 @@
       "summon": 0.5,
       "summon_arch": "prefect",
       "quote": "So. You finally made it to the principal's office. Let's discuss your PERMANENT RECORD."
+    },
+    "watch_captain": {
+      "name": "Neighborhood Watch Captain",
+      "epithet": "Sweeper of the East Wing",
+      "model": "leader_hall",
+      "scale": 1.18,
+      "hp": 200,
+      "damage": 14,
+      "speed": 3.2,
+      "radius": 0.58,
+      "attack_range": 2.6,
+      "attack_arc": 95,
+      "windup": 0.48,
+      "recover": 0.6,
+      "cooldown": 1.15,
+      "knock_resist": 0.78,
+      "xp": 160,
+      "money": [
+        25,
+        40
+      ],
+      "abilities": [
+        "charge"
+      ],
+      "ability_cd": 5.5,
+      "summon": null,
+      "summon_arch": "hall_monitor",
+      "quote": "Walk. Don't run. Actually, run. It makes the report funnier.",
+      "offenses": [
+        "RUNNING",
+        "RUNNING AGAIN",
+        "FAILURE TO WALK"
+      ],
+      "desc": "Patrols the block with a clipboard and a grudge. Enforces quiet hours by shouting."
+    },
+    "food_truck_baron": {
+      "name": "Food Truck Baron",
+      "epithet": "Armed With a Ladle",
+      "model": "bully",
+      "scale": 1.38,
+      "hp": 310,
+      "damage": 16,
+      "speed": 2.7,
+      "radius": 0.64,
+      "attack_range": 2.8,
+      "attack_arc": 105,
+      "windup": 0.6,
+      "recover": 0.7,
+      "cooldown": 1.3,
+      "knock_resist": 0.9,
+      "xp": 250,
+      "money": [
+        40,
+        60
+      ],
+      "abilities": [
+        "slam"
+      ],
+      "ability_cd": 6.4,
+      "summon": null,
+      "summon_arch": "bully",
+      "quote": "Seconds? You'll get seconds of my LADLE!",
+      "offenses": [
+        "LADLING WITHOUT A LICENSE",
+        "SECOND HELPINGS",
+        "GRAVY ON THE FLOOR"
+      ],
+      "desc": "Monopolist of the taco truck. His special is a price hike with splash damage."
+    },
+    "arcade_champ": {
+      "name": "Arcade Champ",
+      "epithet": "Undefeated Recess Queen",
+      "model": "leader_playground",
+      "scale": 1.24,
+      "hp": 390,
+      "damage": 19,
+      "speed": 3.6,
+      "radius": 0.6,
+      "attack_range": 2.7,
+      "attack_arc": 100,
+      "windup": 0.45,
+      "recover": 0.55,
+      "cooldown": 1.05,
+      "knock_resist": 0.86,
+      "xp": 300,
+      "money": [
+        45,
+        70
+      ],
+      "abilities": [
+        "charge"
+      ],
+      "ability_cd": 4.8,
+      "summon": null,
+      "summon_arch": "bully",
+      "quote": "You want my bike rack? You'll have to go through the whole recess first!",
+      "desc": "Undefeated at air hockey and insufferable about it. Calls every hit a cheat."
+    },
+    "hoa_president": {
+      "name": "HOA President",
+      "epithet": "Groundskeeper of Consequences",
+      "model": "leader_principal",
+      "scale": 1.24,
+      "hp": 600,
+      "damage": 22,
+      "speed": 3.35,
+      "radius": 0.6,
+      "attack_range": 2.85,
+      "attack_arc": 105,
+      "windup": 0.44,
+      "recover": 0.52,
+      "cooldown": 0.95,
+      "knock_resist": 0.9,
+      "xp": 750,
+      "money": [
+        90,
+        130
+      ],
+      "abilities": [
+        "charge",
+        "slam"
+      ],
+      "ability_cd": 5.4,
+      "summon": 0.5,
+      "summon_arch": "prefect",
+      "quote": "The yard is closed. Permanently. Because of you.",
+      "desc": "Will fine you for the height of your grass and the length of your combo."
     }
   },
   "allies": {

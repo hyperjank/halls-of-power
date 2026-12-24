@@ -65,6 +65,9 @@ var _mash_count: int = 0
 var _mash_t: float = 0.0
 var _was_on_floor: bool = true
 var _fall_v: float = 0.0
+var whirl_pending: float = 0.0
+var _whisper_feed_cd: float = 0.0
+var _whirl_cd: float = 0.0
 var _tackle_hits: Dictionary = {}
 var heal_cd: float = 0.0
 var snacks_left: int = 1
@@ -183,6 +186,12 @@ func _physics_process(delta: float) -> void:
 	input_swapped_t = maxf(0.0, input_swapped_t - delta)
 	perfect_cd = maxf(0.0, perfect_cd - delta)
 	empowered_t = maxf(0.0, empowered_t - delta)
+	_whisper_feed_cd = maxf(0.0, _whisper_feed_cd - delta)
+	_whirl_cd = maxf(0.0, _whirl_cd - delta)
+	if whirl_pending > 0.0:
+		whirl_pending -= delta
+		if whirl_pending <= 0.0:
+			_do_whirl_spin()
 	if hp < _last_hp - 0.001:
 		damage_taken += _last_hp - hp
 	_last_hp = hp
@@ -488,13 +497,24 @@ func _check_perfect_dodge() -> void:
 				break
 	if not threat:
 		return
-	perfect_cd = 1.1
+	perfect_cd = 0.95
 	empowered_t = 1.9
+	_mash_count = 0
 	hype = minf(float(stats.hype_max), hype + 14.0)
 	Fx.ring(battle, global_position + Vector3(0, 1.0, 0), 1.6, Color(0.7, 0.95, 1.0), 0.22, 0.28)
 	Audio.sfx("ui_confirm", 1.35, -4.0)
 	if battle.hud != null:
 		battle.hud.quick_feed("PERFECT DODGE  //  next hit +45%  +14 HYPE", Color(0.7, 0.95, 1.0))
+	if str(stats.get("weapon_trait", "none")) == "counter":
+		var counter_hits: int = 0
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(e) and not e.dead and e.global_position.distance_to(global_position) <= 4.2:
+				counter_hits += _hit_enemy(e, 1.25, 1.8, true, 0.34, 0.45)
+		if counter_hits > 0:
+			Fx.ring(battle, global_position + Vector3(0, 1.0, 0), 4.2, Color(0.78, 0.95, 1.0), 0.34, 0.3)
+			Audio.sfx("crit", 0.95, -3.0)
+			if battle.hud != null:
+				battle.hud.quick_feed("COUNTER SHOCKWAVE!", Color(0.78, 0.95, 1.0))
 
 
 func _start_air_slam() -> void:
@@ -684,6 +704,17 @@ func _nearest_enemy(max_dist: float = 999.0, prefer_front: bool = false) -> Node
 func _execute_melee_hit() -> void:
 	atk_hit_done = true
 	var emp: float = 1.45 if empowered_t > 0.0 else 1.0
+	var wm: String = str(stats.get("weapon_model", ""))
+	var wtrait: String = str(stats.get("weapon_trait", "none"))
+	var wclass: String = "balanced"
+	if wm in ["lunch_tray", "encyclopedia", "extinguisher"]:
+		wclass = "heavy"
+	elif wm in ["broom", "plunger", "mop"]:
+		wclass = "long"
+	elif wm in ["spork", "ruler", "stapler", "hallpass", "meterstick"]:
+		wclass = "fast"
+	elif wm in ["dodgeball"]:
+		wclass = "thrown"
 	if atk_state == Atk.LIGHT:
 		var idx: int = atk_style
 		var light_stun: float = 0.06 if idx < 2 else 0.22
@@ -701,12 +732,41 @@ func _execute_melee_hit() -> void:
 					battle.hud.quick_feed("STALE COMBO — mix in heavy / air slam / special!", Color(0.95, 0.78, 0.5))
 		elif idx == 2:
 			mash_mult = 1.08
-		var hits: int = _melee_hit(float(stats.reach) + float(LIGHT_REACH_BONUS[idx]), float(stats.arc) + float(LIGHT_ARC_BONUS[idx]),
-			float(LIGHT_MULT[idx]) * mash_mult * emp, float(LIGHT_KNOCK[idx]), false, light_stun)
+		var l_reach: float = float(LIGHT_REACH_BONUS[idx])
+		var l_arc: float = float(LIGHT_ARC_BONUS[idx])
+		var l_knock: float = float(LIGHT_KNOCK[idx])
+		var l_mult: float = float(LIGHT_MULT[idx]) * mash_mult * emp
+		match wclass:
+			"long":
+				l_reach += 0.35
+				if idx == 2:
+					l_knock *= 1.2
+			"heavy":
+				if idx == 2:
+					l_knock *= 1.35
+					l_mult *= 1.06
+			"fast":
+				l_mult *= 1.0 + 0.04 * idx
+				if idx == 2:
+					l_mult *= 1.12
+			"thrown":
+				if idx == 2:
+					l_reach += 0.65
+					l_arc += 35.0
+					l_knock *= 1.25
+		var hits: int = _melee_hit(float(stats.reach) + l_reach, float(stats.arc) + l_arc, l_mult, l_knock, false, light_stun)
 		if hits > 0:
 			if empowered_t > 0.0:
 				empowered_t = 0.0
 				Fx.ring(battle, global_position + Vector3(0, 1.0, 0), 1.4, Color(0.7, 0.95, 1.0), 0.26, 0.25)
+			if wtrait == "pogo" and not is_on_floor():
+				velocity.y = 8.8
+				jumps_left = maxi(jumps_left, 1)
+				Fx.ring(battle, global_position + Vector3(0, 0.9, 0), 1.2, Color(0.7, 0.95, 1.0), 0.22, 0.18)
+				Audio.sfx("ui_confirm", 1.1, -8.0)
+				if battle.hud != null and _whisper_feed_cd <= 0.0:
+					_whisper_feed_cd = 1.4
+					battle.hud.quick_feed("POGO!", Color(0.72, 0.95, 1.0))
 			Fx.slash(battle, global_position, float(stats.reach) + 0.3, Color(1.0, 0.86, 0.42) if idx < 2 else Color(1.0, 0.62, 0.25), idx == 2)
 			if idx == 2:
 				battle.add_shake(0.3)
@@ -715,9 +775,22 @@ func _execute_melee_hit() -> void:
 		var wt: String = str(stats.get("weapon_trait", "none"))
 		var hmult: float = HEAVY_MULT * (1.35 if wt == "slammer" else 1.0) * emp
 		if _mash_count >= 2:
-			hmult *= 1.2
+			hmult *= 1.25
 		_mash_count = 0
 		var hreach: float = 0.85 + (0.35 if wt == "slammer" else 0.0)
+		if wclass == "long":
+			hreach += 0.45
+		elif wclass == "heavy":
+			hmult *= 1.15
+		elif wclass == "thrown":
+			hmult *= 1.1
+		if battle != null and bool(battle.get("bookworm_whisper_active")):
+			hmult *= 0.6
+			if _whisper_feed_cd <= 0.0 and battle.hud != null:
+				_whisper_feed_cd = 1.6
+				battle.hud.quick_feed("THE BOOKWORM: \"SHHH.\"  (heavy muffled — dance around the whisper)", Color(0.82, 0.88, 1.0))
+		if wtrait == "whirl":
+			whirl_pending = 0.17
 		var hits2: int = _melee_hit(float(stats.reach) + hreach, 360.0, hmult, 2.35, true, 0.45)
 		Fx.slash(battle, global_position, float(stats.reach) + 1.1, Color(1.0, 0.55, 0.22), true)
 		Fx.ring(battle, global_position, float(stats.reach) + 1.2, Color(1.0, 0.8, 0.4), 0.34, 0.25)
@@ -727,7 +800,23 @@ func _execute_melee_hit() -> void:
 			if empowered_t > 0.0:
 				empowered_t = 0.0
 				Fx.ring(battle, global_position + Vector3(0, 1.0, 0), 1.6, Color(0.7, 0.95, 1.0), 0.3, 0.25)
+			if wtrait == "pogo" and not is_on_floor():
+				velocity.y = 9.0
+				jumps_left = maxi(jumps_left, 1)
 			battle.request_hitstop(0.09)
+
+
+func _do_whirl_spin() -> void:
+	if _whirl_cd > 0.0 or battle == null:
+		return
+	_whirl_cd = 0.35
+	var hits: int = _melee_hit(float(stats.reach) + 1.4, 360.0, 1.15, 1.6, true, 0.32)
+	Fx.slash(battle, global_position, float(stats.reach) + 1.5, Color(0.72, 0.95, 1.0), true)
+	Fx.ring(battle, global_position, float(stats.reach) + 1.6, Color(0.72, 0.95, 1.0), 0.3, 0.22)
+	if hits > 0:
+		battle.request_hitstop(0.045)
+		battle.add_shake(0.25)
+	Audio.sfx("swing_heavy", 0.7, -6.0)
 
 
 func _melee_hit(reach: float, arc_deg: float, mult: float, knock_mult: float, heavy: bool, stun_amt: float = 0.06) -> int:

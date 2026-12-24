@@ -530,6 +530,57 @@
       },
       "flavor": "Heavier than it looks. Mostly because of the tray.",
       "trait": "slammer"
+    },
+    {
+      "id": "janitor_mop",
+      "slot": "weapon",
+      "name": "Janitor's Mop",
+      "model": "broom",
+      "tier": 2,
+      "req": 2,
+      "stats": {
+        "damage": 18,
+        "attack_rate": 0.95,
+        "reach": 3.4,
+        "arc": 120,
+        "knock": 5.4
+      },
+      "flavor": "Smells like lemon and consequences.",
+      "trait": "whirl"
+    },
+    {
+      "id": "bouncy_ruler",
+      "slot": "weapon",
+      "name": "Bouncy Ruler",
+      "model": "ruler",
+      "tier": 2,
+      "req": 2,
+      "stats": {
+        "damage": 16,
+        "attack_rate": 1.15,
+        "reach": 3.0,
+        "arc": 105,
+        "knock": 4.4
+      },
+      "flavor": "Twelve inches of pure altitude.",
+      "trait": "pogo"
+    },
+    {
+      "id": "counter_stapler",
+      "slot": "weapon",
+      "name": "Counter Stapler",
+      "model": "stapler",
+      "tier": 3,
+      "req": 3,
+      "stats": {
+        "damage": 17,
+        "attack_rate": 1.05,
+        "reach": 2.8,
+        "arc": 100,
+        "knock": 4.8
+      },
+      "flavor": "Red. Always red. Definitely not a toy.",
+      "trait": "counter"
     }
   ],
   "affixes": {

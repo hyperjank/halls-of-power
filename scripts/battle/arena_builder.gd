@@ -10,8 +10,8 @@ extends RefCounted
 const LAYOUT_SCALE := {
 	"classroom_wing": 1.0,   # tutorial layout stays tight; its door routing is unscaled
 	"hallway": 1.35, "playground": 1.6, "cafeteria": 1.0, "art_room": 1.4, "gym": 1.0,
-	"library": 1.55, "computer_lab": 1.45, "science_lab": 1.5, "admin": 1.45,
-	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.8,
+	"library": 1.0, "computer_lab": 1.45, "science_lab": 1.5, "admin": 1.45,
+	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.0,
 }
 const GLOW := {"emission": 0.55, "tex_mix": 0.9, "affine": 0.0}
 const WARM := Color(1.0, 0.94, 0.82)
@@ -202,245 +202,95 @@ class Ctx:
 # and a cafeteria. Zone edges are architectural (floors, roofs, fascia, columns, furniture), not
 # solid internal walls, so AI can cross the whole building without a navmesh.
 static func _campus_showdown(c: Ctx) -> void:
-	var H: float = 5.8
+	# HAND-AUTHORED CAMPUS FINALE v2: 110 x 80 m outdoor three-lane war map.
+	# Central avenue (east-west) + north lane to Auditorium HQ + south lane to Front Gate/Cafeteria;
+	# divider walls leave centre gates that war mode opens as bases fall.
+	var H: float = 6.5
 	c.ceiling_h = 5.2
 	c.params = OUTDOOR.duplicate()
-	c.params["fog_start"] = 36.0
-	c.params["fog_end"] = 120.0
+	c.params["fog_start"] = 34.0
+	c.params["fog_end"] = 150.0
 	c.indoor = false
-	c.bounds = Rect2(-28.5, -20.5, 57.0, 41.5)
-	c.player_spawn = Vector3(0, 0, 16.6)
-	c.ally_spawns = [Vector3(-2.0, 0, 17.2), Vector3(2.0, 0, 17.2), Vector3(-3.2, 0, 18.2), Vector3(3.2, 0, 18.2), Vector3(0, 0, 18.6)]
-	c.hero_center = Vector3(0, 0, 2.0)
+	c.bounds = Rect2(-55, -40, 110, 80)
+	c.player_spawn = Vector3(0, 0, 34.0)
+	c.ally_spawns = [Vector3(-2.0, 0, 34.8), Vector3(2.0, 0, 34.8), Vector3(-3.4, 0, 35.6), Vector3(3.4, 0, 35.6), Vector3(0, 0, 36.2)]
+	c.hero_center = Vector3(0, 0, 0)
 	c.spawn_points = [
-		Vector3(-10, 0, -14), Vector3(10, 0, -14), Vector3(0, 0, -16), Vector3(-6, 0, -9), Vector3(6, 0, -9),
-		Vector3(-3, 0, 1), Vector3(3, 0, -2), Vector3(0, 0, 4), Vector3(-10, 0, 3), Vector3(-20, 0, 2),
-		Vector3(-24, 0, -4), Vector3(-18, 0, -14), Vector3(22, 0, -2), Vector3(16, 0, 3), Vector3(24, 0, -15),
-		Vector3(18, 0, -12), Vector3(12, 0, 17), Vector3(22, 0, 12), Vector3(16, 0, 9), Vector3(-12, 0, 12),
-		Vector3(-22, 0, 14), Vector3(4, 0, 12), Vector3(-5, 0, 15), Vector3(9, 0, 1)]
-
-	# ---- outer shell + base lawn (courtyard stays open to the sky)
-	c.b("floor_grass").add_floor(-28.2, 28.2, -20.2, 20.8, 0.0, WHITE, 0.28)
-	c.wall(-28.15, -20.15, -28.15, 20.15, 0, H, 0.3, Color(0.92, 0.86, 0.8), "wall_brick", 0.45)
-	c.wall(28.15, -20.15, 28.15, 20.15, 0, H, 0.3, Color(0.92, 0.86, 0.8), "wall_brick", 0.45)
-	c.wall(-28.15, -20.15, 28.15, -20.15, 0, H, 0.3, Color(0.9, 0.9, 0.96), "wall_plaster_blue")
-	c.wall(-28.15, 20.15, 28.15, 20.15, 0, H, 0.3, WHITE, "wall_plaster")
-
-	# ---- floor plan (non-overlapping zones): classroom/arts west, hall centre, gym east,
-	# auditorium north-centre, cafeteria south-east, courtyard south-west.
-	c.b("floor_wood").add_floor(-28, -6, -6, 6, 0.006, Color(1.0, 0.95, 0.86), 0.42)
-	c.b("floor_wood").add_floor(-28, -14, -20, -6, 0.006, Color(0.98, 0.92, 0.82), 0.42)
-	c.b("floor_tile_blue").add_floor(-6, 6, -6, 6, 0.006, WHITE, 0.5)
-	c.b("floor_carpet").add_floor(-14, 14, -20, -6, 0.006, Color(0.9, 0.78, 0.8), 0.4)
-	c.b("floor_wood").add_floor(6, 28, -6, 6, 0.006, Color(1.0, 0.93, 0.78), 0.42)
-	c.b("floor_wood").add_floor(14, 28, -20, -6, 0.006, Color(1.0, 0.92, 0.76), 0.42)
-	c.b("floor_tile_blue").add_floor(8, 28, 6, 20, 0.006, Color(0.96, 1.0, 0.98), 0.5)
-	# courtyard stone path + cafeteria connector
-	c.b("floor_linoleum").add_floor(-2.4, 2.4, 6, 20, 0.011, Color(0.94, 0.9, 0.82), 0.5)
-	c.b("floor_linoleum").add_floor(2.4, 8, 11.2, 14.0, 0.011, Color(0.94, 0.9, 0.82), 0.5)
-
-	# ---- roofs / ceilings over indoor zones, open sky over the courtyard
-	c.ceiling(-28, -6, -6, 6, 4.8)
-	c.ceiling(-28, -14, -20, -6, 4.8)
-	c.ceiling(-6, 6, -6, 6, 4.9)
-	c.ceiling(6, 28, -6, 6, 5.4)
-	c.ceiling(14, 28, -20, -6, 5.4)
-	c.ceiling(-14, 14, -20, -6, 5.6)
-	c.ceiling(8, 28, 6, 20, 4.8)
-	# courtyard-facing school facade: fascia band + columns above the open ground floor
-	for fx in [0.0]:
-		c.b("wall_brick").add_box(Vector3(0, 4.95, 6.0), Vector3(56, 0.55, 0.34), Color(0.9, 0.84, 0.78), 0.6)
-		c.b("wood").add_box(Vector3(0, 5.28, 6.0), Vector3(56, 0.12, 0.42), TRIM, 0.8)
-	for cx in [-28.0, -21.5, -15.0, -9.0, 6.2, 12.5, 19.0, 25.5, 28.0]:
-		c.b("wall_plaster").add_box(Vector3(cx, 2.4, 6.0), Vector3(0.46, 4.8, 0.46), Color(0.94, 0.9, 0.84), 0.55)
-		c.b("wood").add_box(Vector3(cx, 0.22, 6.0), Vector3(0.58, 0.44, 0.58), TRIM, 0.8)
-		c.b("wood").add_box(Vector3(cx, 4.62, 6.0), Vector3(0.58, 0.24, 0.58), TRIM, 0.8)
-	# entrance plaque above the courtyard doors
-	c.b("wood").add_box(Vector3(0, 5.1, 5.76), Vector3(8.2, 0.78, 0.14), Color(0.16, 0.24, 0.42), 0.7)
-	c.b("paper").add_box(Vector3(0, 5.1, 5.67), Vector3(7.6, 0.5, 0.06), Color(0.96, 0.86, 0.52), 1.0)
-	c.b("wood").add_box(Vector3(0, 5.1, 5.62), Vector3(5.8, 0.11, 0.06), Color(0.16, 0.24, 0.42), 0.7)
-	c.b("wood").add_box(Vector3(0, 5.34, 5.62), Vector3(3.6, 0.07, 0.06), Color(0.16, 0.24, 0.42), 0.7)
-	c.b("wood").add_box(Vector3(0, 4.88, 5.62), Vector3(4.8, 0.07, 0.06), Color(0.16, 0.24, 0.42), 0.7)
-
-	# ================= COURTYARD (x -28..8, z 6..20)
-	c.prop("tree", -23.0, 9.6, 20.0, 0.0, 1.15)
-	c.prop("tree", -17.5, 17.0, -35.0, 0.0, 1.05)
-	c.prop("tree", -9.5, 9.2, 70.0, 0.0, 1.1)
-	c.prop("tree", 5.2, 17.2, 15.0, 0.0, 1.0)
-	c.prop("tree", 5.0, 8.2, 120.0, 0.0, 0.9)
-	c.prop("swing_set", -18.0, 12.4, 0.0, 0.0, 0.95)
-	c.prop("bench", -12.5, 8.3, 0.0)
-	c.prop("bench", -6.2, 17.4, 180.0)
-	c.prop("bench", 5.4, 11.4, -90.0)
-	c.prop("bench", -24.0, 16.6, 90.0)
-	c.prop("planter", -4.6, 8.0)
-	c.prop("planter", 4.6, 14.8)
-	c.prop("planter", -14.0, 18.6)
-	c.prop("flag", -4.0, 18.8, 0.0, 0.0, 1.15)
-	c.prop("bike_rack", -25.6, 8.4, 90.0)
-	c.prop("trash_can", -7.4, 15.2, 0.0)
-	c.prop("water_fountain", 6.4, 6.9, -90.0)
-	# hopscotch by the path
-	var HC := [Color(0.95, 0.45, 0.4), Color(0.95, 0.8, 0.35), Color(0.45, 0.8, 0.92), Color(0.55, 0.85, 0.5), Color(0.8, 0.55, 0.9)]
-	for i in range(5):
-		c.b("paper").add_box(Vector3(-4.4 + (i % 2) * 0.6, 0.016, 14.6 - i * 0.72), Vector3(0.56, 0.006, 0.6), HC[i], 1.2)
-	# west-wing exterior stairwell: steps up to a side-door landing (decorative, non-blocking)
-	for i in range(9):
-		var sh: float = (i + 1) * 0.18
-		c.b("metal").add_box(Vector3(-26.2, sh * 0.5, 14.4 - i * 0.36), Vector3(2.6, sh, 0.36), Color(0.72, 0.75, 0.8), 0.6)
-		c.b("wood").add_box(Vector3(-26.2, sh * 0.5 + 0.01, 14.4 - i * 0.36 + 0.12), Vector3(2.6, 0.04, 0.10), Color(0.86, 0.68, 0.44), 0.8)
-	c.b("wall_plaster").add_box(Vector3(-26.2, 0.82, 10.72), Vector3(2.6, 1.64, 1.3), Color(0.93, 0.9, 0.84), 0.55)
-	c.b("metal").add_box(Vector3(-26.2, 1.66, 10.72), Vector3(2.72, 0.06, 1.42), Color(0.62, 0.66, 0.74), 0.7)
-	for si in [-27.45, -24.95]:
-		for k in range(4):
-			c.b("metal").add_box(Vector3(si, 0.9 + k * 0.50, 12.3), Vector3(0.07, 0.07, 4.0), Color(0.5, 0.54, 0.62), 0.8)
-		for k in range(3):
-			c.b("metal").add_box(Vector3(si, 0.4 + k * 0.55, 10.8 + k * 1.25), Vector3(0.06, 1.24, 0.06), Color(0.56, 0.6, 0.68), 0.8)
-	c.b("wood").add_box(Vector3(-26.2, 2.25, 10.08), Vector3(1.15, 0.36, 0.08), Color(0.16, 0.24, 0.42), 0.8)
-	c.b("paper").add_box(Vector3(-26.2, 2.25, 10.02), Vector3(0.82, 0.08, 0.05), Color(0.96, 0.86, 0.52), 1.0)
-
-	# ================= MAIN HALLWAY (x -6..6, z -6..6)
-	for pz in [-4.7, -3.4, -2.1, -0.8, 0.5, 1.8, 3.1, 4.4]:
-		c.prop("locker_bank", -5.62, pz, -90.0)
-		c.prop("locker_bank", 5.62, pz, 90.0)
-	c.prop("trophy_case", -5.66, 5.25, -90.0)
-	c.prop("trophy_case", 5.66, -5.2, 90.0)
-	c.prop("bulletin_board", -5.68, 0.0, -90.0, 2.25)
-	c.prop("bulletin_board", 5.68, 2.2, 90.0, 2.25)
-	c.prop("clock", 0.0, -5.8, 0.0, 3.9)
-	c.prop("water_fountain", 5.45, 5.35, 90.0)
-	c.prop("trash_can", -5.3, -5.3, 0.0)
-	c.prop("planter", 5.1, -1.9, 0.0, 0.0, 0.8)
-	c.prop("bench", -4.8, 4.9, 90.0)
-	# hanging corridor banners
-	for i in range(4):
-		var bc: Color = [Color(0.86, 0.25, 0.26), Color(0.95, 0.78, 0.28), Color(0.24, 0.48, 0.84), Color(0.26, 0.64, 0.44)][i]
-		c.b("fabric").add_box(Vector3(-3.9 + i * 2.6, 4.05, 0.0), Vector3(1.3, 1.15, 0.06), bc, 0.7)
-		c.b("paper").add_box(Vector3(-3.9 + i * 2.6, 4.2, 0.04), Vector3(0.72, 0.34, 0.03), Color(0.97, 0.94, 0.84), 1.0)
-		c.b("paper").add_box(Vector3(-3.9 + i * 2.6, 3.82, 0.04), Vector3(0.5, 0.12, 0.03), Color(0.97, 0.94, 0.84), 1.0)
-
-	# ================= CLASSROOM / ARTS WING (west)
-	# chalkboards + pinboards on the west wall
-	c.prop("chalkboard", -27.82, -2.2, -90.0, 1.95)
-	c.prop("chalkboard", -27.82, 3.4, -90.0, 1.95)
-	c.prop("bulletin_board", -27.82, -16.2, -90.0, 2.2)
-	c.prop("clock", -27.82, 0.4, -90.0, 3.55)
-	c.window_x(-27.83, -7.0, 2.3, 2.0, 1.35, 1)
-	c.window_x(-27.83, -13.0, 2.3, 2.0, 1.35, 1)
-	c.window_x(-27.83, -17.4, 2.3, 1.8, 1.35, 1)
-	c.prop("teacher_desk", -25.0, -5.0, 180.0)
-	c.prop("teacher_desk", -25.6, 4.6, 0.0)
-	c.prop("bookshelf", -27.55, 5.1, 90.0)
-	c.prop("bookshelf", -21.0, -19.4, 180.0)
-	for row in range(3):
-		for col in [-21.5, -18.2, -15.0, -11.8]:
-			c.prop("desk", col, -4.0 + row * 2.5, 0.0)
-	# arts & projects corner
-	c.prop("art_easel", -19.0, -15.0, 30.0)
-	c.prop("art_easel", -16.2, -17.0, -25.0)
-	c.prop("art_easel", -23.4, -18.0, 15.0)
-	c.prop("cafeteria_table", -24.5, -12.0, 0.0, 0.0, 0.82)
-	c.prop("cafeteria_table", -19.8, -11.0, 0.0, 0.0, 0.82)
-	c.prop("bookshelf", -15.4, -10.0, 0.0)
-	c.prop("trash_can", -14.4, -13.2, 0.0)
-	c.prop("planter", -14.3, -7.2, 0.0, 0.0, 0.9)
-	c.prop("teacher_desk", -17.6, -8.2, 180.0)
-	for i in range(3):
-		var pc: Color = [Color(0.95, 0.5, 0.42), Color(0.95, 0.82, 0.4), Color(0.5, 0.78, 0.95)][i]
-		c.b("paper").add_box(Vector3(-21.0 + i * 1.4, 0.012, -13.6), Vector3(1.0, 0.006, 0.7), pc, 1.4)
-
-	# ================= AUDITORIUM (x -14..14, z -20..-6)
-	# stage riser at the north wall, curtains, podium
-	c.b("floor_wood").add_box(Vector3(0, 0.18, -18.55), Vector3(23.5, 0.36, 2.7), Color(0.86, 0.68, 0.46), 0.6)
-	c.b("fabric").add_box(Vector3(0, 0.37, -19.84), Vector3(24.0, 1.9, 0.16), Color(0.62, 0.14, 0.2), 0.7)
-	for sx in [-11.6, 11.6]:
-		c.b("fabric").add_box(Vector3(sx, 2.45, -19.3), Vector3(1.5, 4.0, 0.5), Color(0.62, 0.14, 0.2), 0.65)
-	c.prop("podium", 0.0, -17.4, 0.0, 0.36)
-	c.prop("flag", 2.4, -17.3, 0.0, 0.36, 1.05)
-	c.prop("flag", -2.4, -17.3, 0.0, 0.36, 1.05)
-	c.b("fabric").add_box(Vector3(0, 0.015, -11.0), Vector3(3.2, 0.008, 10.0), Color(0.72, 0.16, 0.2), 0.7)
-	c.b("fabric").add_box(Vector3(0, 0.015, -16.3), Vector3(6.0, 0.008, 1.8), Color(0.72, 0.16, 0.2), 0.7)
-	# rows of seating either side of the aisle
-	for rz in [-14.0, -12.0, -10.0, -8.2]:
-		for rx in [-10.6, -7.6, -4.9, 4.9, 7.6, 10.6]:
-			c.prop("bench", rx, rz, 0.0, 0.0, 0.85)
-	c.prop("planter", -12.8, -6.8, 0.0, 0.0, 0.95)
-	c.prop("planter", 12.8, -6.8, 0.0, 0.0, 0.95)
-	for i in range(5):
-		var ac: Color = [Color(0.86, 0.22, 0.24), Color(0.95, 0.78, 0.28), Color(0.24, 0.48, 0.84), Color(0.26, 0.64, 0.44), Color(0.72, 0.4, 0.86)][i]
-		c.b("paper").add_box(Vector3(-10.4 + i * 5.2, 3.5, -19.76), Vector3(2.4, 1.4, 0.08), ac, 0.9)
-		c.b("paper").add_box(Vector3(-10.4 + i * 5.2, 3.7, -19.7), Vector3(1.2, 0.24, 0.05), Color(0.98, 0.94, 0.84), 1.0)
-
-	# ================= GYMNASIUM (x 6..28, z -6..6) + AUX GYM (x 14..28, z -20..-6)
-	# painted court in the main gym
-	c.b("floor_wood").add_box(Vector3(17.0, 0.010, 0.0), Vector3(19.0, 0.006, 0.14), Color(0.96, 0.95, 0.9), 0.42)
-	c.b("floor_wood").add_box(Vector3(7.3, 0.010, 0.0), Vector3(0.14, 0.006, 9.8), Color(0.96, 0.95, 0.9), 0.42)
-	c.b("floor_wood").add_box(Vector3(26.7, 0.010, 0.0), Vector3(0.14, 0.006, 9.8), Color(0.96, 0.95, 0.9), 0.42)
-	c.b("floor_wood").add_box(Vector3(11.2, 0.010, 0.0), Vector3(4.8, 0.006, 4.2), Color(0.86, 0.3, 0.28), 0.42)
-	c.b("floor_wood").add_box(Vector3(22.8, 0.010, 0.0), Vector3(4.8, 0.006, 4.2), Color(0.28, 0.5, 0.84), 0.42)
-	c.b("floor_wood").add_box(Vector3(17.0, 0.013, 0.0), Vector3(3.2, 0.006, 3.2), Color(0.3, 0.56, 0.9), 0.42)
-	c.b("floor_wood").add_box(Vector3(17.0, 0.016, 0.0), Vector3(1.6, 0.006, 1.6), Color(0.95, 0.82, 0.3), 0.42)
-	c.prop("basketball_hoop", 26.9, 0.0, -90.0, 0.0, 0.85)
-	c.prop("basketball_hoop", 7.2, 0.0, 90.0, 0.0, 0.85)
-	c.prop("bleachers", 26.9, -4.7, -90.0)
-	c.prop("bleachers", 26.9, 4.7, -90.0)
-	c.prop("bench", 9.0, 5.3, 0.0)
-	c.prop("bench", 22.0, 5.3, 0.0)
-	c.prop("trash_can", 7.0, 5.4, 0.0)
-	# aux gym / equipment hall
-	c.prop("bleachers", 20.6, -19.0, 180.0)
-	c.prop("bleachers", 26.6, -12.0, -90.0)
-	c.prop("bench", 15.6, -8.0, 0.0)
-	c.prop("bench", 15.6, -14.0, 0.0)
-	c.prop("trash_can", 27.1, -18.8, 0.0)
-	c.prop("planter", 15.0, -19.2, 0.0, 0.0, 0.9)
-	for i in range(4):
-		var gc: Color = [Color(0.86, 0.22, 0.24), Color(0.95, 0.78, 0.28), Color(0.24, 0.48, 0.84), Color(0.26, 0.64, 0.44)][i]
-		c.b("paper").add_box(Vector3(16.4 + i * 2.9, 3.9, -19.76), Vector3(2.1, 1.4, 0.08), gc, 0.9)
-	# gym banners hanging high in the main hall
-	for i in range(4):
-		var gb: Color = [Color(0.86, 0.22, 0.24), Color(0.95, 0.78, 0.28), Color(0.24, 0.48, 0.84), Color(0.26, 0.64, 0.44)][i]
-		c.b("paper").add_box(Vector3(11.5 + i * 3.7, 4.6, -5.82), Vector3(2.2, 1.4, 0.08), gb, 0.9)
-
-	# ================= CAFETERIA (x 8..28, z 6..20)
-	c.b("wood").add_box(Vector3(27.45, 0.55, 12.6), Vector3(0.9, 1.1, 10.6), Color(0.86, 0.64, 0.4), 0.7)
-	c.b("metal").add_box(Vector3(27.42, 1.14, 12.6), Vector3(1.05, 0.08, 10.8), Color(0.85, 0.88, 0.92), 0.8)
-	c.prop("vending_machine", 27.2, 7.0, -90.0)
-	c.prop("vending_machine", 27.2, 18.6, -90.0)
-	c.prop("bulletin_board", 27.84, 8.8, -90.0, 3.1)
-	c.prop("clock", 27.84, 14.4, -90.0, 3.5)
-	c.window_x(27.84, 16.2, 2.3, 2.6, 1.35, -1)
-	c.window_x(27.84, 10.6, 2.3, 2.0, 1.35, -1)
-	for tz in [9.0, 13.6, 18.2]:
-		c.prop("cafeteria_table", 13.0, tz, 90.0)
-		c.prop("cafeteria_table", 18.6, tz, 90.0)
-		c.prop("cafeteria_table", 23.4, tz, 90.0)
-	c.prop("trash_can", 8.7, 19.2, 0.0)
-	c.prop("trash_can", 28.0, 19.4, 0.0)
-	c.prop("planter", 8.6, 6.8, 0.0, 0.0, 0.95)
-	c.prop("bench", 27.0, 19.4, 0.0)
-	for i in range(3):
-		c.b("paper").add_box(Vector3(27.86, 2.9 - i * 0.42, 10.2 - i * 0.1), Vector3(0.06, 0.3, 2.4), [Color(0.95, 0.72, 0.28), Color(0.9, 0.4, 0.3), Color(0.5, 0.82, 0.52)][i], 1.0)
-
-	# ================= ceiling lights (all covered zones)
-	for pz in [-4.0, 0.0, 4.0]:
-		c.light_panel(0.0, pz, 4.9, 2.4, 0.7)
-		c.light_panel(-21.0, pz, 4.8, 2.4, 0.7)
-		c.light_panel(-8.0, pz, 4.8, 2.4, 0.7)
-		c.light_panel(17.0, pz, 5.4, 2.8, 0.8)
-	for lx in [-11.5, -6.0, 0.0, 6.0, 11.5]:
-		c.light_panel(lx, -9.5, 5.6, 2.4, 0.7)
-		c.light_panel(lx, -15.5, 5.6, 2.4, 0.7)
-	for lx in [-24.0, -19.0]:
-		c.light_panel(lx, -10.5, 4.8, 2.4, 0.7)
-		c.light_panel(lx, -16.5, 4.8, 2.4, 0.7)
-	for lx in [17.5, 23.5]:
-		c.light_panel(lx, -10.5, 5.4, 2.4, 0.7)
-		c.light_panel(lx, -16.5, 5.4, 2.4, 0.7)
-	for lx in [12.0, 18.0, 24.0]:
-		c.light_panel(lx, 9.5, 4.8, 2.2, 0.7)
-		c.light_panel(lx, 16.5, 4.8, 2.2, 0.7)
-
+		Vector3(-24, 0, 0), Vector3(-10, 0, 4), Vector3(10, 0, -4), Vector3(24, 0, 0),
+		Vector3(-40, 0, 0), Vector3(40, 0, 0), Vector3(0, 0, -22), Vector3(-8, 0, -26),
+		Vector3(8, 0, -26), Vector3(0, 0, 26), Vector3(-10, 0, 20), Vector3(10, 0, 24),
+		Vector3(34, 0, 20), Vector3(30, 0, 27), Vector3(-34, 0, 20), Vector3(-40, 0, 26),
+		Vector3(-40, 0, -18), Vector3(40, 0, -18), Vector3(-20, 0, -28), Vector3(20, 0, -28),
+		Vector3(0, 0, 12), Vector3(0, 0, -12), Vector3(46, 0, 0), Vector3(-46, 0, 0),
+		Vector3(14, 0, 28), Vector3(-16, 0, 28),
+	]
+	# grounds
+	c.b("floor_grass").add_floor(-54.5, 54.5, -39.5, 39.5, 0.0, Color(0.82, 0.9, 0.78), 0.28)
+	c.b("floor_linoleum").add_floor(-50, 50, -9, 9, 0.008, Color(0.9, 0.86, 0.78), 0.5)
+	c.b("floor_linoleum").add_floor(-7, 7, -30, 30, 0.009, Color(0.9, 0.86, 0.78), 0.5)
+	c.b("floor_tile_blue").add_floor(-18, 2, 12, 30, 0.008, Color(0.84, 0.78, 0.7), 0.5)
+	c.b("floor_tile_blue").add_floor(24, 44, 12, 30, 0.008, Color(0.92, 0.86, 0.74), 0.5)
+	c.b("floor_wood").add_floor(33, 49, -12, 12, 0.008, Color(0.88, 0.66, 0.44), 0.45)
+	c.b("floor_wood").add_floor(-49, -33, -12, 12, 0.008, Color(0.88, 0.66, 0.44), 0.45)
+	c.b("floor_wood").add_floor(-15, 15, -36, -19, 0.008, Color(0.86, 0.76, 0.84), 0.45)
+	c.b("floor_wood").add_floor(-7, 7, 27, 39, 0.008, Color(0.78, 0.5, 0.38), 0.45)
+	# central plaza ring + fountain base
+	for rr in [12.0, 9.5]:
+		c.b("floor_linoleum").add_box(Vector3(0, 0.02, 0), Vector3(rr, 0.02, 0.25), Color(0.96, 0.92, 0.84), 0.6)
+	c.b("floor_linoleum").add_box(Vector3(0, 0.02, 0), Vector3(0.25, 0.02, 19.0), Color(0.96, 0.92, 0.84), 0.6)
+	# outer brick perimeter walls
+	c.wall(-55, -40, 55, -40, 0, 4.2, 0.5, Color(0.82, 0.62, 0.5), "wall_brick")
+	c.wall(-55, 40, 55, 40, 0, 4.2, 0.5, Color(0.82, 0.62, 0.5), "wall_brick")
+	c.wall(-55, -40, -55, 40, 0, 4.2, 0.5, Color(0.82, 0.62, 0.5), "wall_brick")
+	c.wall(55, -40, 55, 40, 0, 4.2, 0.5, Color(0.82, 0.62, 0.5), "wall_brick")
+	# lane divider buildings (solid, human-scale, with gap gates at centre x[-6,6])
+	var wallc := Color(0.86, 0.8, 0.68)
+	for seg in [Vector4(-32, -12, -14, -8), Vector4(12, 32, -14, -8), Vector4(-32, -12, 8, 14), Vector4(12, 32, 8, 14)]:
+		var cx: float = (seg.x + seg.y) * 0.5
+		var cz: float = (seg.z + seg.w) * 0.5
+		var wx: float = seg.y - seg.x
+		var wz: float = seg.w - seg.z
+		c.b("wall_plaster").add_box(Vector3(cx, 3.2, cz), Vector3(wx, 6.4, wz), wallc, 0.55)
+		c.b("wall_brick").add_box(Vector3(cx, 0.6, cz), Vector3(wx + 0.08, 1.2, wz + 0.08), Color(0.72, 0.52, 0.42), 0.6)
+		c.block(cx, cz, wx, wz, 0.0, 0.0, 6.4)
+		for wi in range(int(wx / 6.0)):
+			c.b("window_pane", GLOW).add_box(Vector3(seg.x + 3.0 + wi * 6.0, 3.6, cz + (wz * 0.5 + 0.06) * (1.0 if cz > 0 else -1.0)), Vector3(1.8, 1.6, 0.06), Color(0.78, 0.86, 0.94), 1.0)
+	# gym / auditorium / cafeteria / west hall / front gate facades (props and low colliders kept open)
+	c.b("wall_plaster_blue").add_box(Vector3(41, 2.4, -14.4), Vector3(16.0, 4.8, 0.5), Color(0.84, 0.9, 1.0), 0.55)
+	c.b("wall_plaster").add_box(Vector3(-41, 2.4, 14.4), Vector3(16.0, 4.8, 0.5), Color(0.96, 0.86, 0.72), 0.55)
+	c.b("wall_plaster").add_box(Vector3(0, 3.2, -35.6), Vector3(24.0, 6.4, 0.8), Color(0.74, 0.66, 0.82), 0.6)
+	c.b("fabric").add_box(Vector3(0, 3.4, -34.8), Vector3(8.0, 3.4, 0.2), Color(0.56, 0.16, 0.22), 0.7)
+	c.b("metal").add_box(Vector3(0, 1.8, 38.4), Vector3(14.0, 3.6, 0.4), Color(0.48, 0.52, 0.58), 0.7)
+	for gx in [-46, -17, 17, 46]:
+		c.prop("planter", gx, 0.0, 0.0, 0.0, 0.9)
+	for bz in [-22.0, 22.0]:
+		c.prop("bench", -22.0, bz, 0.0)
+		c.prop("bench", 22.0, bz, 0.0)
+	for tx in [-44.0, 44.0]:
+		c.prop("flag", tx, 33.0, 0.0)
+	for tz in [-26.0, 26.0]:
+		c.prop("tree", -46.0, tz, 0.0)
+		c.prop("tree", 46.0, tz, 0.0)
+	for tx in [-24.0, -12.0, 12.0, 24.0]:
+		c.prop("trash_can", tx, 10.4)
+		c.prop("trash_can", tx, -10.4)
+	c.prop("water_fountain", 20.0, 28.0, 90.0)
+	c.prop("vending_machine", -24.0, 29.0, 0.0)
+	# trees/planters along lanes
+	for tz in [-32.0, -22.0, 32.0]:
+		c.prop("tree", -18.0 if tz < 0 else -24.0, tz, 0.0)
+		c.prop("tree", 18.0 if tz < 0 else 24.0, tz, 0.0)
+	# small cover props at gates/shortcuts
+	for sz in [-12.0, 12.0]:
+		c.prop("cafeteria_table", 8.0, sz, 0.0)
+		c.prop("cafeteria_table", -8.0, sz, 0.0)
+	# HQ steps / stage in front of auditorium
+	c.b("wood").add_box(Vector3(0, 0.4, -31.0), Vector3(14.0, 0.8, 4.0), Color(0.74, 0.58, 0.44), 0.6)
+	c.block(0, -31.0, 14.0, 4.0, 0.0, 0.0, 0.8)
+	# street lights (light panels at high posts via boxes)
+	for lp in [Vector2(-40, 9), Vector2(-15, 9), Vector2(15, 9), Vector2(40, 9), Vector2(-40, -9), Vector2(-15, -9), Vector2(15, -9), Vector2(40, -9), Vector2(0, -24), Vector2(-10, 26), Vector2(10, 26), Vector2(34, 21)]:
+		c.b("metal").add_box(Vector3(lp.x, 2.4, lp.y), Vector3(0.16, 4.8, 0.16), Color(0.24, 0.26, 0.3), 0.7)
+		c.b("window_pane", GLOW).add_box(Vector3(lp.x, 4.9, lp.y), Vector3(1.1, 0.4, 1.1), Color(1.0, 0.92, 0.7), 1.0)
 
 static func build(parent: Node3D, layout_id: String) -> Dictionary:
 	var c := Ctx.new()
@@ -1088,66 +938,99 @@ static func _gym(c: Ctx) -> void:
 
 
 static func _library(c: Ctx) -> void:
-	var H: float = 4.4
-	c.params["ambient_color"] = Color(0.46, 0.46, 0.58)
-	c.params["fog_color"] = Color(0.58, 0.64, 0.78)
-	c.params["sun_color"] = Color(1.0, 0.88, 0.68)
-	c.player_spawn = Vector3(0, 0, 7.2)
-	c.ally_spawns = [Vector3(-1.8, 0, 7.6), Vector3(1.8, 0, 7.6), Vector3(-2.7, 0, 8.2), Vector3(2.7, 0, 8.2)]
-	c.bounds = Rect2(-11, -9, 22, 18)
-	c.spawn_points = [Vector3(-7.5, 0, -6.5), Vector3(7.5, 0, -6.5), Vector3(0, 0, -6.5), Vector3(-7.5, 0, -2.5), Vector3(7.5, 0, -2.5),
-		Vector3(0, 0, -2.5), Vector3(-7.5, 0, 2.0), Vector3(7.5, 0, 2.0), Vector3(-3.2, 0, 0.2), Vector3(3.2, 0, 0.2),
-		Vector3(-3.0, 0, 5.2), Vector3(3.0, 0, 5.2), Vector3(0, 0, -4.5)]
-	c.b("floor_carpet").add_floor(-11, 11, -9, 9, 0, WHITE, 0.45)
-	c.b("floor_wood").add_box(Vector3(0, 0.004, 8.1), Vector3(21.4, 0.008, 1.4), Color(0.9, 0.82, 0.68), 0.5)
-	c.b("floor_wood").add_box(Vector3(0, 0.004, -8.1), Vector3(21.4, 0.008, 1.4), Color(0.9, 0.82, 0.68), 0.5)
-	c.ceiling(-11, 11, -9, 9, H)
-	c.wall(-11.15, -9, 11.15, -9, 0, H, 0.3, Color(1.0, 0.96, 0.88))
-	c.wall(-11.15, 9, 11.15, 9, 0, H, 0.3, Color(1.0, 0.96, 0.88))
-	c.wall(-11.15, -9, -11.15, 9, 0, H, 0.3, Color(1.0, 0.96, 0.88))
-	c.wall(11.15, -9, 11.15, 9, 0, H, 0.3, Color(1.0, 0.96, 0.88))
-	c.wainscot_z(8.84, -10.8, 10.8, -1, Color(0.62, 0.42, 0.28), 1.25)
-	c.wainscot_z(-8.84, -10.8, 10.8, 1, Color(0.62, 0.42, 0.28), 1.25)
-	c.wainscot_x(-10.84, -8.8, 8.8, 1, Color(0.62, 0.42, 0.28), 1.25)
-	c.wainscot_x(10.84, -8.8, 8.8, -1, Color(0.62, 0.42, 0.28), 1.25)
-	c.window_x(-10.84, -4.6, 2.55, 2.8, 1.6, 1)
-	c.window_x(-10.84, 0.0, 2.55, 2.8, 1.6, 1)
-	c.window_x(-10.84, 4.6, 2.55, 2.8, 1.6, 1)
-	c.window_z(-8.84, -4.2, 2.6, 3.0, 1.5, 1)
-	c.window_z(-8.84, 4.2, 2.6, 3.0, 1.5, 1)
-	# perimeter bookshelves
-	for x in [-8.8, -7.3, 7.3, 8.8]:
-		c.prop("bookshelf", x, -8.62, 0.0)
-	c.block(-8.05, -8.62, 3.0, 0.5, 0.0, 0.0, 2.0)
-	c.block(8.05, -8.62, 3.0, 0.5, 0.0, 0.0, 2.0)
-	for z in [-6.0, -4.5, -3.0, 3.0, 4.5, 6.0]:
-		c.prop("bookshelf", -10.6, z, -90.0)
-		c.prop("bookshelf", 10.6, z, 90.0)
-	c.block(-10.6, -4.5, 0.5, 4.8, 0.0, 0.0, 2.0)
-	c.block(10.6, -4.5, 0.5, 4.8, 0.0, 0.0, 2.0)
-	c.block(-10.6, 4.5, 0.5, 4.8, 0.0, 0.0, 2.0)
-	c.block(10.6, 4.5, 0.5, 4.8, 0.0, 0.0, 2.0)
-	# freestanding stacks (passable cover)
-	for s in [[-5.4, -1.8, 90.0], [5.4, -1.8, 90.0], [-5.2, 1.0, 90.0], [5.2, 1.0, 90.0], [0.0, -5.2, 0.0]]:
-		c.prop("bookshelf", s[0], s[1], s[2])
-	c.prop("bookshelf", 0.0, -6.7, 0.0)
-	# reading tables
-	c.prop("cafeteria_table", 0.0, 4.7, 0.0, 0.0, 0.82)
-	c.prop("cafeteria_table", -4.6, 6.7, 90.0, 0.0, 0.82)
-	c.prop("cafeteria_table", 4.6, 6.7, 90.0, 0.0, 0.82)
-	c.prop("bench", -2.8, 5.6, 0.0)
-	c.prop("bench", 2.8, 5.6, 0.0)
-	c.prop("teacher_desk", 8.2, 8.0, 180.0)
-	c.prop("trash_can", -9.6, 8.2, 0.0)
-	c.prop("planter", 9.9, 7.8, 0.0, 0.0, 0.9)
-	c.block(9.9, 7.8, 0.95, 0.95, 0.0, 0.0, 0.9)
-	c.prop("bulletin_board", 0.0, 8.82, 0.0, 2.35)
-	c.prop("clock", 0.0, 8.82, 0.0, 3.65)
-	# reading lamps (small warm panels) + ceiling lights
-	for p in [Vector2(-5.5, -5.0), Vector2(5.5, -5.0), Vector2(-5.5, 0.5), Vector2(5.5, 0.5)]:
-		c.light_panel(p.x, p.y, H, 2.0, 0.5)
-	for p in [Vector2(0, 0.8), Vector2(0, 4.7), Vector2(0, -3.0)]:
-		c.light_panel(p.x, p.y, H, 2.4, 0.6)
+	# HAND-AUTHORED LIBRARY v2: 64 x 44 m, multi-level stacks + reading pit + balcony route.
+	var H: float = 5.8
+	c.ceiling_h = H
+	c.params["ambient_color"] = Color(0.5, 0.46, 0.4)
+	c.params["fog_color"] = Color(0.56, 0.52, 0.46)
+	c.params["fog_start"] = 22.0
+	c.params["fog_end"] = 86.0
+	c.player_spawn = Vector3(0, 0, 17.5)
+	c.ally_spawns = [Vector3(-2.1, 0, 18.0), Vector3(2.1, 0, 18.0), Vector3(-3.4, 0, 18.8), Vector3(3.4, 0, 18.8)]
+	c.bounds = Rect2(-32, -22, 64, 44)
+	c.spawn_points = [
+		Vector3(-20, 0, -12), Vector3(-8, 0, -14), Vector3(4, 0, -14), Vector3(16, 0, -12),
+		Vector3(-24, 0, 0), Vector3(-10, 0, 2), Vector3(6, 0, 1), Vector3(22, 0, 2),
+		Vector3(-20, 0, 10), Vector3(-8, 0, 11), Vector3(8, 0, 10), Vector3(20, 0, 11),
+		Vector3(-14, 0, -4), Vector3(-2, 0, -5), Vector3(12, 0, -4), Vector3(0, 0, 6),
+		Vector3(27, 0, -8), Vector3(27, 0, 8),
+	]
+	c.b("floor_carpet").add_floor(-32, 32, -22, 22, 0.0, Color(0.62, 0.46, 0.36), 0.42)
+	c.b("floor_wood").add_floor(-22, 22, -16, 14, 0.005, Color(0.82, 0.68, 0.48), 0.45)
+	c.b("floor_tile_blue").add_floor(-31, -22, -12, 12, 0.005, Color(0.74, 0.82, 0.9), 0.5)
+	c.b("floor_wood").add_floor(22, 31, -12, 12, 0.005, Color(0.68, 0.52, 0.36), 0.45)
+	# reading pit: sunken-looking rug + concentric steps (walkable)
+	c.b("floor_carpet").add_floor(-7, 7, -7, 5, 0.010, Color(0.56, 0.24, 0.26), 0.4)
+	for rr in [7.4, 5.6, 3.8]:
+		c.b("wood").add_box(Vector3(0, 0.03, -1), Vector3(rr, 0.06, 0.22), Color(0.86, 0.74, 0.52), 0.6)
+		c.b("wood").add_box(Vector3(-rr * 0.5, 0.03, -1), Vector3(0.22, 0.06, rr * 0.55), Color(0.86, 0.74, 0.52), 0.6)
+		c.b("wood").add_box(Vector3(rr * 0.5, 0.03, -1), Vector3(0.22, 0.06, rr * 0.55), Color(0.86, 0.74, 0.52), 0.6)
+	# shell
+	c.ceiling(-32, 32, -22, 22, H)
+	c.wall(-32.15, -22, 32.15, -22, 0, H, 0.3, Color(0.88, 0.8, 0.68), "wall_plaster")
+	c.wall(-32.15, 22, 32.15, 22, 0, H, 0.3, Color(0.88, 0.8, 0.68), "wall_plaster")
+	c.wall(-32.15, -22, -32.15, 22, 0, H, 0.3, Color(0.84, 0.74, 0.62), "wall_brick")
+	c.wall(32.15, -22, 32.15, 22, 0, H, 0.3, Color(0.84, 0.74, 0.62), "wall_brick")
+	# tall book stacks (solid pillars) + low stacks arranged in open rows
+	var woodc := Color(0.52, 0.34, 0.22)
+	for sx in [-24.0, -12.0, 12.0, 24.0]:
+		for sz in [-10.0, -2.0, 6.0]:
+			if sx > 0 and sz > 0 and sx > 20:
+				continue
+			c.prop("bookshelf", sx, sz, 0.0 if sx < 0 else 180.0)
+	# wall-jump ladder shafts: 2 tall closed stacks (5.6 m) at back corners
+	for pp in [Vector3(-28.0, 0, -18.0), Vector3(28.0, 0, -18.0), Vector3(-28.0, 0, 17.0)]:
+		c.b("wood").add_box(Vector3(pp.x, 2.8, pp.z), Vector3(2.6, 5.6, 2.6), Color(0.46, 0.3, 0.2), 0.7)
+		c.block(pp.x, pp.z, 2.6, 2.6, 0.0, 0.0, 5.6)
+		for ly in range(5):
+			c.b("wood").add_box(Vector3(pp.x + (1.34 if pp.x < 0 else -1.34), 0.8 + ly * 1.0, pp.z), Vector3(0.08, 0.14, 1.2), Color(0.86, 0.74, 0.52), 0.8)
+	# north balcony catwalk along wall (height 2.8 m), reached via stepped study-box platforms
+	c.b("wood").add_box(Vector3(-8.0, 2.8, -20.0), Vector3(42.0, 0.22, 2.2), Color(0.74, 0.54, 0.34), 0.65)
+	c.b("wood").add_box(Vector3(-8.0, 1.4, -21.02), Vector3(42.0, 2.8, 0.12), Color(0.4, 0.28, 0.2), 0.7)
+	c.block(-8.0, -20.0, 42.0, 2.2, 0.0, 2.69, 2.91)
+	for bx in [-24.0, -16.0, -8.0, 0.0, 8.0]:
+		c.b("wood").add_box(Vector3(bx, 3.35, -20.6), Vector3(0.14, 0.9, 1.8), Color(0.44, 0.3, 0.2), 0.7)
+	# step platforms to balcony near east end (0.9 / 1.7 / 2.5)
+	for i in range(3):
+		var bh: float = 0.9 + i * 0.82
+		var bx2: float = 18.0 - i * 2.0
+		var bz2: float = -15.0 - i * 1.5
+		c.b("wood").add_box(Vector3(bx2, bh * 0.5, bz2), Vector3(2.6, bh, 2.6), Color(0.58 + 0.05 * i, 0.4, 0.26), 0.65)
+		c.block(bx2, bz2, 2.6, 2.6, 0.0, 0.0, bh)
+	# south balcony bridge shorter (height 2.4) reached from west stacks
+	c.b("wood").add_box(Vector3(-20.0, 2.4, 18.5), Vector3(18.0, 0.22, 2.0), Color(0.74, 0.54, 0.34), 0.65)
+	c.block(-20.0, 18.5, 18.0, 2.0, 0.0, 2.29, 2.51)
+	for i in range(2):
+		var sh: float = 1.15 + i * 1.05
+		c.b("wood").add_box(Vector3(-10.5 - i * 2.0, sh * 0.5, 15.5 - i * 1.2), Vector3(2.4, sh, 2.4), Color(0.58, 0.4, 0.26), 0.65)
+		c.block(-10.5 - i * 2.0, 15.5 - i * 1.2, 2.4, 2.4, 0.0, 0.0, sh)
+	# reading tables & study nooks (open aisles)
+	for tz in [-9.0, -1.0, 7.0]:
+		for tx in [-16.0, -5.0, 7.0, 16.0]:
+			if absf(tx) < 7 and tz < 0:
+				continue
+			c.prop("cafeteria_table", tx, tz, 0.0)
+			c.prop("desk", tx - 1.4, tz, 90.0)
+			c.prop("desk", tx + 1.4, tz, -90.0)
+	# west study nooks (carrels) and east reference desk
+	for nz in [-8.0, -2.0, 4.0, 10.0]:
+		c.b("wood").add_box(Vector3(-27.5, 0.6, nz), Vector3(4.0, 1.2, 0.3), Color(0.52, 0.34, 0.22), 0.7)
+		c.block(-27.5, nz, 4.0, 0.3, 0.0, 0.0, 1.2)
+		c.prop("desk", -26.0, nz + 1.3, 0.0)
+	c.b("wood").add_box(Vector3(27.0, 0.55, 0.0), Vector3(2.0, 1.1, 9.0), Color(0.48, 0.32, 0.2), 0.7)
+	c.block(27.0, 0.0, 2.0, 9.0, 0.0, 0.0, 1.1)
+	c.prop("trophy_case", 30.6, -3.0, 0.0)
+	c.prop("flag", 30.0, 9.0, 0.0)
+	c.prop("planter", -8.0, 16.0, 0.0, 0.0, 0.85)
+	c.prop("planter", 8.0, 16.0, 0.0, 0.0, 0.85)
+	c.prop("trash_can", 12.0, 14.5)
+	c.prop("trash_can", -12.0, 14.5)
+	# tall arched windows + warm lights
+	for z in [-14.0, -6.0, 2.0, 10.0]:
+		c.window_x(31.84, z, 3.8, 3.0, 1.4, -1)
+		c.window_x(-31.84, z, 3.4, 2.6, 1.4, 1)
+	for p in [Vector2(-18, -8), Vector2(-6, -8), Vector2(8, -8), Vector2(20, -8), Vector2(-18, 6), Vector2(-6, 6), Vector2(8, 6), Vector2(20, 6), Vector2(27, 0), Vector2(-27, 0)]:
+		c.light_panel(p.x, p.y, H, 2.4, 0.5)
 
 
 static func _computer_lab(c: Ctx) -> void:

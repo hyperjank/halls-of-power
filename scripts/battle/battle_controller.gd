@@ -80,6 +80,13 @@ var combo_timer: float = 0.0
 var combo_best: int = 0
 var trauma: float = 0.0
 var _hitstop_token: int = 0
+var bookworm_whisper_active: bool = false
+var _admin_shield_t: float = 9.0
+var _hilda_wave_t: float = 5.0
+var queue_serving: int = 0
+var war_gates: Array = []
+var _war_rally_used: bool = false
+var _phase2_done: Dictionary = {}
 var _hitstop_restore: float = 1.0
 var _ending_started: bool = false
 var _intro_label: String = ""
@@ -110,7 +117,7 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	autoplay = p_autoplay
 	territory = GameData.territory(territory_id)
 	encounter_data = GameData.encounter(territory_id)
-	level = int(territory.get("level", 1))
+	level = int(territory.get("level", 1)) + int(Game.state.get("ng_plus", 0)) * 5
 	grade = int(territory.get("grade", 1))
 	faction_data = GameData.faction(str(territory.get("faction", "")))
 	faction_color = Color(str(faction_data.get("color", "#3f86f0")))
@@ -127,6 +134,7 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	arena_params = arena_info.get("params", {})
 	_build_environment()
 	_build_floor_collider()
+	_apply_twist(str(territory.get("twist", "")))
 
 	# ---- HUD
 	hud = BattleHUD.new()
@@ -247,9 +255,14 @@ func request_attack_token(e) -> bool:
 		var other = instance_from_id(int(k))
 		if other == null or not is_instance_valid(other) or other.get("dead") == true:
 			attack_tokens.erase(k)
-	if attack_tokens.size() >= MAX_MELEE_ATTACKERS:
+	var cap: int = 1 if (territory_id == "administration" and leader_id == "admin_admin") else MAX_MELEE_ATTACKERS
+	if attack_tokens.size() >= cap:
 		return false
 	attack_tokens[id] = true
+	if territory_id == "administration" and leader_id == "admin_admin" and hud != null:
+		queue_serving += 1
+		var offs: Array = e.stats.get("offenses", ["LOITERING"])
+		hud.quick_feed("NOW SERVING #%d: %s" % [queue_serving, str(offs[randi() % max(1, offs.size())])], Color(0.86, 0.92, 1.0))
 	return true
 
 
@@ -314,6 +327,56 @@ func _build_floor_collider() -> void:
 	cs.position = Vector3(b.position.x + b.size.x * 0.5, -0.5, b.position.y + b.size.y * 0.5)
 	body.add_child(cs)
 	add_child(body)
+
+
+func _apply_twist(twist: String) -> void:
+	if twist == "":
+		return
+	var ctr: Vector3 = Vector3(arena_bounds.position.x + arena_bounds.size.x * 0.5, 0.0, arena_bounds.position.y + arena_bounds.size.y * 0.5)
+	if twist == "night":
+		for ch in get_children():
+			if ch is WorldEnvironment and ch.environment != null:
+				ch.environment.ambient_light_color = Color(0.24, 0.28, 0.44)
+				ch.environment.ambient_light_energy = 0.45
+				ch.environment.fog_enabled = true
+				ch.environment.fog_light_color = Color(0.12, 0.16, 0.26)
+				ch.environment.fog_density = 0.006
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color(1.0, 0.84, 0.56)
+		lamp.light_energy = 2.2
+		lamp.omni_range = 26.0
+		add_child(lamp)
+		lamp.global_position = ctr + Vector3(0, 5.2, 0)
+	elif twist == "extra_platforms":
+		for i in range(3):
+			var h: float = 0.75 + i * 0.65
+			var p: Vector3 = ctr + Vector3(-6.0 + i * 5.5, h * 0.5, -2.0 + i * 2.0)
+			_twist_box(p, Vector3(2.8, h, 2.8), Color(0.28, 0.56, 0.86))
+	elif twist == "blocked_doors":
+		for i in range(3):
+			var p: Vector3 = ctr + Vector3(-10.0 + i * 10.0, 0.62, 6.5 if i != 1 else -6.5)
+			_twist_box(p, Vector3(5.2, 1.24, 0.7), Color(0.86, 0.46, 0.28))
+
+
+func _twist_box(p: Vector3, sz: Vector3, col: Color) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = sz
+	cs.shape = sh
+	body.add_child(cs)
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mi.material_override = mat
+	body.add_child(mi)
+	add_child(body)
+	body.global_position = p
 
 
 # ------------------------------------------------------------------ main loop
@@ -973,6 +1036,22 @@ func _make_base_marker(base: Dictionary) -> void:
 	add_child(mi)
 	mi.global_position = base.pos + Vector3(0, 0.09, 0)
 	mi.scale.y = 0.25
+	var pr := MeshInstance3D.new()
+	var prm := TorusMesh.new()
+	prm.inner_radius = float(base.radius) * 0.72
+	prm.outer_radius = float(base.radius) * 0.80
+	prm.rings = 28
+	prm.ring_segments = 6
+	pr.mesh = prm
+	var pmat := StandardMaterial3D.new()
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pmat.albedo_color = Color(1.0, 0.86, 0.36, 0.0)
+	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pr.material_override = pmat
+	pr.visible = false
+	add_child(pr)
+	pr.global_position = base.pos + Vector3(0, 0.12, 0)
+	pr.scale.y = 0.2
 	var lb := Label3D.new()
 	lb.text = str(base.name).to_upper()
 	lb.font_size = 42
@@ -984,7 +1063,7 @@ func _make_base_marker(base: Dictionary) -> void:
 	lb.outline_size = 10
 	add_child(lb)
 	lb.global_position = base.pos + Vector3(0, 3.1, 0)
-	war_markers.append({"mesh": mi, "label": lb, "base": base})
+	war_markers.append({"mesh": mi, "label": lb, "base": base, "pressure": pr})
 
 
 func _recolor_base(base: Dictionary) -> void:
@@ -995,6 +1074,15 @@ func _recolor_base(base: Dictionary) -> void:
 				col = col.lerp(Color(1.0, 0.86, 0.36), clampf(float(base.capture_prog), 0.0, 1.0))
 			var mat: StandardMaterial3D = m.mesh.material_override
 			mat.albedo_color = Color(col.r, col.g, col.b, 0.85)
+			var prn = m.get("pressure")
+			if prn != null:
+				var prog: float = clampf(float(base.capture_prog), 0.0, 1.0)
+				prn.visible = prog > 0.02
+				if prog > 0.02:
+					var pmat: StandardMaterial3D = prn.material_override
+					pmat.albedo_color = Color(1.0, 0.86 - 0.4 * prog, 0.36, 0.35 + 0.5 * prog)
+					prn.scale = Vector3.ONE * (1.0 + 0.06 * sin(Time.get_ticks_msec() * 0.012 * prog) + 0.15 * prog)
+					prn.scale.y = 0.2
 			return
 
 
@@ -1031,6 +1119,36 @@ func _start_war() -> void:
 			if base.is_hq:
 				leader_data = scaled
 				leader_node = cap
+	war_gates.clear()
+	_war_rally_used = false
+	_phase2_done.clear()
+	# lane gates closed until their base is captured by the player
+	for gd in encounter_data.get("gates", []):
+		var gw: float = float(gd.get("w", 4.0))
+		var gd2: float = float(gd.get("d", 4.0))
+		var gh: float = float(gd.get("h", 3.4))
+		if bool(gd.get("player_only", true)) and _owned_count("player") == 0:
+			pass
+		var gb := StaticBody3D.new()
+		gb.collision_layer = 1
+		gb.collision_mask = 0
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(gw, gh, gd2)
+		cs.shape = bs
+		gb.add_child(cs)
+		var gm := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(gw, gh, gd2)
+		gm.mesh = bm
+		var gmat := StandardMaterial3D.new()
+		gmat.albedo_color = Color(0.86, 0.36, 0.28, 0.9)
+		gmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		gm.material_override = gmat
+		gb.add_child(gm)
+		add_child(gb)
+		gb.global_position = Vector3(float(gd.get("x", 0.0)), gh * 0.5, float(gd.get("z", 0.0)))
+		war_gates.append({"base": str(gd.get("base", "")), "node": gb, "name": str(gd.get("name", "SHORTCUT"))})
 	war_spawn_t = 0.3
 	war_ally_spawn_t = 0.2
 	war_momentum = 0.0
@@ -1087,7 +1205,20 @@ func war_march_point(team: String, from_pos: Vector3) -> Vector3:
 			return leader_node.global_position
 		return p
 	else:
-		return _nearest_base_of_owner("player", from_pos)
+		return _weakest_player_base()
+
+
+func _weakest_player_base() -> Vector3:
+	var best: Vector3 = arena_info.get("center", Vector3.ZERO)
+	var best_d: float = 1e9
+	for b in war_bases:
+		if str(b.owner) != "player":
+			continue
+		var guards: float = float(_count_near("ally", b.pos, float(b.radius) * 2.0)) + float(_count_near("enemy", b.pos, float(b.radius) * 2.0)) * 0.8
+		if guards < best_d:
+			best_d = guards
+			best = b.pos
+	return best
 
 
 func _owned_count(owner: String) -> int:
@@ -1184,6 +1315,30 @@ func _war_update(delta: float) -> void:
 				if float(b.capture_prog) >= 1.0:
 					_capture_base(b, "enemy")
 				_recolor_base(b)
+	# 2-phase captains: at half HP they rally their base with extra crowd.
+	for b in war_bases:
+		var cap = b.get("captain_node")
+		if is_instance_valid(cap) and not cap.dead and float(cap.hp) <= float(cap.max_hp) * 0.5 and not _phase2_done.has(str(b.name)):
+			_phase2_done[str(b.name)] = true
+			cap.attack_scale *= 1.22
+			cap.cooldown_t = 0.0
+			var cmodel: String = "prefect" if str(b.owner) == "enemy" else "ally"
+			for k in range(3):
+				_spawn_war_crowd("ally" if str(b.owner) == "player" else "enemy", "ally" if str(b.owner) == "player" else cmodel, b.pos)
+			hud.show_banner("CAPTAIN PHASE 2", "%s is digging in!" % str(cap.display_name).to_upper() if "display_name" in cap else "%s is digging in!" % str(b.name), 1.8, Color(1.0, 0.72, 0.35), false)
+	# Enemy last stand: when the player holds 4+ bases, HQ throws a rally wave once.
+	if not _war_rally_used and pb0 >= 4:
+		_war_rally_used = true
+		var hq: Vector3 = arena_info.get("center", Vector3.ZERO)
+		for b in war_bases:
+			if str(b.owner) == "enemy":
+				hq = b.pos
+				if bool(b.get("is_hq", false)):
+					break
+		for k in range(12):
+			_spawn_war_crowd("enemy", ["bully", "prefect", "dodgeballer"][k % 3], hq)
+		hud.show_banner("ENEMY RALLY", "They are not going quietly — HOLD THE LINE!", 2.6, Color(1.0, 0.42, 0.34), false)
+		war_momentum = clampf(war_momentum - 0.12, -1.0, 1.0)
 	# Momentum follows base balance and swings on captures; frontline = most contested base.
 	var balance: float = clampf(float(pb0 - _owned_count("enemy")) / float(max(1, war_bases.size() - 1)), -1.0, 1.0)
 	war_momentum = move_toward(war_momentum, balance, delta * 0.28)
@@ -1217,6 +1372,14 @@ func _capture_base(b: Dictionary, new_owner: String) -> void:
 	var col: Color = Color(0.45, 0.75, 1.0) if new_owner == "player" else Color(1.0, 0.45, 0.4)
 	if new_owner == "player":
 		war_momentum = clampf(war_momentum + 0.32, -1.0, 1.0)
+		for gi in range(war_gates.size() - 1, -1, -1):
+			var g = war_gates[gi]
+			if str(g.base) != "" and str(g.base) != "all" and not war_bases.any(func(bb): return str(bb.name) == str(g.base) and str(bb.owner) == "player"):
+				continue
+			if is_instance_valid(g.node):
+				g.node.queue_free()
+			war_gates.remove_at(gi)
+			hud.show_banner("SHORTCUT OPEN", "%s gate unlocked by %s!" % [str(g.name), str(b.name)], 2.0, Color(0.55, 0.9, 0.75), false)
 		for k in range(5):
 			_spawn_war_crowd("ally", "ally", b.pos)
 		# enemy line breaks: nearby enemy crowd takes panic damage and gets knocked back
@@ -1336,7 +1499,24 @@ func _crew_wave_tricks() -> void:
 func _tick_battle_gags(delta: float) -> void:
 	# The Bookworm's library: the whole game drops to a whisper while he's alive.
 	var whisper: bool = territory_id == "library" and leader_id == "the_bookworm" and is_instance_valid(leader_node) and not leader_node.dead
+	bookworm_whisper_active = whisper
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), -14.0 if whisper else 0.0)
+	# Hilda's ladle shockwave: telegraphed ring that must be jumped or dashed through.
+	if leader_id == "lunch_lady_hilda" and is_instance_valid(leader_node) and not leader_node.dead and (state == "fighting" or state == "war"):
+		_hilda_wave_t -= delta
+		if _hilda_wave_t <= 0.0:
+			_hilda_wave_t = 6.8
+			var wp: Vector3 = leader_node.global_position
+			Fx.ring(self, wp + Vector3(0, 0.08, 0), 4.6, Color(1.0, 0.72, 0.32), 0.34, 0.45)
+			Fx.ring(self, wp + Vector3(0, 0.08, 0), 4.6, Color(1.0, 0.55, 0.25), 0.22, 0.7)
+			Audio.sfx("slam", 0.95, -2.0)
+			add_shake(0.3)
+			if hud != null:
+				hud.quick_feed("LUNCH LADY HILDA: LADLE WAVE!  JUMP IT!", Color(1.0, 0.72, 0.35))
+			if player != null and is_instance_valid(player) and not player.dead:
+				var dxy: float = Vector2(player.global_position.x - wp.x, player.global_position.z - wp.z).length()
+				if dxy <= 4.6 and player.is_on_floor():
+					player.take_damage(8.0 + float(level) * 1.05, wp, 3.5, {"stun": 0.15})
 	# Milo calls the play-by-play; his talking fills your HYPE bar.
 	if _crew_active("milo") and hud != null:
 		if player != null and is_instance_valid(player) and not player.dead and (state == "fighting" or state == "war"):
@@ -1357,8 +1537,10 @@ func _tick_battle_gags(delta: float) -> void:
 		if _admin_swap_t <= 0.0:
 			_admin_swap_t = 11.0
 			player.input_swapped_t = 5.0
+			leader_node.admin_shield_t = 4.2
+			_admin_shield_t = 9.0
 			if hud != null:
-				hud.quick_feed("ADMIN ADMIN: YOUR SETTINGS HAVE BEEN UPDATED.", Color(0.82, 0.9, 1.0))
+				hud.quick_feed("ADMIN ADMIN: YOUR SETTINGS HAVE BEEN UPDATED.  (shield up — heavy breaks it)", Color(0.82, 0.9, 1.0))
 			Audio.sfx("ui_back", 0.85, -4.0)
 	# Principal Powers reads your permanent record out loud during his fight.
 	_principal_record_t -= delta

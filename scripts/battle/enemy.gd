@@ -20,6 +20,10 @@ var arch: String = "hall_monitor"
 var is_leader: bool = false
 var leader_id: String = ""
 var role: String = "melee"
+var arch_id: String = ""
+var admin_shield_t: float = 0.0
+var _grapple_hits: int = 0
+var _grapple_cd: float = 0.0
 var target = null
 var target_timer: float = 0.0
 var think_timer: float = 0.0
@@ -85,6 +89,7 @@ func setup_enemy(p_battle, scaled: Dictionary, pos: Vector3, p_slot_angle: float
 	role = str(scaled.get("role", "melee" if not is_leader else "leader"))
 	slot_angle = p_slot_angle
 	var model_name: String = str(scaled.get("model", "hall_monitor"))
+	arch_id = str(scaled.get("arch", ""))
 	var scale_f: float = float(scaled.get("scale", 1.0))
 	var wkey: String = ""
 	if is_leader:
@@ -123,6 +128,8 @@ func setup_enemy(p_battle, scaled: Dictionary, pos: Vector3, p_slot_angle: float
 
 
 func _physics_process(delta: float) -> void:
+	admin_shield_t = maxf(0.0, admin_shield_t - delta)
+	_grapple_cd = maxf(0.0, _grapple_cd - delta)
 	if dead or battle == null:
 		return
 	tick_timers(delta)
@@ -490,8 +497,37 @@ func _spawn_projectile(from_pos: Vector3, toward: Vector3, dmg: float, spd: floa
 	Audio.sfx("throw", randf_range(0.92, 1.08), -6.0)
 
 
+func _do_grapple() -> void:
+	var pl = battle.get("player") if battle != null else null
+	if pl == null or not is_instance_valid(pl) or pl.dead:
+		return
+	if pl.global_position.distance_to(global_position) > 3.4:
+		return
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "GOTCHA!", Color(1.0, 0.55, 0.35), 0.0045, 0.9, 0.3)
+	Fx.ring(battle, global_position + Vector3(0, 1.0, 0), 1.4, Color(1.0, 0.55, 0.35), 0.28, 0.2)
+	Audio.sfx("hit_heavy", 0.9, -3.0)
+	pl.take_damage(float(stats.get("damage", 10)) * 0.9, global_position, 6.0, {"stun": 0.85})
+
+
 func _fire_at_target() -> void:
 	if target == null or not is_instance_valid(target) or target.dead:
+		return
+	if arch_id == "lobber":
+		var from_p: Vector3 = chest_pos() + forward() * 0.5
+		var aimp: Vector3 = Vector3(target.global_position.x + randf_range(-1.4, 1.4), 0.12, target.global_position.z + randf_range(-1.4, 1.4))
+		var ft: float = 1.0
+		var hv: Vector3 = Vector3(aimp.x - from_p.x, 0.0, aimp.z - from_p.z) / ft
+		var gg: float = 18.0
+		var lp := DodgeballProjectile.new()
+		battle.add_child(lp)
+		lp.setup(battle, from_p, aimp, 1.0, float(stats.get("damage", 8)) * 0.9, 3.0, "enemy", 0, gg, 2.6, float(stats.get("damage", 8)) * 1.15)
+		lp.vel = Vector3(hv.x, 0.5 * gg * ft, hv.z)
+		Fx.ring(battle, Vector3(aimp.x, 0.06, aimp.z), 2.3, Color(1.0, 0.62, 0.3), 0.2, 0.34)
+		Audio.sfx("throw", 0.9, -7.0)
+		state = "recover"
+		state_t = 0.0
+		state_dur = recover
+		cooldown_t = cooldown * randf_range(0.9, 1.15)
 		return
 	var from_pos: Vector3 = chest_pos() + forward() * 0.7
 	var to_t: Vector3 = target.chest_pos() - from_pos
@@ -659,6 +695,20 @@ func take_damage(amount: float, from_pos: Vector3, knock_force: float = 0.0, opt
 		return 0.0
 	if vuln_t > 0.0:
 		amount *= 1.0 + vuln_amt
+	if admin_shield_t > 0.0 and not bool(opts.get("dot", false)):
+		amount *= 0.18
+		if battle != null and randf() < 0.25:
+			Fx.text_popup(battle, head_pos() + Vector3(0, 0.4, 0), "PERMISSION DENIED", Color(0.7, 0.86, 1.0), 0.0040, 0.7, 0.2)
+	if arch_id == "grappler" and not dead and not bool(opts.get("dot", false)):
+		var is_heav: bool = float(opts.get("guard_break", 0.0)) >= 0.3 or knock_force >= 1.6
+		if is_heav:
+			_grapple_hits = 0
+		else:
+			_grapple_hits += 1
+			if _grapple_hits >= 3 and _grapple_cd <= 0.0 and battle != null:
+				_grapple_hits = 0
+				_grapple_cd = 4.0
+				_do_grapple()
 	# Honor Prefects (elite) read the room: frontal light hits bounce off their guard for 22%
 	# damage with no stagger. A heavy / special guard-break (>= 0.3) or a flank opens them up.
 	if role == "elite" and guard_broken_t <= 0.0 and stun_t <= 0.04 and not bool(opts.get("dot", false)):

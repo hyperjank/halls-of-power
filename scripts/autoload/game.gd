@@ -123,6 +123,8 @@ func _default_state() -> Dictionary:
 		"owned": [],
 		"cleared": {},
 		"ranks": {},
+		"cutscenes": {},
+		"ng_plus": 0,
 		"active_territory": "",
 		"chronicle": [],
 		"flags": {"intro_seen": false, "ending_seen": false},
@@ -176,6 +178,13 @@ func new_game() -> void:
 
 func save_game() -> bool:
 	state["version"] = SAVE_VERSION
+	if FileAccess.file_exists(SAVE_PATH):
+		var oldtxt: String = FileAccess.get_file_as_string(SAVE_PATH)
+		if oldtxt.length() > 2:
+			var bf := FileAccess.open(SAVE_PATH + ".bak", FileAccess.WRITE)
+			if bf != null:
+				bf.store_string(oldtxt)
+				bf.close()
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		last_save_ok = false
@@ -238,6 +247,8 @@ func _normalize_state() -> void:
 		state["cleared"] = {}
 	if not state.has("ranks") or typeof(state["ranks"]) != TYPE_DICTIONARY:
 		state["ranks"] = {}
+	if not state.has("cutscenes") or typeof(state["cutscenes"]) != TYPE_DICTIONARY:
+		state["cutscenes"] = {}
 	if typeof(state.get("inventory")) != TYPE_ARRAY:
 		state["inventory"] = []
 	if typeof(state.get("chronicle")) != TYPE_ARRAY:
@@ -928,7 +939,33 @@ func record_rank(tid: String, rank: String) -> bool:
 		return false
 	state["ranks"][tid] = rank
 	log_event("Earned rank %s in %s." % [rank, str(GameData.territory(tid).get("name", tid))])
+	if rank == "S" and prev != "S":
+		gain_money(120)
+		log_event("S-rank bonus: +$120 for %s." % str(GameData.territory(tid).get("name", tid)))
 	return true
+
+
+func has_seen_cutscene(id: String) -> bool:
+	if not state.has("cutscenes") or typeof(state["cutscenes"]) != TYPE_DICTIONARY:
+		state["cutscenes"] = {}
+	return bool(state["cutscenes"].get(id, false))
+
+
+func mark_cutscene(id: String) -> void:
+	if not state.has("cutscenes") or typeof(state["cutscenes"]) != TYPE_DICTIONARY:
+		state["cutscenes"] = {}
+	state["cutscenes"][id] = true
+
+
+func start_ng_plus() -> void:
+	state["ng_plus"] = int(state.get("ng_plus", 0)) + 1
+	state["owned"] = ["rm101"]
+	state["cleared"] = {}
+	state["cutscenes"] = {}
+	state["ranks_ng"] = state.get("ranks", {})
+	state["ranks"] = {}
+	log_event("New Game+ cycle %d started. Gear, crew and stats carried over." % int(state["ng_plus"]))
+	save_game()
 
 
 func record_battle_stats(kills: int, damage: float, died: bool = false) -> void:

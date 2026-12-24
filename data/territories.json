@@ -523,7 +523,7 @@
       "faction": "hall_monitors",
       "level": 13,
       "layout": "hallway",
-      "leader": "officer_marge",
+      "leader": "watch_captain",
       "connections": [
         "corner_store"
       ],
@@ -531,7 +531,7 @@
         "auditorium"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Bus Loop. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: night.",
       "reward": {
         "xp": 90,
         "money": 21,
@@ -548,7 +548,8 @@
         "r": 0.07,
         "label": "left"
       },
-      "start": false
+      "start": false,
+      "twist": "night"
     },
     {
       "id": "corner_store",
@@ -558,7 +559,7 @@
       "faction": "recess_raiders",
       "level": 14,
       "layout": "cafeteria",
-      "leader": "lunch_lady_hilda",
+      "leader": "food_truck_baron",
       "connections": [
         "rec_center"
       ],
@@ -566,7 +567,7 @@
         "bus_loop"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Corner Store. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: extra_platforms.",
       "reward": {
         "xp": 144,
         "money": 33,
@@ -583,7 +584,8 @@
         "r": 0.07,
         "label": "right"
       },
-      "start": false
+      "start": false,
+      "twist": "extra_platforms"
     },
     {
       "id": "rec_center",
@@ -601,7 +603,7 @@
         "corner_store"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Rec Center. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: blocked_doors.",
       "reward": {
         "xp": 222,
         "money": 45,
@@ -619,7 +621,8 @@
         "r": 0.07,
         "label": "left"
       },
-      "start": false
+      "start": false,
+      "twist": "blocked_doors"
     },
     {
       "id": "public_library",
@@ -637,7 +640,7 @@
         "rec_center"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Public Library. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: night.",
       "reward": {
         "xp": 264,
         "money": 54,
@@ -654,7 +657,8 @@
         "r": 0.07,
         "label": "right"
       },
-      "start": false
+      "start": false,
+      "twist": "night"
     },
     {
       "id": "skate_park",
@@ -672,7 +676,7 @@
         "public_library"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Skate Park. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: extra_platforms.",
       "reward": {
         "xp": 432,
         "money": 84,
@@ -691,7 +695,8 @@
         "r": 0.07,
         "label": "left"
       },
-      "start": false
+      "start": false,
+      "twist": "extra_platforms"
     },
     {
       "id": "laundromat",
@@ -709,7 +714,7 @@
         "skate_park"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Laundromat. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: blocked_doors.",
       "reward": {
         "xp": 180,
         "money": 39,
@@ -726,7 +731,8 @@
         "r": 0.07,
         "label": "right"
       },
-      "start": false
+      "start": false,
+      "twist": "blocked_doors"
     },
     {
       "id": "arcade",
@@ -736,7 +742,7 @@
       "faction": "honor_society",
       "level": 19,
       "layout": "computer_lab",
-      "leader": "admin_admin",
+      "leader": "arcade_champ",
       "connections": [
         "tunnel_walk"
       ],
@@ -744,7 +750,7 @@
         "laundromat"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Arcade. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: night.",
       "reward": {
         "xp": 312,
         "money": 63,
@@ -762,7 +768,8 @@
         "r": 0.07,
         "label": "left"
       },
-      "start": false
+      "start": false,
+      "twist": "night"
     },
     {
       "id": "tunnel_walk",
@@ -772,7 +779,7 @@
       "faction": "honor_society",
       "level": 20,
       "layout": "science_lab",
-      "leader": "the_bookworm",
+      "leader": "officer_marge",
       "connections": [
         "pizza_plaza"
       ],
@@ -780,7 +787,7 @@
         "arcade"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Tunnel Walk. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: extra_platforms.",
       "reward": {
         "xp": 366,
         "money": 72,
@@ -798,7 +805,8 @@
         "r": 0.07,
         "label": "right"
       },
-      "start": false
+      "start": false,
+      "twist": "extra_platforms"
     },
     {
       "id": "pizza_plaza",
@@ -808,7 +816,7 @@
       "faction": "recess_raiders",
       "level": 21,
       "layout": "cafeteria",
-      "leader": "admin_admin",
+      "leader": "lunch_lady_hilda",
       "connections": [
         "front_lawn"
       ],
@@ -816,7 +824,7 @@
         "tunnel_walk"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Pizza Plaza. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: blocked_doors.",
       "reward": {
         "xp": 144,
         "money": 33,
@@ -833,7 +841,8 @@
         "r": 0.07,
         "label": "left"
       },
-      "start": false
+      "start": false,
+      "twist": "blocked_doors"
     },
     {
       "id": "front_lawn",
@@ -843,7 +852,7 @@
       "faction": "hall_monitors",
       "level": 22,
       "layout": "playground",
-      "leader": "deputy_kevin",
+      "leader": "hoa_president",
       "connections": [
         "city_hall"
       ],
@@ -851,7 +860,7 @@
         "pizza_plaza"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: Front Lawn. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: night.",
       "reward": {
         "xp": 114,
         "money": 27,
@@ -868,7 +877,8 @@
         "r": 0.07,
         "label": "right"
       },
-      "start": false
+      "start": false,
+      "twist": "night"
     },
     {
       "id": "city_hall",
@@ -886,7 +896,7 @@
         "front_lawn"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: City Hall Steps. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: extra_platforms.",
       "reward": {
         "xp": 516,
         "money": 102,
@@ -907,7 +917,8 @@
         "r": 0.07,
         "label": "left"
       },
-      "start": false
+      "start": false,
+      "twist": "extra_platforms"
     },
     {
       "id": "block_party",
@@ -923,7 +934,7 @@
         "city_hall"
       ],
       "desc": "After the last bell, Pinecrest spills into the neighborhood: The Block Party. Bigger blocks, bigger grudges, same meterstick.",
-      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan.",
+      "intel": "After-school remix of a familiar Pinecrest arena: higher levels, bigger grudges, same hand-tuned floor plan. Twist: blocked_doors.",
       "reward": {
         "xp": 840,
         "money": 180,
@@ -942,7 +953,8 @@
         "r": 0.07,
         "label": "right"
       },
-      "start": false
+      "start": false,
+      "twist": "blocked_doors"
     }
   ]
 }

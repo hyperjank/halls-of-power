@@ -1,0 +1,115 @@
+{
+  "chapter_2": [
+    {
+      "speaker": "PRINCIPAL POWERS",
+      "text": "Reminder: the courtyard is closed for 'routine restructuring.' It has been closed for eleven years.",
+      "voice": "principal_1"
+    },
+    {
+      "speaker": "MILO",
+      "text": "Coach Brenda's running drills in the gym! She's yelling things that sound like basketball poetry!",
+      "voice": "milo_1"
+    },
+    {
+      "speaker": "PRISCILLA",
+      "text": "If we take the gym, we'll need a permit. I prepared one and signed it 'anonymous.'",
+      "voice": "priscilla_1"
+    }
+  ],
+  "chapter_3": [
+    {
+      "speaker": "THE BOOKWORM",
+      "text": "Shhh. This is a library.",
+      "voice": "bookworm_1"
+    },
+    {
+      "speaker": "DEX",
+      "text": "Page one of the binder says Principal Powers told me 'See me after class.' In second grade. I'm still waiting.",
+      "voice": ""
+    },
+    {
+      "speaker": "WREN",
+      "text": "I've got the AV cart. If we can find the school bell controls, I can ruin everyone's schedule.",
+      "voice": "wren_1"
+    }
+  ],
+  "chapter_4": [
+    {
+      "speaker": "ADMIN ADMIN",
+      "text": "Your appointment has been rescheduled. Your settings have been updated. Please take a number.",
+      "voice": "admin_admin_1"
+    },
+    {
+      "speaker": "SUNNY",
+      "text": "I'm going to paint a mustache on everyone in administration. For the mural.",
+      "voice": "sunny_1"
+    },
+    {
+      "speaker": "TANK",
+      "text": "I'll flatten the line. Then I'll apologize. Then I'll tuck them in.",
+      "voice": "tank_1"
+    }
+  ],
+  "chapter_5": [
+    {
+      "speaker": "PRINCIPAL POWERS",
+      "text": "School's out. But this is a neighborhood of rules. My rules. Also, stay off my lawn.",
+      "voice": "principal_1"
+    },
+    {
+      "speaker": "MILO",
+      "text": "TEN territories! TWELVE! I have lost count! The crowd is EVERYWHERE!",
+      "voice": "milo_1"
+    },
+    {
+      "speaker": "PRISCILLA",
+      "text": "This is technically an annexation. I filed the paperwork.",
+      "voice": "priscilla_1"
+    }
+  ],
+  "boss_bookworm": [
+    {
+      "speaker": "THE BOOKWORM",
+      "text": "Heavy attacks get shushed in my stacks. Light, dance, and leave the whispering to me.",
+      "voice": "bookworm_1"
+    }
+  ],
+  "boss_hilda": [
+    {
+      "speaker": "LUNCH LADY HILDA",
+      "text": "I have a ladle and a hairnet and nothing left to lose. JUMP the wave, sweetie.",
+      "voice": "hilda_1"
+    }
+  ],
+  "boss_admin_admin": [
+    {
+      "speaker": "ADMIN ADMIN",
+      "text": "You are now entering the queue. Please do not attack the shield. Please do attack the shield. I have updated your settings.",
+      "voice": "admin_admin_1"
+    }
+  ],
+  "boss_principal_powers": [
+    {
+      "speaker": "PRINCIPAL POWERS",
+      "text": "I have read your permanent record. All of it. I have notes.",
+      "voice": "principal_1"
+    }
+  ],
+  "ending": [
+    {
+      "speaker": "PRINCIPAL POWERS",
+      "text": "Fine. You win. The school is yours. I'm keeping my parking spot.",
+      "voice": "principal_1"
+    },
+    {
+      "speaker": "MILO",
+      "text": "THE CROWD GOES WILD! THE CROWD OF EVERYONE GOES WILD!",
+      "voice": "milo_1"
+    },
+    {
+      "speaker": "PRISCILLA",
+      "text": "The paperwork is filed. The school is now technically a co-op.",
+      "voice": "priscilla_1"
+    }
+  ]
+}

@@ -192,6 +192,7 @@ func _build_ui() -> void:
 	ui_layer.add_child(title_screen)
 	title_screen.new_game_requested.connect(start_new_campaign)
 	title_screen.continue_game_requested.connect(continue_campaign)
+	title_screen.ng_plus_requested.connect(_on_ng_plus_requested)
 	title_screen.quit_requested.connect(func(): get_tree().quit())
 
 	strategy_screen = StrategyScreen.new()
@@ -387,6 +388,11 @@ func start_new_campaign() -> void:
 	_enter_campaign(true, "")
 
 
+func _on_ng_plus_requested() -> void:
+	Game.start_ng_plus()
+	_enter_campaign(false, "rm101")
+
+
 func continue_campaign() -> void:
 	if Game.load_game():
 		_enter_campaign(false, Game.next_recommended())
@@ -444,6 +450,15 @@ func _is_any_overlay_open() -> bool:
 
 func start_battle(tid: String, p_autoplay = null) -> void:
 	var use_autoplay: bool = autoplay_battles if p_autoplay == null else bool(p_autoplay)
+	if not use_autoplay and ResourceLoader.exists("res://scripts/ui/cutscene_screen.gd"):
+		var ckey: String = CutsceneScreen.pick_for_territory(tid)
+		if ckey != "" and not Game.has_seen_cutscene(ckey):
+			Game.mark_cutscene(ckey)
+			var scr := CutsceneScreen.new()
+			add_child(scr)
+			scr.setup(ckey)
+			scr.closed.connect(func(): start_battle(tid, p_autoplay))
+			return
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	_force_close_overlays()

@@ -2,6 +2,25 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.4.0 (combat/enemy depth, war 2.0 systems, authored Library & Campus, cutscenes, NG+ foundation)
+
+- **3 new enemy archetypes with distinct answers:**
+  - **Shield Hall Monitor** (elite guard) — frontal light hits chip; heavy/air slam/special breaks guard, flanking works.
+  - **Substitute Lobber** — high-arc lunch tray with 2.6 m splash + landing ring + lingering danger zone; keep moving or perfect-dodge.
+  - **Hallway Enforcer** — counters 3 straight light hits with a `GOTCHA!` grab (0.85 s stun); heavy hits reset its counter, and it has a 4 s cooldown. Added to 16 encounters including Gym/Library/Science/Tech/Big Yard/Admin and all After School stages.
+- **Boss mechanics completed:** Admin Admin now alternates **input swap + 4.2 s shield** (`PERMISSION DENIED`, 18% damage while up) and Administration enforces a **single-attacker queue** with `NOW SERVING #n: <offense>`; Bookworm whisper muffles heavy attacks to 60% (`SHHH`); Hilda fires a telegraphed 6.8 s **ladle shockwave** that must be jumped; Principal already reads your Permanent Record.
+- **Weapon classes + 3 traits:** heavy / long-reach / fast / thrown classes now have distinct light/heavy enders (knock, reach, speed, mult bonuses); new traits **WHIRL** (Heavy fires a second 360° spin), **POGO** (air hits bounce you up + refresh a jump), **COUNTER** (Perfect Dodge releases a guard-breaking shockwave); added Janitor's Mop, Bouncy Ruler and Counter Stapler bases. Perfect dodge cooldown 0.95 s, +45% next hit, resets mash chain; stale combo at 4 lights (72%, no stun); heavy after 2 lights +25%.
+- **Push & pull war systems hardened:** enemy columns target the **weakest held player base**; **rally wave** when the player holds 4+ bases (`ENEMY RALLY — HOLD THE LINE!`); **2-phase captains** at 50% HP (enrage + summon 3); **capturable lane gates** (`SHORTCUT OPEN`) on the Campus finale; **contested-base pressure rings** that grow/pulse with capture progress; HUD second pass with frontline arrow (`>>`/`<<`), **base ownership pips + captain HP ticks**, named frontline and explicit `OBJECTIVE: TAKE 5 BASES, THEN DEFEAT PRINCIPAL POWERS`.
+- **Authored stages (no multiplier):**
+  - **Library 64 × 44 m** — sunken reading pit, open book-stack rows, west study carrels, east reference desk, two balcony routes (north catwalk 2.8 m via stepped study boxes; south bridge 2.4 m), three 5.6 m wall-jump ladder shafts, 60 fps test.
+  - **Campus finale 110 × 80 m** — three-lane outdoor war map: central avenue + plaza, north lane to Auditorium HQ, south lane to Front Gate/Cafeteria, east Gym, west West Hall; lane-divider buildings with centre gates that open on captures; `StageTest` at auditorium: bounds 110×80, 60.2 fps, 6 bases, 2 gates, momentum active.
+  - **After School twists** on all 12 remix stages: night lighting, extra climbing platforms, or barricade doors (applied per territory `twist`).
+- **Story foundation:** new JSON-driven `CutsceneScreen` (PS1 still, speaker portrait, subtitles, voice, Enter/Space/A/click next, Esc skip) with data/cutscenes.json: chapter 2–5 scenes, Bookworm/Hilda/Admin Admin/Principal boss intros, ending payoff; auto-plays once per save before non-autoplay battles, skipped in autoplay/tests. **New After School leaders**: Neighborhood Watch Captain, Food Truck Baron, Arcade Champ, HOA President assigned across the remix chapter.
+- **Replay foundation:** best rank now shown in the territory sidebar (`BEST RANK: S`), first S-rank awards +$120; **NG+**: title-screen `NEW GAME+` button once campaign is complete — carries gear/crew/stats, resets ownership/ranks, +5 enemy levels per cycle.
+- **Hardening:** rotating `.bak` save backup on every write.
+- **Android:** versionCode 12 / version 2.4.0, stable signing key + GitHub auto-update.
+- **Still open (next pass):** new recorded voice clips for the 4 new leaders + extra cutscene lines; full Medal Gallery + map-node rank badges; branching route lanes; challenge doors/rematch modifiers; settings/remapping/save slots; extra crew literal gags; Windows CI build; full autoplay NG+ all-route QA.
+
 ### What's new in v2.3.0 (stage ranks/medals + hand-rebuilt Cafeteria)
 
 - **Stage ranks S/A/B/C:** every victory now evaluates speed + damage taken (war battles time-weighted ×2.6): S = ≤15% HP lost in ≤75 s (land battles), A = ≤35% in ≤130 s, B = ≤70%, else C. The result screen shows `RANK S // BEST S // DAMAGE TAKEN n` with a NEW! flag on improvement; best rank per territory is saved in the profile (`ranks`) and logged in the Permanent Record. Gives every stage — including the 24-stage remix chapter — a StarFox-style medal chase and reason to rematch.

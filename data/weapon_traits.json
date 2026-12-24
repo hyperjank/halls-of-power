@@ -50,5 +50,17 @@
   "slammer": {
     "name": "SLAMMER",
     "desc": "+35% heavy and air-slam damage; air slams hit 0.7 m wider."
+  },
+  "whirl": {
+    "name": "WHIRL",
+    "desc": "Heavy attacks fire a second 360\u00b0 spin after a beat."
+  },
+  "pogo": {
+    "name": "POGO",
+    "desc": "Hitting an enemy in the air bounces you upward and refreshes one air jump."
+  },
+  "counter": {
+    "name": "COUNTER",
+    "desc": "Perfect Dodge releases a guard-breaking shockwave around you."
   }
 }

@@ -296,6 +296,18 @@
           {
             "arch": "prefect",
             "count": 2
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -365,6 +377,18 @@
           {
             "arch": "hall_monitor",
             "count": 2
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -503,6 +527,18 @@
           {
             "arch": "hall_monitor",
             "count": 4
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -572,6 +608,18 @@
           {
             "arch": "hall_monitor",
             "count": 4
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -793,6 +841,26 @@
         "captain": "principal_powers",
         "hq": true
       }
+    ],
+    "gates": [
+      {
+        "x": 0.0,
+        "z": -12.0,
+        "w": 11.0,
+        "d": 2.6,
+        "h": 4.0,
+        "base": "Courtyard",
+        "name": "NORTH CENTRE"
+      },
+      {
+        "x": 0.0,
+        "z": 12.0,
+        "w": 11.0,
+        "d": 2.6,
+        "h": 4.0,
+        "base": "West Hall",
+        "name": "SOUTH CENTRE"
+      }
     ]
   },
   "bus_loop": {
@@ -827,6 +895,18 @@
           {
             "arch": "hall_monitor",
             "count": 3
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -838,7 +918,7 @@
             "count": 3
           }
         ],
-        "leader": "officer_marge",
+        "leader": "watch_captain",
         "boss": true
       }
     ]
@@ -875,6 +955,18 @@
           {
             "arch": "prefect",
             "count": 1
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -894,7 +986,7 @@
             "count": 1
           }
         ],
-        "leader": "lunch_lady_hilda",
+        "leader": "food_truck_baron",
         "boss": true
       }
     ]
@@ -935,6 +1027,18 @@
           {
             "arch": "prefect",
             "count": 2
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -1003,6 +1107,18 @@
           {
             "arch": "hall_monitor",
             "count": 2
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -1067,6 +1183,18 @@
           {
             "arch": "hall_monitor",
             "count": 4
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -1090,7 +1218,7 @@
             "count": 1
           }
         ],
-        "leader": "vice_principal_vex",
+        "leader": "captain_chad",
         "boss": true
       }
     ]
@@ -1131,6 +1259,18 @@
           {
             "arch": "prefect",
             "count": 1
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -1146,7 +1286,7 @@
             "count": 3
           }
         ],
-        "leader": "paint_pete",
+        "leader": "lunch_lady_hilda",
         "boss": true
       }
     ]
@@ -1195,6 +1335,18 @@
           {
             "arch": "hall_monitor",
             "count": 4
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -1214,7 +1366,7 @@
             "count": 2
           }
         ],
-        "leader": "admin_admin",
+        "leader": "arcade_champ",
         "boss": true
       }
     ]
@@ -1263,6 +1415,18 @@
           {
             "arch": "hall_monitor",
             "count": 4
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -1286,7 +1450,7 @@
             "count": 2
           }
         ],
-        "leader": "doctor_detention",
+        "leader": "officer_marge",
         "boss": true
       }
     ]
@@ -1322,6 +1486,18 @@
           },
           {
             "arch": "prefect",
+            "count": 1
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
             "count": 1
           }
         ]
@@ -1379,6 +1555,18 @@
           {
             "arch": "hall_monitor",
             "count": 1
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -1394,7 +1582,7 @@
             "count": 1
           }
         ],
-        "leader": "captain_chad",
+        "leader": "hoa_president",
         "boss": true
       }
     ]
@@ -1443,6 +1631,18 @@
           {
             "arch": "hall_monitor",
             "count": 4
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -1462,7 +1662,7 @@
             "count": 2
           }
         ],
-        "leader": "dean_discipline",
+        "leader": "admin_admin",
         "boss": true
       }
     ]
@@ -1511,6 +1711,18 @@
           {
             "arch": "hall_monitor",
             "count": 8
+          },
+          {
+            "arch": "shield_monitor",
+            "count": 1
+          },
+          {
+            "arch": "lobber",
+            "count": 2
+          },
+          {
+            "arch": "grappler",
+            "count": 1
           }
         ]
       },
@@ -1588,6 +1800,26 @@
         "owner": "enemy",
         "captain": "principal_powers",
         "hq": true
+      }
+    ],
+    "gates": [
+      {
+        "x": 0.0,
+        "z": -12.0,
+        "w": 11.0,
+        "d": 2.6,
+        "h": 4.0,
+        "base": "Courtyard",
+        "name": "NORTH CENTRE"
+      },
+      {
+        "x": 0.0,
+        "z": 12.0,
+        "w": 11.0,
+        "d": 2.6,
+        "h": 4.0,
+        "base": "West Hall",
+        "name": "SOUTH CENTRE"
       }
     ]
   }

@@ -5,6 +5,7 @@ extends Control
 
 signal new_game_requested
 signal continue_game_requested
+signal ng_plus_requested
 signal quit_requested
 
 var f_px: Font
@@ -13,6 +14,7 @@ var f_ui: Font
 var f_uib: Font
 var btn_new: Button
 var btn_continue: Button
+var btn_ng: Button
 var btn_help: Button
 var btn_quit: Button
 var btn_update: Button
@@ -49,6 +51,11 @@ func _build_buttons() -> void:
 			continue_game_requested.emit()
 	)
 
+	btn_ng = UIKit.button("NEW GAME+", Color(0.88, 0.55, 0.95), false, Vector2(150, 32), 11)
+	btn_ng.position = Vector2(x + 224, 218)
+	btn_ng.visible = false
+	add_child(btn_ng)
+	btn_ng.pressed.connect(func(): ng_plus_requested.emit())
 	btn_help = UIKit.button("HOW TO PLAY", UIKit.GOLD_SOFT, false, Vector2(208, 27), 11)
 	btn_help.position = Vector2(x, 290)
 	add_child(btn_help)
@@ -88,6 +95,10 @@ func refresh() -> void:
 	else:
 		btn_continue.text = "CONTINUE  —  LV %d  //  %d/%d TERRITORIES" % [int(_summary.get("level", 1)), int(_summary.get("owned", 0)), Game.total_territories()]
 		btn_continue.disabled = false
+	if btn_ng != null:
+		btn_ng.visible = Game.campaign_complete()
+		if btn_ng.visible:
+			btn_ng.text = "NEW GAME+  %d" % (int(Game.state.get("ng_plus", 0)) + 1)
 	queue_redraw()
 
 

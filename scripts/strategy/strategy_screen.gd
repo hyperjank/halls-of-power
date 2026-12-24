@@ -476,6 +476,9 @@ func _refresh_sidebar() -> void:
 	# intel
 	var intel_lbl := UIKit.label_wrapped("INTEL: " + str(t.get("intel", "")), 8, Color(fac_col.r * 0.55 + 0.45, fac_col.g * 0.55 + 0.45, fac_col.b * 0.55 + 0.45), "ui_semibold", 200)
 	side_box.add_child(intel_lbl)
+	var best_rk: String = Game.best_rank(selected)
+	var rk_lbl := UIKit.label(("BEST RANK: %s" % best_rk) if best_rk != "" else "BEST RANK: —", 8, UIKit.GOLD_SOFT if best_rk != "" else Color(0.62, 0.68, 0.8), "pixel_bold")
+	side_box.add_child(rk_lbl)
 	# reward card
 	var reward: Dictionary = t.get("reward", {})
 	var rcard := PanelContainer.new()
