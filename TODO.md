@@ -35,7 +35,8 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 
 - [ ] Headless logic tests (no display) for GameData/Game: rarity weights sum, all bases/affix refs resolve, every encounter references valid archetypes, every territory layout has an ArenaBuilder branch, XP curve monotonic, save migration.
 - [ ] Settings overlay: music/SFX volume, fullscreen/windowed, key bindings reference; options persisted beside the save.
-- [ ] Export preset + Linux build script if export templates become available; `run.sh` currently launches the Godot binary.
+- [x] macOS release workflow + universal export preset (`.github/workflows/macos-release.yml`, `export_presets.cfg`); Release zip built by CI and linked from README.
+- [ ] Optional: Linux/Windows release jobs and a standalone local export script.
 - [ ] Object pooling only if enemy counts rise to 60+; 20–30 active with FX runs comfortably.
 - [ ] Extra set dressing for library centre and lobby walls (banners/student art) and auditorium backdrop.
 - [ ] Remove the benign anchor warning noise by replacing `UIKit.full_rect(self)` + `size = Vector2(640,360)` with plain `position/size` where appropriate.

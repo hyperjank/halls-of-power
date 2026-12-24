@@ -1,0 +1,91 @@
+name: Build macOS app
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8 editor and export templates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot" "$RUNNER_TEMP/dl"
+          cd "$RUNNER_TEMP/dl"
+          ARCH="$(uname -m)"
+          if [ "$ARCH" = "arm64" ]; then
+            GODOT_URL="https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_macos.arm64.zip"
+          else
+            GODOT_URL="https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_macos.x86_64.zip"
+          fi
+          echo "Downloading $GODOT_URL"
+          curl -fL --retry 3 -o godot.zip "$GODOT_URL"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -type f -path '*/Contents/MacOS/Godot' | head -1)"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --headless --version
+
+          echo "Downloading export templates"
+          curl -fL --retry 3 -o templates.tpz "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
+          mkdir -p "$RUNNER_TEMP/tpl"
+          unzip -q templates.tpz -d "$RUNNER_TEMP/tpl"
+          TPL_DIR="$HOME/Library/Application Support/Godot/export_templates/4.8.stable"
+          mkdir -p "$TPL_DIR"
+          cp -R "$RUNNER_TEMP/tpl/templates/." "$TPL_DIR/"
+          ls "$TPL_DIR" | head -20
+
+      - name: Import project and export universal macOS app
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --import
+          mkdir -p build/raw build/exported
+          "$GODOT_BIN" --headless --path . --export-release "macOS" build/raw/HALLS_OF_POWER_macOS.zip
+          ls -lh build/raw/
+          unzip -q build/raw/HALLS_OF_POWER_macOS.zip -d build/exported
+          APP="$(find build/exported -maxdepth 2 -name '*.app' -type d | head -1)"
+          if [ -z "$APP" ]; then
+            echo "No .app bundle found in export" >&2
+            exit 1
+          fi
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          echo "Export contents:"; find build/exported -maxdepth 3 | head -20
+          # Ad-hoc sign so Apple Silicon accepts the universal binary; no Developer ID needed.
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+          # Package with ditto so extended attributes/symlinks survive.
+          ditto -c -k --sequesterRsrc --keepParent "$APP" build/HALLS_OF_POWER_macOS.zip
+          ls -lh build/HALLS_OF_POWER_macOS.zip
+          shasum -a 256 build/HALLS_OF_POWER_macOS.zip
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HALLS_OF_POWER_macOS
+          path: build/HALLS_OF_POWER_macOS.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/HALLS_OF_POWER_macOS.zip --clobber
+          else
+            gh release create "$TAG" build/HALLS_OF_POWER_macOS.zip \
+              --title "HALLS OF POWER $TAG" \
+              --notes-file .github/RELEASE_NOTES.md \
+              --latest
+          fi

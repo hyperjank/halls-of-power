@@ -19,6 +19,16 @@ DISPLAY=:0 "$HOME/.local/godot/Godot_v4.8-stable_linux.x86_64" --path . --resolu
 
 The game renders internally at **640×360** and upscales with nearest-neighbour filtering to a 1280×720 window. A window-manager/X display is required for rendering; `tests/ArenaTour.tscn` and the UI tests use the host's `DISPLAY=:0`.
 
+### Play on macOS (no install)
+
+Grab the latest universal `.app` (Apple Silicon + Intel) from **[Releases](https://github.com/hyperjank/halls-of-power/releases/latest)**:
+
+1. Download `HALLS_OF_POWER_macOS.zip` and unzip it.
+2. **Right-click `HALLS OF POWER.app` → Open** the first time (it is ad-hoc signed, not Apple-notarized, so a plain double-click is blocked by Gatekeeper). If macOS still refuses: `xattr -dr com.apple.quarantine "/Applications/HALLS OF POWER.app"`.
+3. Play with mouse + keyboard as listed below.
+
+The build is produced by `.github/workflows/macos-release.yml` on every `v*` tag using Godot 4.8 and the universal export preset in `export_presets.cfg`. To build it yourself on a Mac: install Godot 4.8 and its export templates, open `project.godot`, then **Project → Export → macOS → Export Project**. The workflow also uploads the zip as a workflow artifact on manual runs.
+
 ## Controls
 
 | Input | Action |

@@ -2,6 +2,9 @@
 .godot/
 *.translation
 
+# build output
+build/
+
 # test output
 screenshots/_*
 *.tmp
