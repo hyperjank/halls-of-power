@@ -101,6 +101,8 @@ var war_spawn_t: float = 0.0
 var war_ally_spawn_t: float = 0.0
 var war_capture_t: float = 0.0
 var war_hud_banner_t: float = 0.0
+var war_momentum: float = 0.0
+var war_frontline_name: String = ""
 
 
 func start(p_territory_id: String, p_autoplay: bool = false) -> void:
@@ -1016,6 +1018,8 @@ func _start_war() -> void:
 				leader_node = cap
 	war_spawn_t = 0.3
 	war_ally_spawn_t = 0.2
+	war_momentum = 0.0
+	war_frontline_name = ""
 	wave_index = 0
 	wave_count = war_bases.size()
 	var ann: String = str(encounter_data.get("announcement", ""))
@@ -1111,21 +1115,29 @@ func _war_update(delta: float) -> void:
 	for a in ally_grp:
 		if is_instance_valid(a) and a is CrowdUnit and not a.dead:
 			crowd_ally += 1
-	# spawn streams from bases
+	# Push & pull: bases ARE your army. Every held base feeds soldiers; live captains bolster theirs.
+	var eb: int = _owned_count("enemy")
+	var pb0: int = _owned_count("player")
+	var live_caps: int = 0
+	for b in war_bases:
+		if str(b.owner) == "enemy" and is_instance_valid(b.captain_node) and not b.captain_node.dead:
+			live_caps += 1
+	var e_cap: int = mini(185, 45 + 20 * eb + 8 * live_caps)
+	var a_cap: int = mini(105, 18 + 13 * pb0)
 	if war_spawn_t <= 0.0:
-		war_spawn_t = 0.16
-		if enemy_grp.size() < war_enemy_cap:
+		war_spawn_t = 0.15 if eb >= 3 else 0.23
+		if enemy_grp.size() < e_cap:
 			var models: Array = ["hall_monitor", "hall_monitor", "hall_monitor", "bully", "dodgeballer", "prefect"]
 			for k in range(3):
-				if enemy_grp.size() + k >= war_enemy_cap:
+				if enemy_grp.size() + k >= e_cap:
 					break
 				var fromp: Vector3 = _random_owned_base("enemy")
 				_spawn_war_crowd("enemy", str(models[randi() % models.size()]), fromp)
 	if war_ally_spawn_t <= 0.0:
-		war_ally_spawn_t = 0.22
-		if ally_grp.size() < war_ally_cap:
+		war_ally_spawn_t = 0.17 if pb0 >= 3 else 0.25
+		if ally_grp.size() < a_cap:
 			for k in range(2):
-				if ally_grp.size() + k >= war_ally_cap:
+				if ally_grp.size() + k >= a_cap:
 					break
 				_spawn_war_crowd("ally", "ally", _random_owned_base("player"))
 	# base capture / defence (do the geometry checks ~5x/sec)
@@ -1157,10 +1169,21 @@ func _war_update(delta: float) -> void:
 				if float(b.capture_prog) >= 1.0:
 					_capture_base(b, "enemy")
 				_recolor_base(b)
-	# HUD feedback / shields / win
-	var pb: int = _owned_count("player")
+	# Momentum follows base balance and swings on captures; frontline = most contested base.
+	var balance: float = clampf(float(pb0 - _owned_count("enemy")) / float(max(1, war_bases.size() - 1)), -1.0, 1.0)
+	war_momentum = move_toward(war_momentum, balance, delta * 0.28)
+	war_momentum = clampf(war_momentum, -1.0, 1.0)
+	var best_score: float = -1.0
+	var fl_name: String = ""
+	for b in war_bases:
+		var contested: float = float(b.capture_prog) * 2.0 + 0.15 * float(_count_near("enemy", b.pos, float(b.radius) * 1.6) + _count_near("ally", b.pos, float(b.radius) * 1.6))
+		if contested > best_score:
+			best_score = contested
+			fl_name = str(b.name)
+	war_frontline_name = fl_name
+	var pb: int = pb0
 	wave_index = pb
-	control_pct = clampf(float(pb) / float(max(1, war_bases.size())), 0.0, 0.99)
+	control_pct = clampf((war_momentum + 1.0) * 0.5, 0.0, 0.99)
 	# Principal is untouchable until the other bases are taken
 	if is_instance_valid(leader_node) and not leader_node.dead:
 		var need: int = war_bases.size() - 1
@@ -1178,15 +1201,21 @@ func _capture_base(b: Dictionary, new_owner: String) -> void:
 	_recolor_base(b)
 	var col: Color = Color(0.45, 0.75, 1.0) if new_owner == "player" else Color(1.0, 0.45, 0.4)
 	if new_owner == "player":
+		war_momentum = clampf(war_momentum + 0.32, -1.0, 1.0)
 		for k in range(5):
 			_spawn_war_crowd("ally", "ally", b.pos)
-		hud.show_banner("BASE CAPTURED", "%s joins the coup!" % str(b.name), 2.2, col, false)
+		# enemy line breaks: nearby enemy crowd takes panic damage and gets knocked back
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(e) and e is CrowdUnit and not e.dead and e.global_position.distance_to(b.pos) <= float(b.radius) * 1.9:
+				e.take_damage(e.max_hp * 0.22, b.pos, 4.0, {"stun": 0.3})
+		hud.show_banner("BASE CAPTURED", "%s joins the coup — the enemy line breaks!" % str(b.name), 2.2, col, false)
 		Audio.sfx("ui_confirm", 1.0, -4.0)
 	else:
+		war_momentum = clampf(war_momentum - 0.32, -1.0, 1.0)
 		for k in range(4):
 			var models: Array = ["hall_monitor", "bully"]
 			_spawn_war_crowd("enemy", str(models[randi() % models.size()]), b.pos)
-		hud.show_banner("BASE LOST", "%s is back under school control." % str(b.name), 2.2, col, false)
+		hud.show_banner("BASE LOST", "%s is back under school control — hold the line!" % str(b.name), 2.2, col, false)
 		Audio.sfx("ui_back", 0.8, -5.0)
 
 

@@ -333,8 +333,9 @@ func _process(delta: float) -> void:
 		var roll: float = clampf(move_speed, 0.0, 1.4)
 		var wob: float = sin(_anim_time * 6.5)
 		hips.position.y = 0.875 + absf(wob) * 0.014 * roll
-		torso.rotation = Vector3(0.30 + 0.12 * roll, wob * 0.07 * roll, 0.07)
-		head.rotation = Vector3(-0.24 - 0.04 * roll, -wob * 0.07 * roll, 0.0)
+		torso.rotation = Vector3(-0.12 + 0.05 * roll, wob * 0.07 * roll, 0.07)
+		head.rotation = Vector3(0.11 - 0.03 * roll, -wob * 0.07 * roll, 0.0)
+		hips.rotation.x = -0.06
 		leg_l.rotation = Vector3(0.30, 0.0, -0.11)
 		leg_r.rotation = Vector3(-0.34, 0.0, 0.11)
 		knee_l.rotation = Vector3(-0.48 - 0.20 * roll, 0.0, 0.0)

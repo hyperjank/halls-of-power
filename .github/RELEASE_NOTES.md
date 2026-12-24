@@ -2,6 +2,24 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.1.0 (real character ragdolls, meaningful push & pull, rebuilt Gym)
+
+- **Actual ragdolls, not bricks:** death now spawns a jointed ragdoll made from the character's own kit meshes — torso, head, both arms, both legs (6 rigid bodies + 5 ConeTwist joints), using the real character material. Limbs flop, collide with the floor/furniture and tumble for 3.6–4.6 s (active cap 5 big / 7 small). `RagdollTest` reports 11 nodes for a regular enemy and the screenshot shows the kid's body tumbling by the lockers. Crowd units use their own kit too.
+- **Heelys tilted back:** the rolling stance now leans slightly back (torso −0.12, hips −0.06, chin up) instead of nose-down, with the wheels/scissor stance intact.
+- **Push and pull that actually pushes and pulls (whole-school war):**
+  - **Bases feed armies:** enemy soldier cap = 45 + 20 × enemy bases + 8 × live enemy captains (max 185); allied cap = 18 + 13 × player bases (max 105). Taking a base literally grows your crowd and shrinks theirs; killing a captain weakens their cap before you even flip his base.
+  - **Momentum & front line:** capture swings momentum ±0.32 around the base balance; capturing a base breaks the nearby enemy line (22% panic damage + knockback to enemy crowd in the ring), while losing one calls for holding the line. HUD bar is now **FRONTLINE MOMENTUM**, and the line beneath names the **most contested base** (`FRONT: CAFETERIA  BASES 2/6  ARMY …`), so you can see where the fight is actually happening.
+  - Spawn cadence scales with base count too (3+ bases = faster reinforcement streams).
+- **Hand-rebuilt Gym (first proper stage, not a multiplier):** `_gym` is now authored directly at 72 × 48 m (2× old area, no global scaling) with distinct purposeful zones and vertical routes:
+  - championship court with painted keys/centre, two hoops and wall pads;
+  - west auxiliary mat room with stacked wrestling-mat platforms and two 5.6 m wall-jump pillars;
+  - south locker corridor with lockers, benches, vending/fountain;
+  - east assembly stage with steps, podium and curtain wall;
+  - **4-tier bleachers** climbable step-by-step (0.5→2.0 m) leading to a **3.4 m north catwalk** for double-jump/mantle routes;
+  - open-plan low divider stubs (no full walls blocking AI or sightlines); `GymTest` confirms 72×48 bounds, clean spawn/movement, no errors; `arena_gym.png` and `gym_new_battle.png` show the court, bleachers and stage in play.
+- **Android:** versionCode 9 / version 2.1.0, stable signing key + GitHub auto-update.
+- **Next:** roll the Gym pattern out one stage at a time (cafeteria, library, campus), then branching routes/medals to push toward a full-size paid release.
+
 ### What's fixed in v2.0.1 (reverted the 5× stage stretch)
 
 The v2.0.0 "make every stage 5× larger" pass was a cop-out: multiplying each layout's footprint left huge empty rooms, distorted proportions, longer walks without content, and copy-pasted parkour towers — it damaged the feel of the game. This release **reverts the scale hack**:

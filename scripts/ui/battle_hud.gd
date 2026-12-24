@@ -302,9 +302,9 @@ func _draw_hud() -> void:
 	var fac_col: Color = battle.faction_color
 	_bar(obj_x + 8, 32, obj_w - 16, 9, cfrac, Color(0.3, 0.88, 0.62))
 	canvas.draw_rect(Rect2(obj_x + 8 + (obj_w - 16) * (1.0 - cfrac), 32, (obj_w - 16) * (1.0 - cfrac), 9), Color(fac_col.r, fac_col.g, fac_col.b, 0.55))
-	_text(obj_x + obj_w * 0.5, 32, ("SCHOOL CONTROL  %d%%" if is_war else "TERRITORY CONTROL  %d%%") % int(round(cfrac * 100.0)), 7, Color(1, 1, 1), f_pxb, 1)
+	_text(obj_x + obj_w * 0.5, 32, ("FRONTLINE MOMENTUM  %d%%" if is_war else "TERRITORY CONTROL  %d%%") % int(round(cfrac * 100.0)), 7, Color(1, 1, 1), f_pxb, 1)
 	if is_war:
-		_text(obj_x + 8, 43, "BASES %d/%d   ARMY %d   KILLS %d" % [battle.wave_index, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
+		_text(obj_x + 8, 43, "FRONT: %s   BASES %d/%d   ARMY %d   KILLS %d" % [str(battle.get("war_frontline_name")).to_upper(), battle.wave_index, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
 	else:
 		_text(obj_x + 8, 43, "WAVE %d/%d   FOES %d   KILLS %d" % [battle.wave_index + 1 if battle.wave_index < battle.wave_count else battle.wave_count, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
 

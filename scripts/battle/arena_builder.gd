@@ -9,7 +9,7 @@ extends RefCounted
 # Bigger halls/outdoors give the game a sense of scale without editing every coordinate.
 const LAYOUT_SCALE := {
 	"classroom_wing": 1.0,   # tutorial layout stays tight; its door routing is unscaled
-	"hallway": 1.35, "playground": 1.6, "cafeteria": 1.45, "art_room": 1.4, "gym": 1.75,
+	"hallway": 1.35, "playground": 1.6, "cafeteria": 1.45, "art_room": 1.4, "gym": 1.0,
 	"library": 1.55, "computer_lab": 1.45, "science_lab": 1.5, "admin": 1.45,
 	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.8,
 }
@@ -939,69 +939,117 @@ static func _art_room(c: Ctx) -> void:
 
 
 static func _gym(c: Ctx) -> void:
-	var H: float = 5.2
+	# HAND-AUTHORED GYM v2 (world units, LAYOUT_SCALE 1.0): 72 x 48 m
+	# Main championship court (centre) + auxiliary mat room (west) + locker corridor (south)
+	# + assembly stage (east) with tiered bleacher routes, a north catwalk and wall-jump pillars.
+	var H: float = 7.2
 	c.ceiling_h = H
-	c.params["ambient_color"] = Color(0.48, 0.46, 0.5)
-	c.params["fog_color"] = Color(0.62, 0.66, 0.72)
-	c.player_spawn = Vector3(0, 0, 6.4)
-	c.ally_spawns = [Vector3(-1.9, 0, 6.8), Vector3(1.9, 0, 6.8), Vector3(-2.8, 0, 7.5), Vector3(2.8, 0, 7.5)]
-	c.bounds = Rect2(-14, -10, 28, 20)
-	c.spawn_points = [Vector3(-10.5, 0, -7), Vector3(10.5, 0, -7), Vector3(0, 0, -7.5), Vector3(-10.5, 0, -2.5), Vector3(10.5, 0, -2.5),
-		Vector3(-6.5, 0, -0.5), Vector3(6.5, 0, -0.5), Vector3(-10.0, 0, 3.5), Vector3(10.0, 0, 3.5), Vector3(0, 0, 2.0),
-		Vector3(-3.0, 0, -4.0), Vector3(3.0, 0, -4.0)]
-	c.b("floor_wood").add_floor(-14, 14, -10, 10, 0, Color(1.0, 0.93, 0.78), 0.42)
-	# court paint: centre line, circle-ish diamond, two painted keys
-	c.b("floor_wood").add_box(Vector3(0, 0.006, 0), Vector3(27.4, 0.006, 0.14), Color(0.96, 0.95, 0.9), 0.42)
-	c.b("floor_wood").add_box(Vector3(-12.8, 0.007, 0), Vector3(0.14, 0.006, 19.4), Color(0.96, 0.95, 0.9), 0.42)
-	c.b("floor_wood").add_box(Vector3(12.8, 0.007, 0), Vector3(0.14, 0.006, 19.4), Color(0.96, 0.95, 0.9), 0.42)
-	c.b("floor_wood").add_box(Vector3(-8.6, 0.007, 0), Vector3(5.2, 0.006, 4.6), Color(0.86, 0.3, 0.28), 0.42)
-	c.b("floor_wood").add_box(Vector3(8.6, 0.007, 0), Vector3(5.2, 0.006, 4.6), Color(0.28, 0.5, 0.84), 0.42)
-	c.b("floor_wood").add_box(Vector3(0, 0.010, 0), Vector3(3.4, 0.006, 3.4), Color(0.3, 0.56, 0.9), 0.42)
-	c.b("floor_wood").add_box(Vector3(0, 0.013, 0), Vector3(1.8, 0.006, 1.8), Color(0.95, 0.82, 0.3), 0.42)
-	c.ceiling(-14, 14, -10, 10, H)
-	c.wall(-14.15, -10, 14.15, -10, 0, H, 0.3, Color(0.9, 0.95, 1.0), "wall_plaster_blue")
-	c.wall(-14.15, 10, 14.15, 10, 0, H, 0.3, Color(0.9, 0.95, 1.0), "wall_plaster_blue")
-	c.wall(-14.15, -10, -14.15, 10, 0, H, 0.3, Color(0.9, 0.95, 1.0), "wall_plaster_blue")
-	c.wall(14.15, -10, 14.15, 10, 0, H, 0.3, Color(0.9, 0.95, 1.0), "wall_plaster_blue")
-	# wall safety pads
+	c.params["ambient_color"] = Color(0.5, 0.48, 0.52)
+	c.params["fog_color"] = Color(0.6, 0.66, 0.74)
+	c.params["fog_start"] = 24.0
+	c.params["fog_end"] = 92.0
+	c.player_spawn = Vector3(0, 0, 11.0)
+	c.ally_spawns = [Vector3(-2.2, 0, 11.5), Vector3(2.2, 0, 11.5), Vector3(-3.6, 0, 12.2), Vector3(3.6, 0, 12.2)]
+	c.bounds = Rect2(-36, -24, 72, 48)
+	c.spawn_points = [
+		Vector3(-10, 0, -12), Vector3(8, 0, -12), Vector3(-4, 0, 2), Vector3(10, 0, 4),
+		Vector3(18, 0, -8), Vector3(18, 0, 9), Vector3(30, 0, 0), Vector3(28, 0, -9),
+		Vector3(-24, 0, -16), Vector3(-30, 0, -14), Vector3(-22, 0, -3), Vector3(-31, 0, 2),
+		Vector3(-24, 0, 3), Vector3(-12, 0, 8), Vector3(6, 0, 8), Vector3(14, 0, -2),
+		Vector3(26, 0, 10), Vector3(-10, 0, 19), Vector3(16, 0, 19),
+	]
+	# ---- floors: base hardwood + three zone reads
+	c.b("floor_wood").add_floor(-36, 36, -24, 24, 0.0, Color(0.96, 0.88, 0.72), 0.42)
+	c.b("floor_wood").add_floor(-16, 24, -17, 15, 0.004, Color(1.0, 0.95, 0.82), 0.42)
+	c.b("floor_tile_blue").add_floor(-36, -16, -24, 6, 0.006, Color(0.72, 0.8, 0.92), 0.5)
+	c.b("floor_linoleum").add_floor(-16, 36, 15, 24, 0.006, Color(0.9, 0.9, 0.86), 0.5)
+	c.b("floor_wood").add_floor(24, 36, -12, 12, 0.008, Color(0.82, 0.62, 0.42), 0.45)
+	# main court paint
+	c.b("floor_wood").add_box(Vector3(4, 0.012, -1), Vector3(36.0, 0.006, 0.18), Color(0.96, 0.95, 0.9), 0.42)
+	c.b("floor_wood").add_box(Vector3(-10.5, 0.013, -1), Vector3(0.18, 0.006, 27.0), Color(0.96, 0.95, 0.9), 0.42)
+	c.b("floor_wood").add_box(Vector3(18.5, 0.013, -1), Vector3(0.18, 0.006, 27.0), Color(0.96, 0.95, 0.9), 0.42)
+	c.b("floor_wood").add_box(Vector3(-5.2, 0.013, -1), Vector3(6.0, 0.006, 6.0), Color(0.84, 0.28, 0.26), 0.42)
+	c.b("floor_wood").add_box(Vector3(13.4, 0.013, -1), Vector3(6.0, 0.006, 6.0), Color(0.26, 0.48, 0.84), 0.42)
+	c.b("floor_wood").add_box(Vector3(4, 0.015, -1), Vector3(4.4, 0.006, 4.4), Color(0.28, 0.54, 0.9), 0.42)
+	c.b("floor_wood").add_box(Vector3(4, 0.017, -1), Vector3(2.2, 0.006, 2.2), Color(0.95, 0.82, 0.3), 0.42)
+	# aux mat markings
+	for i in range(3):
+		c.b("floor_tile_blue").add_box(Vector3(-26, 0.012, -14.0 + i * 10.0), Vector3(17.0, 0.006, 0.16), Color(0.94, 0.94, 0.9), 0.5)
+	# ---- shell
+	c.ceiling(-36, 36, -24, 24, H)
+	c.wall(-36.15, -24, 36.15, -24, 0, H, 0.3, Color(0.9, 0.95, 1.0), "wall_plaster_blue")
+	c.wall(-36.15, 24, 36.15, 24, 0, H, 0.3, Color(0.9, 0.95, 1.0), "wall_plaster_blue")
+	c.wall(-36.15, -24, -36.15, 24, 0, H, 0.3, Color(0.9, 0.95, 1.0), "wall_plaster_blue")
+	c.wall(36.15, -24, 36.15, 24, 0, H, 0.3, Color(0.9, 0.95, 1.0), "wall_plaster_blue")
+	# open-plan zones: low corner divider stubs only (no full walls — AI and players both need sightlines)
+	for stub in [Vector2(-16, -22.0), Vector2(-16, 4.0), Vector2(-11.0, 15.0), Vector2(31.5, 15.0)]:
+		c.b("wall_plaster").add_box(Vector3(stub.x, 0.65, stub.y), Vector3(0.4, 1.3, 3.0), Color(0.88, 0.9, 0.96), 0.55)
+		c.block(stub.x, stub.y, 0.4, 3.0, 0.0, 0.0, 1.3)
+	# wall safety pads (main court)
 	var pad := Color(0.24, 0.44, 0.78)
-	c.b("fabric").add_box(Vector3(0, 1.2, -9.78), Vector3(26.0, 2.2, 0.14), pad, 0.6)
-	c.b("fabric").add_box(Vector3(0, 1.2, 9.78), Vector3(26.0, 2.2, 0.14), pad, 0.6)
-	c.b("fabric").add_box(Vector3(-13.78, 1.2, 0), Vector3(0.14, 2.2, 18.0), pad, 0.6)
-	c.b("fabric").add_box(Vector3(13.78, 1.2, 0), Vector3(0.14, 2.2, 18.0), pad, 0.6)
-	# championship banners high on the end walls
-	var bcols := [Color(0.86, 0.2, 0.22), Color(0.95, 0.78, 0.26), Color(0.22, 0.42, 0.82), Color(0.24, 0.62, 0.4)]
-	for i in range(4):
-		c.b("paper").add_box(Vector3(-9.0 + i * 6.0, 4.1, -9.78), Vector3(2.4, 1.5, 0.08), bcols[i], 1.0)
-		c.b("paper").add_box(Vector3(-9.0 + i * 6.0, 4.35, -9.72), Vector3(1.3, 0.22, 0.04), Color(0.98, 0.94, 0.8), 1.0)
-	# bleachers
-	c.prop("bleachers", -12.0, -4.0, -90.0)
-	c.block(-12.0, -4.0, 1.95, 3.15, 0.0, 0.0, 1.6)
-	c.prop("bleachers", -12.0, 4.0, -90.0)
-	c.block(-12.0, 4.0, 1.95, 3.15, 0.0, 0.0, 1.6)
-	c.prop("bleachers", 12.0, -4.0, 90.0)
-	c.block(12.0, -4.0, 1.95, 3.15, 0.0, 0.0, 1.6)
-	c.prop("bleachers", 12.0, 4.0, 90.0)
-	c.block(12.0, 4.0, 1.95, 3.15, 0.0, 0.0, 1.6)
-	# hoops at the two ends
-	c.prop("basketball_hoop", 0.0, -8.9, 180.0, 0.0, 0.9)
-	c.block(0.0, -8.9, 0.6, 0.6, 0.0, 0.0, 3.4)
-	c.prop("basketball_hoop", 0.0, 8.9, 0.0, 0.0, 0.9)
-	c.block(0.0, 8.9, 0.6, 0.6, 0.0, 0.0, 3.4)
-	# equipment around the edges
-	c.prop("bench", -7.8, 9.2, 0.0)
-	c.prop("bench", 7.8, 9.2, 0.0)
-	c.prop("trash_can", -8.9, 9.2, 0.0)
-	c.prop("trash_can", 8.9, 9.2, 0.0)
-	c.prop("planter", -13.2, -8.8, 0.0, 0.0, 0.85)
-	c.prop("planter", 13.2, -8.8, 0.0, 0.0, 0.85)
-	c.prop("flag", -13.0, 8.3, 0.0)
-	# high windows on both long walls
-	for z in [-6.0, -2.0, 2.0, 6.0]:
-		c.window_x(-13.84, z, 3.7, 2.8, 1.3, 1)
-		c.window_x(13.84, z, 3.7, 2.8, 1.3, -1)
-	for p in [Vector2(-7, -5.2), Vector2(7, -5.2), Vector2(-7, 0), Vector2(7, 0), Vector2(-7, 5.2), Vector2(7, 5.2)]:
-		c.light_panel(p.x, p.y, H, 2.4, 0.55)
+	c.b("fabric").add_box(Vector3(4, 1.3, -16.78), Vector3(39.0, 2.4, 0.12), pad, 0.6)
+	c.b("fabric").add_box(Vector3(4, 1.3, 14.78), Vector3(39.0, 2.4, 0.12), pad, 0.6)
+	c.b("fabric").add_box(Vector3(-15.78, 1.3, -4), Vector3(0.12, 2.4, 21.0), pad, 0.6)
+	# banners high on north wall
+	var bcols := [Color(0.86, 0.2, 0.22), Color(0.95, 0.78, 0.26), Color(0.22, 0.42, 0.82), Color(0.24, 0.62, 0.4), Color(0.72, 0.36, 0.78), Color(0.92, 0.52, 0.2)]
+	for i in range(6):
+		c.b("paper").add_box(Vector3(-10.0 + i * 5.5, 5.6, -23.78), Vector3(2.4, 1.6, 0.08), bcols[i], 1.0)
+		c.b("paper").add_box(Vector3(-10.0 + i * 5.5, 5.85, -23.72), Vector3(1.3, 0.22, 0.04), Color(0.98, 0.94, 0.8), 1.0)
+	# ---- tiered bleachers along main court west side (climbable steps, top 2.0 m)
+	for t in range(4):
+		var bx: float = -15.2 + t * 1.0
+		var bh: float = 0.5 + t * 0.5
+		var colb: Color = Color(0.26, 0.46, 0.8) if t % 2 == 0 else Color(0.3, 0.52, 0.86)
+		c.b("wood").add_box(Vector3(bx, bh * 0.5, -4.0), Vector3(0.96, bh, 18.0), colb, 0.65)
+		c.b("wood").add_box(Vector3(bx, bh + 0.04, -4.0), Vector3(1.0, 0.08, 18.0), Color(0.86, 0.82, 0.72), 0.7)
+		c.block(bx, -4.0, 1.0, 18.0, 0.0, 0.0, bh + 0.08)
+	# west glass backboard / hoop mounted over the bleachers? keep main hoops at ends
+	c.prop("basketball_hoop", 4.0, -16.2, 180.0, 0.0, 1.0)
+	c.prop("basketball_hoop", 4.0, 13.8, 0.0, 0.0, 1.0)
+	# ---- north catwalk: reached from bleacher top by double-jump/mantle (height 3.4 m)
+	c.b("wood").add_box(Vector3(4.0, 3.4, -15.6), Vector3(21.0, 0.26, 1.8), Color(0.78, 0.6, 0.4), 0.7)
+	c.b("wood").add_box(Vector3(4.0, 1.7, -16.45), Vector3(21.0, 3.4, 0.12), Color(0.3, 0.34, 0.4), 0.7)
+	c.block(4.0, -15.6, 21.0, 1.8, 0.0, 3.27, 3.53)
+	for px2 in [-6.0, 0.2, 6.4, 13.0]:
+		c.b("wood").add_box(Vector3(px2, 3.9, -16.2), Vector3(0.16, 1.0, 1.8), Color(0.32, 0.36, 0.42), 0.7)
+	# ---- east assembly stage with two steps and curtain wall
+	c.b("wood").add_box(Vector3(30.0, 0.6, 0.0), Vector3(12.0, 1.2, 22.0), Color(0.78, 0.58, 0.38), 0.55)
+	c.b("wood").add_box(Vector3(24.4, 0.3, 0.0), Vector3(1.2, 0.6, 12.0), Color(0.8, 0.62, 0.42), 0.55)
+	c.block(30.0, 0.0, 12.0, 22.0, 0.0, 0.0, 1.2)
+	c.block(24.4, 0.0, 1.2, 12.0, 0.0, 0.0, 0.6)
+	c.prop("podium", 32.2, 0.0, 90.0, 1.2, 1.0)
+	c.b("fabric").add_box(Vector3(35.7, 3.6, 0.0), Vector3(0.2, 4.6, 22.0), Color(0.56, 0.16, 0.22), 0.7)
+	# ---- auxiliary mat room (west): stacked wrestling mats (platforms) + wall-jump pillars
+	var matcols := [Color(0.24, 0.44, 0.8), Color(0.82, 0.32, 0.28), Color(0.24, 0.58, 0.44)]
+	for i in range(3):
+		var mh: float = 0.7 + i * 0.7
+		var ms: float = 4.2 - i * 1.0
+		var mx: float = -27.0 + i * 2.0
+		var mz: float = -13.0 + i * 2.0
+		c.b("fabric").add_box(Vector3(mx, mh * 0.5, mz), Vector3(ms, mh, ms), matcols[i], 0.7)
+		c.block(mx, mz, ms, ms, 0.0, 0.0, mh)
+	for pp in [Vector3(-31.5, 0, 1.0), Vector3(-20.5, 0, -19.5)]:
+		c.b("wall_plaster").add_box(Vector3(pp.x, 2.8, pp.z), Vector3(2.4, 5.6, 2.4), Color(0.74, 0.8, 0.88), 0.55)
+		c.block(pp.x, pp.z, 2.4, 2.4, 0.0, 0.0, 5.6)
+	# ---- locker corridor (south): lockers, benches, equipment
+	for li in range(8):
+		c.prop("locker_bank", -11.0 + li * 5.4, 23.3, 180.0)
+	for bi in [-8.0, 4.0, 20.0]:
+		c.prop("bench", bi, 16.5, 0.0)
+	c.prop("vending_machine", 28.0, 23.2, 180.0)
+	c.prop("trash_can", 12.0, 23.2)
+	c.prop("water_fountain", -14.2, 22.8, 90.0)
+	c.prop("flag", -34.5, 21.0, 0.0)
+	# aux room props
+	c.prop("bench", -34.6, -8.0, 90.0)
+	c.prop("bench", -34.6, 2.0, 90.0)
+	c.prop("planter", -17.2, -21.5, 0.0, 0.0, 0.85)
+	c.prop("trophy_case", -35.4, 4.8, 90.0)
+	# high windows & light panels
+	for z in [-14.0, -6.0, 2.0, 10.0]:
+		c.window_x(35.84, z, 3.6, 2.4, 1.4, -1)
+	for p in [Vector2(-8, -8), Vector2(4, -8), Vector2(16, -8), Vector2(-8, 6), Vector2(4, 6), Vector2(16, 6), Vector2(-26, -10), Vector2(-26, 1), Vector2(4, 19), Vector2(22, 19)]:
+		c.light_panel(p.x, p.y, H, 2.6, 0.55)
 
 
 static func _library(c: Ctx) -> void:
