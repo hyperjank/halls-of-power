@@ -31,6 +31,14 @@
       "title": "THE PRINCIPAL'S OFFICE",
       "range": "7th \u2013 8th Grade",
       "desc": "The Faculty runs the school from the administration building. The whole campus is watching. Take the yard. Take the office. Take the microphone. School's out forever \u2014 if you win."
+    },
+    {
+      "id": 5,
+      "name": "After School",
+      "chapter": "CHAPTER 5",
+      "title": "THE NEIGHBORHOOD",
+      "range": "3:15 PM \u2013 Dusk",
+      "desc": "The last bell rings and the map gets bigger. Take the block, one wider stage at a time."
     }
   ],
   "factions": {
@@ -506,6 +514,435 @@
         "r": 0.085,
         "label": "right"
       }
+    },
+    {
+      "id": "bus_loop",
+      "name": "Bus Loop",
+      "subtitle": "The 3:15 Stampede",
+      "grade": 5,
+      "faction": "hall_monitors",
+      "level": 13,
+      "layout": "hallway",
+      "leader": "officer_marge",
+      "connections": [
+        "corner_store"
+      ],
+      "requires": [
+        "auditorium"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Bus Loop. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 90,
+        "money": 21,
+        "item_level": 3,
+        "guaranteed_rarity": "uncommon"
+      },
+      "bonus": {
+        "move_speed": 0.2
+      },
+      "bonus_text": "Shortcut knowledge: +0.2 Move Speed",
+      "map": {
+        "x": 0.05,
+        "y": 0.07,
+        "r": 0.07,
+        "label": "left"
+      },
+      "start": false
+    },
+    {
+      "id": "corner_store",
+      "name": "Corner Store",
+      "subtitle": "Slushie Turf War",
+      "grade": 5,
+      "faction": "recess_raiders",
+      "level": 14,
+      "layout": "cafeteria",
+      "leader": "lunch_lady_hilda",
+      "connections": [
+        "rec_center"
+      ],
+      "requires": [
+        "bus_loop"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Corner Store. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 144,
+        "money": 33,
+        "item_level": 5,
+        "guaranteed_rarity": "uncommon"
+      },
+      "bonus": {
+        "snacks": 1
+      },
+      "bonus_text": "Supply line: +1 healing snack per battle",
+      "map": {
+        "x": 0.22,
+        "y": 0.05,
+        "r": 0.07,
+        "label": "right"
+      },
+      "start": false
+    },
+    {
+      "id": "rec_center",
+      "name": "Rec Center",
+      "subtitle": "Open Gym, Closed Fists",
+      "grade": 5,
+      "faction": "recess_raiders",
+      "level": 15,
+      "layout": "gym",
+      "leader": "coach_brenda",
+      "connections": [
+        "public_library"
+      ],
+      "requires": [
+        "corner_store"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Rec Center. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 222,
+        "money": 45,
+        "item_level": 7,
+        "guaranteed_rarity": "rare"
+      },
+      "bonus": {
+        "allies": 1,
+        "max_hp": 15
+      },
+      "bonus_text": "Team tryouts: +1 ally and +15 Max Health",
+      "map": {
+        "x": 0.4,
+        "y": 0.06,
+        "r": 0.07,
+        "label": "left"
+      },
+      "start": false
+    },
+    {
+      "id": "public_library",
+      "name": "Public Library",
+      "subtitle": "The Late Fee Collection",
+      "grade": 5,
+      "faction": "honor_society",
+      "level": 16,
+      "layout": "library",
+      "leader": "the_bookworm",
+      "connections": [
+        "skate_park"
+      ],
+      "requires": [
+        "rec_center"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Public Library. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 264,
+        "money": 54,
+        "item_level": 8,
+        "guaranteed_rarity": "rare"
+      },
+      "bonus": {
+        "xp_bonus": 0.15
+      },
+      "bonus_text": "Study hall: +15% XP",
+      "map": {
+        "x": 0.58,
+        "y": 0.05,
+        "r": 0.07,
+        "label": "right"
+      },
+      "start": false
+    },
+    {
+      "id": "skate_park",
+      "name": "Skate Park",
+      "subtitle": "Grind or Get Grounded",
+      "grade": 5,
+      "faction": "faculty",
+      "level": 17,
+      "layout": "schoolyard",
+      "leader": "captain_chad",
+      "connections": [
+        "laundromat"
+      ],
+      "requires": [
+        "public_library"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Skate Park. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 432,
+        "money": 84,
+        "item_level": 11,
+        "guaranteed_rarity": "epic"
+      },
+      "bonus": {
+        "allies": 1,
+        "move_speed": 0.2,
+        "damage_pct": 0.08
+      },
+      "bonus_text": "Home field: +1 ally, +0.2 Move Speed, +8% damage",
+      "map": {
+        "x": 0.76,
+        "y": 0.07,
+        "r": 0.07,
+        "label": "left"
+      },
+      "start": false
+    },
+    {
+      "id": "laundromat",
+      "name": "Laundromat",
+      "subtitle": "No Spins, No Mercy",
+      "grade": 5,
+      "faction": "recess_raiders",
+      "level": 18,
+      "layout": "art_room",
+      "leader": "lunch_lady_hilda",
+      "connections": [
+        "arcade"
+      ],
+      "requires": [
+        "skate_park"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Laundromat. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 180,
+        "money": 39,
+        "item_level": 6,
+        "guaranteed_rarity": "rare"
+      },
+      "bonus": {
+        "loot_luck": 0.1
+      },
+      "bonus_text": "Eye for treasure: +10% Loot Luck",
+      "map": {
+        "x": 0.94,
+        "y": 0.1,
+        "r": 0.07,
+        "label": "right"
+      },
+      "start": false
+    },
+    {
+      "id": "arcade",
+      "name": "Arcade",
+      "subtitle": "High Score, Higher Stakes",
+      "grade": 5,
+      "faction": "honor_society",
+      "level": 19,
+      "layout": "computer_lab",
+      "leader": "admin_admin",
+      "connections": [
+        "tunnel_walk"
+      ],
+      "requires": [
+        "laundromat"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Arcade. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 312,
+        "money": 63,
+        "item_level": 9,
+        "guaranteed_rarity": "epic"
+      },
+      "bonus": {
+        "special_power": 0.25,
+        "hype_gain": 0.15
+      },
+      "bonus_text": "Overclock: +25% special power, +15% Hype gain",
+      "map": {
+        "x": 0.95,
+        "y": 0.32,
+        "r": 0.07,
+        "label": "left"
+      },
+      "start": false
+    },
+    {
+      "id": "tunnel_walk",
+      "name": "Tunnel Walk",
+      "subtitle": "Echoes in the Underpass",
+      "grade": 5,
+      "faction": "honor_society",
+      "level": 20,
+      "layout": "science_lab",
+      "leader": "the_bookworm",
+      "connections": [
+        "pizza_plaza"
+      ],
+      "requires": [
+        "arcade"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Tunnel Walk. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 366,
+        "money": 72,
+        "item_level": 10,
+        "guaranteed_rarity": "epic"
+      },
+      "bonus": {
+        "damage_pct": 0.06,
+        "crit": 0.05
+      },
+      "bonus_text": "Experimental edge: +6% damage, +5% crit chance",
+      "map": {
+        "x": 0.95,
+        "y": 0.56,
+        "r": 0.07,
+        "label": "right"
+      },
+      "start": false
+    },
+    {
+      "id": "pizza_plaza",
+      "name": "Pizza Plaza",
+      "subtitle": "Last Slice Standing",
+      "grade": 5,
+      "faction": "recess_raiders",
+      "level": 21,
+      "layout": "cafeteria",
+      "leader": "admin_admin",
+      "connections": [
+        "front_lawn"
+      ],
+      "requires": [
+        "tunnel_walk"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Pizza Plaza. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 144,
+        "money": 33,
+        "item_level": 5,
+        "guaranteed_rarity": "uncommon"
+      },
+      "bonus": {
+        "snacks": 1
+      },
+      "bonus_text": "Supply line: +1 healing snack per battle",
+      "map": {
+        "x": 0.93,
+        "y": 0.78,
+        "r": 0.07,
+        "label": "left"
+      },
+      "start": false
+    },
+    {
+      "id": "front_lawn",
+      "name": "Front Lawn",
+      "subtitle": "The Neighborhood Watch",
+      "grade": 5,
+      "faction": "hall_monitors",
+      "level": 22,
+      "layout": "playground",
+      "leader": "deputy_kevin",
+      "connections": [
+        "city_hall"
+      ],
+      "requires": [
+        "pizza_plaza"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: Front Lawn. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 114,
+        "money": 27,
+        "item_level": 4,
+        "guaranteed_rarity": "uncommon"
+      },
+      "bonus": {
+        "allies": 1
+      },
+      "bonus_text": "Recess crew: +1 ally in every battle",
+      "map": {
+        "x": 0.72,
+        "y": 0.95,
+        "r": 0.07,
+        "label": "right"
+      },
+      "start": false
+    },
+    {
+      "id": "city_hall",
+      "name": "City Hall Steps",
+      "subtitle": "Annexing the Annex",
+      "grade": 5,
+      "faction": "faculty",
+      "level": 23,
+      "layout": "admin",
+      "leader": "admin_admin",
+      "connections": [
+        "block_party"
+      ],
+      "requires": [
+        "front_lawn"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: City Hall Steps. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 516,
+        "money": 102,
+        "item_level": 12,
+        "guaranteed_rarity": "epic"
+      },
+      "bonus": {
+        "attr_points": 1,
+        "special_cost": 0.15,
+        "armor": 3,
+        "xp_bonus": 0.15,
+        "allies": 1
+      },
+      "bonus_text": "Permanent records: +1 attribute point, -15% special cost, +3 armor, +15% XP, +1 ally",
+      "map": {
+        "x": 0.48,
+        "y": 0.96,
+        "r": 0.07,
+        "label": "left"
+      },
+      "start": false
+    },
+    {
+      "id": "block_party",
+      "name": "The Block Party",
+      "subtitle": "Whole Neighborhood War",
+      "grade": 5,
+      "faction": "faculty",
+      "level": 24,
+      "layout": "campus_showdown",
+      "leader": "principal_powers",
+      "connections": [],
+      "requires": [
+        "city_hall"
+      ],
+      "desc": "After the last bell, Pinecrest spills into the neighborhood: The Block Party. Bigger blocks, bigger grudges, same meterstick.",
+      "intel": "A larger neighborhood stage redesigned for platforming: climb the towers, mantles and Heelys matter, and bonus Hall Passes sit on the high routes.",
+      "reward": {
+        "xp": 840,
+        "money": 180,
+        "item_level": 13,
+        "guaranteed_rarity": "legendary"
+      },
+      "bonus": {
+        "damage_pct": 0.15,
+        "crit": 0.05,
+        "hype_gain": 0.2
+      },
+      "bonus_text": "School-wide address: +15% damage, +5% crit, +20% Hype gain",
+      "map": {
+        "x": 0.2,
+        "y": 0.95,
+        "r": 0.07,
+        "label": "right"
+      },
+      "start": false
     }
   ]
 }

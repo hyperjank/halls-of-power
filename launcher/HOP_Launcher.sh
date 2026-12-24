@@ -20,7 +20,7 @@ DESKTOP_FILE="$HOME/Desktop/HALLS OF POWER.desktop"
 MENU_FILE="$HOME/.local/share/applications/halls-of-power.desktop"
 LAUNCHER_PATH="$HOME/.local/bin/hop-launcher.sh"
 
-LAUNCHER_VERSION="1.9.0"
+LAUNCHER_VERSION="2.0.0"
 NO_UPDATE=0
 UPDATE_ONLY=0
 INSTALL_SHORTCUT=0

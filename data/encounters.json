@@ -794,5 +794,801 @@
         "hq": true
       }
     ]
+  },
+  "bus_loop": {
+    "music": "battle",
+    "title": "BUS LOOP  //  THE 3:15 STAMPEDE",
+    "intro": "Bus Loop. The school day is over, but nobody told the hall_monitors. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  HALLWAY PATROL",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 6
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  BULLY PATROL",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  OFFICER MARGE",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 3
+          }
+        ],
+        "leader": "officer_marge",
+        "boss": true
+      }
+    ]
+  },
+  "corner_store": {
+    "music": "battle",
+    "title": "CORNER STORE  //  SLUSHIE TURF WAR",
+    "intro": "Corner Store. The school day is over, but nobody told the recess_raiders. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  LUNCH LINE BRAWL",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 6
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  TABLE FIVE RUSH",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          },
+          {
+            "arch": "prefect",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  LUNCH LADY HILDA",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          },
+          {
+            "arch": "cheer_captain",
+            "count": 1
+          }
+        ],
+        "leader": "lunch_lady_hilda",
+        "boss": true
+      }
+    ]
+  },
+  "rec_center": {
+    "music": "battle",
+    "title": "REC CENTER  //  OPEN GYM, CLOSED FISTS",
+    "intro": "Rec Center. The school day is over, but nobody told the recess_raiders. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  TEAM TRYOUTS",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  FULL-COURT PRESS",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "prefect",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  BIKE RACK BRENDA",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 2
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "cheer_captain",
+            "count": 1
+          }
+        ],
+        "leader": "coach_brenda",
+        "boss": true
+      }
+    ]
+  },
+  "public_library": {
+    "music": "battle",
+    "title": "PUBLIC LIBRARY  //  THE LATE FEE COLLECTION",
+    "intro": "Public Library. The school day is over, but nobody told the honor_society. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  SILENCE PLEASE",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 1
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  OVERDUE NOTICES",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  THE BOOKWORM",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ],
+        "leader": "the_bookworm",
+        "boss": true
+      }
+    ]
+  },
+  "skate_park": {
+    "music": "battle",
+    "title": "SKATE PARK  //  GRIND OR GET GROUNDED",
+    "intro": "Skate Park. The school day is over, but nobody told the faculty. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  YARD DUTY",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 9
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  FULL SCHOOL PRESS",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  VICE PRINCIPAL VEX",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 2
+          },
+          {
+            "arch": "bully",
+            "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          },
+          {
+            "arch": "cheer_captain",
+            "count": 1
+          }
+        ],
+        "leader": "vice_principal_vex",
+        "boss": true
+      }
+    ]
+  },
+  "laundromat": {
+    "music": "battle",
+    "title": "LAUNDROMAT  //  NO SPINS, NO MERCY",
+    "intro": "Laundromat. The school day is over, but nobody told the recess_raiders. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  STUDIO SESSION",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  CRITIQUE",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "prefect",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  PAINT PETE",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          }
+        ],
+        "leader": "paint_pete",
+        "boss": true
+      }
+    ]
+  },
+  "arcade": {
+    "music": "battle",
+    "title": "ARCADE  //  HIGH SCORE, HIGHER STAKES",
+    "intro": "Arcade. The school day is over, but nobody told the honor_society. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  LOGIN FAILED",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 5
+          },
+          {
+            "arch": "bully",
+            "count": 1
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  ACCESS DENIED",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "bully",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  ADMIN ADMIN",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ],
+        "leader": "admin_admin",
+        "boss": true
+      }
+    ]
+  },
+  "tunnel_walk": {
+    "music": "battle",
+    "title": "TUNNEL WALK  //  ECHOES IN THE UNDERPASS",
+    "intro": "Tunnel Walk. The school day is over, but nobody told the honor_society. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  SAFETY GOGGLES ON",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  EXOTHERMIC",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  DOCTOR DETENTION",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ],
+        "leader": "doctor_detention",
+        "boss": true
+      }
+    ]
+  },
+  "pizza_plaza": {
+    "music": "battle",
+    "title": "PIZZA PLAZA  //  LAST SLICE STANDING",
+    "intro": "Pizza Plaza. The school day is over, but nobody told the recess_raiders. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  LUNCH LINE BRAWL",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 6
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  TABLE FIVE RUSH",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          },
+          {
+            "arch": "prefect",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  LUNCH LADY HILDA",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          },
+          {
+            "arch": "cheer_captain",
+            "count": 1
+          }
+        ],
+        "leader": "lunch_lady_hilda",
+        "boss": true
+      }
+    ]
+  },
+  "front_lawn": {
+    "music": "battle",
+    "title": "FRONT LAWN  //  THE NEIGHBORHOOD WATCH",
+    "intro": "Front Lawn. The school day is over, but nobody told the hall_monitors. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  PLAYGROUND PATROL",
+        "spawns": [
+          {
+            "arch": "hall_monitor",
+            "count": 7
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  RECESS ENFORCEMENT",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  CAPTAIN CHAD",
+        "spawns": [
+          {
+            "arch": "bully",
+            "count": 1
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 1
+          }
+        ],
+        "leader": "captain_chad",
+        "boss": true
+      }
+    ]
+  },
+  "city_hall": {
+    "music": "battle",
+    "title": "CITY HALL STEPS  //  ANNEXING THE ANNEX",
+    "intro": "City Hall Steps. The school day is over, but nobody told the faculty. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  PLEASE TAKE A NUMBER",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  THE PAPERWORK",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  DEAN DISCIPLINE",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
+          }
+        ],
+        "leader": "dean_discipline",
+        "boss": true
+      }
+    ]
+  },
+  "block_party": {
+    "music": "boss",
+    "title": "THE BLOCK PARTY  //  WHOLE NEIGHBORHOOD WAR",
+    "intro": "The Block Party. The school day is over, but nobody told the faculty. Bigger stage, same grudge.",
+    "waves": [
+      {
+        "banner": "WAVE 1  //  STUDENT BODY",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "banner": "WAVE 2  //  FACULTY MEETING",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 3
+          },
+          {
+            "arch": "bully",
+            "count": 4
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "banner": "FINAL WAVE  //  PRINCIPAL POWERS",
+        "spawns": [
+          {
+            "arch": "prefect",
+            "count": 2
+          },
+          {
+            "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "dodgeballer",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
+          },
+          {
+            "arch": "cheer_captain",
+            "count": 1
+          }
+        ],
+        "leader": "principal_powers",
+        "boss": true
+      }
+    ],
+    "mode": "war",
+    "war_enemy_cap": 165,
+    "war_ally_cap": 70,
+    "bases": [
+      {
+        "name": "Front Gate",
+        "x": 0.0,
+        "z": 0.86,
+        "owner": "player",
+        "home": true
+      },
+      {
+        "name": "Courtyard",
+        "x": -0.18,
+        "z": 0.5,
+        "owner": "enemy",
+        "captain": "captain_chad"
+      },
+      {
+        "name": "West Hall",
+        "x": -0.72,
+        "z": 0.02,
+        "owner": "enemy",
+        "captain": "the_bookworm"
+      },
+      {
+        "name": "Old Gym",
+        "x": 0.74,
+        "z": 0.0,
+        "owner": "enemy",
+        "captain": "coach_brenda"
+      },
+      {
+        "name": "Cafeteria",
+        "x": 0.62,
+        "z": 0.52,
+        "owner": "enemy",
+        "captain": "lunch_lady_hilda"
+      },
+      {
+        "name": "Auditorium HQ",
+        "x": 0.0,
+        "z": -0.62,
+        "owner": "enemy",
+        "captain": "principal_powers",
+        "hq": true
+      }
+    ]
   }
 }

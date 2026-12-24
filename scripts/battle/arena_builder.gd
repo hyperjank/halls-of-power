@@ -7,11 +7,13 @@ extends RefCounted
 
 # Footprint multiplier applied uniformly to each layout's geometry, colliders and markers.
 # Bigger halls/outdoors give the game a sense of scale without editing every coordinate.
+# Every stage is at least 5x its old AREA (linear x sqrt(5) over the previous scale).
+# Scaling is horizontal (XZ) only, so wall heights, furniture and parkour stay human-scale.
 const LAYOUT_SCALE := {
-	"classroom_wing": 1.0,   # tutorial layout stays tight; its door routing is unscaled
-	"hallway": 1.35, "playground": 1.6, "cafeteria": 1.45, "art_room": 1.4, "gym": 1.75,
-	"library": 1.55, "computer_lab": 1.45, "science_lab": 1.5, "admin": 1.45,
-	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.8,
+	"classroom_wing": 2.24, "hallway": 3.02, "playground": 3.58, "cafeteria": 3.24,
+	"art_room": 3.13, "gym": 3.91, "library": 3.47, "computer_lab": 3.24,
+	"science_lab": 3.35, "admin": 3.24, "schoolyard": 3.58, "auditorium": 3.69,
+	"campus_showdown": 4.02,
 }
 const GLOW := {"emission": 0.55, "tex_mix": 0.9, "affine": 0.0}
 const WARM := Color(1.0, 0.94, 0.82)
@@ -61,6 +63,8 @@ class Ctx:
 	var layout_name: String = ""
 	var ceiling_h: float = 4.2
 	var hero_center: Vector3 = Vector3.ZERO
+	var hscale: float = 1.0
+	var bonus_points: Array = []
 
 	func b(tex: String, extra: Dictionary = {}) -> GeoBuilder:
 		if not geo.has(tex):
@@ -72,12 +76,13 @@ class Ctx:
 		var n: Node3D = Assets.spawn_prop(key, params)
 		n.position = Vector3(x, y, z)
 		n.rotation.y = deg_to_rad(rot_deg)
-		n.scale = Vector3.ONE * scl
+		# root is scaled (hscale,1,hscale); cancel that on the prop so furniture stays human-sized
+		n.scale = Vector3(scl / hscale, scl, scl / hscale)
 		props_root.add_child(n)
 		# solid furniture gets a static collider (wall-mounted / ceiling decor is skipped)
 		if PROP_COLS.has(key) and y < 0.45:
 			var dim: Vector3 = PROP_COLS[key] * scl
-			block(x, z, dim.x, dim.z, rot_deg, y, y + dim.y)
+			block(x, z, dim.x / hscale, dim.z / hscale, rot_deg, y, y + dim.y)
 		return n
 
 	func block(cx: float, cz: float, sx: float, sz: float, rot_deg: float = 0.0, y0: float = 0.0, y1: float = 4.2) -> void:
@@ -457,6 +462,7 @@ static func build(parent: Node3D, layout_id: String) -> Dictionary:
 	c.colliders.collision_mask = 0
 	c.root.add_child(c.colliders)
 	c.params = INTERIOR.duplicate()
+	c.hscale = float(LAYOUT_SCALE.get(layout_id, 1.0))
 	match layout_id:
 		"classroom_wing": _classroom_wing(c)
 		"hallway": _hallway(c)
@@ -474,30 +480,83 @@ static func build(parent: Node3D, layout_id: String) -> Dictionary:
 		_:
 			push_error("Unknown layout: " + layout_id)
 			_classroom_wing(c)
-	# ---- uniform world scale for a larger sense of scale (actors/camera stay normal size)
+	# ---- horizontal-only world scale: huge floor plans, human-scale walls/furniture
 	var scl: float = float(LAYOUT_SCALE.get(layout_id, 1.0))
 	if absf(scl - 1.0) > 0.001:
-		c.root.scale = Vector3.ONE * scl
+		c.root.scale = Vector3(scl, 1.0, scl)
 		var sc3 := Vector3(scl, 1.0, scl)
 		c.player_spawn *= sc3
 		c.hero_center *= sc3
-		c.ceiling_h *= scl
 		for i in c.ally_spawns.size():
 			c.ally_spawns[i] = c.ally_spawns[i] * sc3
 		for i in c.spawn_points.size():
 			c.spawn_points[i] = c.spawn_points[i] * sc3
 		c.bounds = Rect2(c.bounds.position * scl, c.bounds.size * scl)
 		c.params = c.params.duplicate()
-		c.params["fog_start"] = float(c.params.get("fog_start", 18.0)) * scl
-		c.params["fog_end"] = float(c.params.get("fog_end", 58.0)) * scl
+		c.params["fog_start"] = minf(float(c.params.get("fog_start", 18.0)) * scl, 80.0)
+		c.params["fog_end"] = minf(float(c.params.get("fog_end", 58.0)) * scl, 220.0)
+	# parkour redesign: stepped towers, wall-jump pillars and bonus tokens on top (world coords)
+	_add_parkour(c, layout_id, scl)
 	c.commit_all()
 	if c.hero_center == Vector3.ZERO:
 		c.hero_center = Vector3(c.bounds.position.x + c.bounds.size.x * 0.5, 0, c.bounds.position.y + c.bounds.size.y * 0.5)
 	return {
 		"layout": layout_id, "indoor": c.indoor, "params": c.params, "bounds": c.bounds,
 		"player_spawn": c.player_spawn, "ally_spawns": c.ally_spawns, "spawn_points": c.spawn_points,
-		"center": c.hero_center, "root": c.root, "ceiling_h": c.ceiling_h
+		"center": c.hero_center, "root": c.root, "ceiling_h": c.ceiling_h,
+		"bonus_points": c.bonus_points
 	}
+
+
+static func _add_parkour(c: Ctx, layout_id: String, scl: float) -> void:
+	var b: Rect2 = c.bounds
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(layout_id) & 0x7fffffff
+	var world_cx: float = (b.position.x + b.size.x * 0.5) * scl
+	var world_cz: float = (b.position.y + b.size.y * 0.5) * scl
+	var half_w: float = b.size.x * 0.5 * scl
+	var half_d: float = b.size.y * 0.5 * scl
+	var world_min := Vector2((b.position.x) * scl, (b.position.y) * scl)
+	var world_max := Vector2((b.position.x + b.size.x) * scl, (b.position.y + b.size.y) * scl)
+	var spots: Array = [Vector2(-0.60, 0.52), Vector2(0.60, 0.52), Vector2(0.0, -0.56), Vector2(-0.60, -0.34), Vector2(0.60, -0.34)]
+	var tile_cols: Array = [Color(0.86, 0.72, 0.5), Color(0.72, 0.8, 0.86), Color(0.88, 0.66, 0.56)]
+	for i in range(mini(4, spots.size())):
+		var sp: Vector2 = spots[i]
+		var wx: float = clampf(world_cx + sp.x * half_w * 0.74, world_min.x + 10.0, world_max.x - 10.0)
+		var wz: float = clampf(world_cz + sp.y * half_d * 0.74, world_min.y + 10.0, world_max.y - 10.0)
+		var dir: Vector3 = Vector3(world_cx - wx, 0, world_cz - wz)
+		if dir.length() < 1.0:
+			dir = Vector3(1, 0, 0)
+		dir = dir.normalized()
+		var heights: Array = [0.9, 1.85, 2.8]
+		var sizes: Array = [5.4, 4.4, 3.4]
+		var offs: Array = [0.0, 4.8, 9.0]
+		for step in range(3):
+			var px: float = clampf(wx + dir.x * offs[step], world_min.x + 3.0, world_max.x - 3.0)
+			var pz: float = clampf(wz + dir.z * offs[step], world_min.y + 3.0, world_max.y - 3.0)
+			var h: float = heights[step]
+			var sz_w: float = sizes[step]
+			var lx: float = px / scl
+			var lz: float = pz / scl
+			var lw: float = sz_w / scl
+			var col: Color = tile_cols[(i + step) % tile_cols.size()]
+			c.b("wood").add_box(Vector3(lx, h, lz), Vector3(lw, 0.32, lw), col, 0.7)
+			c.b("wood").add_box(Vector3(lx, h * 0.5, lz), Vector3(lw * 0.32, h, lw * 0.32), Color(0.42, 0.34, 0.26), 0.7)
+			c.block(lx, lz, lw, lw, 0.0, 0.0, h)
+		var top_x: float = clampf(wx + dir.x * 9.0, world_min.x + 3.0, world_max.x - 3.0)
+		var top_z: float = clampf(wz + dir.z * 9.0, world_min.y + 3.0, world_max.y - 3.0)
+		c.bonus_points.append(Vector3(top_x, 3.35, top_z))
+	# wall-jump pillars
+	for i in range(2):
+		var ang: float = rng.randf() * TAU
+		var px2: float = clampf(world_cx + cos(ang) * half_w * 0.52, world_min.x + 4.0, world_max.x - 4.0)
+		var pz2: float = clampf(world_cz + sin(ang) * half_d * 0.52, world_min.y + 4.0, world_max.y - 4.0)
+		var ph: float = 5.2 + rng.randf() * 1.4
+		var lx2: float = px2 / scl
+		var lz2: float = pz2 / scl
+		var pw: float = 2.2 / scl
+		c.b("wall_plaster").add_box(Vector3(lx2, ph * 0.5, lz2), Vector3(pw, ph, pw), Color(0.78, 0.82, 0.88), 0.55)
+		c.block(lx2, lz2, pw, pw, 0.0, 0.0, ph)
 
 
 # =====================================================================  VERTICAL SLICE HERO

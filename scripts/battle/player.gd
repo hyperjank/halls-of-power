@@ -112,8 +112,8 @@ func _build_camera() -> void:
 	camera_rig.add_child(cam_arm)
 	cam = Camera3D.new()
 	cam.fov = 60.0
-	cam.near = 0.24
-	cam.far = 190.0
+	cam.near = 0.30
+	cam.far = 330.0
 	cam.current = true
 	cam_arm.add_child(cam)
 	_update_camera(0.0)

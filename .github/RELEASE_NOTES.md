@@ -2,6 +2,18 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.0.0 (5× stages, parkour redesign, After School campaign — 24 territories)
+
+- **Every stage is 5× larger in area (at least):** layout scales are now `sqrt(5) ≈ 2.24×` their previous linear size (e.g. gym 1.75→3.91, campus_showdown 1.8→4.02). Scaling is applied **horizontally only** — walls stay human-scale and furniture stays normal-sized instead of turning into giant toys. Camera/fog extended (far 330, near 0.30) to read the bigger maps.
+- **Redesigned for the new movement kit:** every one of the 13 layouts now generates a deterministic **parkour layer** on top of its floor plan — four stepped towers (0.9 m → 1.85 m → 2.8 m, climbable with jump/double-jump/auto-mantle), two 5–6 m **wall-jump pillars**, and one glowing **Hall Pass token** on the top platform of each tower (`+18 HYPE`, `+$6`, collected by standing on it). Room 1A's static collider count rose 75 → 89, all with normal-sized props on a ~5× floor plan.
+- **New Chapter 5 — THE NEIGHBORHOOD (After School):** 12 new territories (levels 13–24) after the Auditorium, bringing the campaign to **24 territories / 5 chapters**:
+  - Bus Loop, Corner Store, Rec Center, Public Library, Skate Park, Laundromat, Arcade, Tunnel Walk, Pizza Plaza, Front Lawn, City Hall Steps, and the **Block Party** — a second whole-school war finale on an even bigger campus map with bases, captains and crowds.
+  - New descriptions/intel, chapter modal, map nodes, faction/leader rotation and copied+retuned encounters; each new stage inherits its layout's 5× parkour redesign.
+- **War-mode retuning for the huge maps:** crowd soldier speed 4.6–6.0, base capture radius up to 16 m so 200+ units can still contest rings across the enlarged campus.
+- **Also carries v1.9.0:** Heelys rolling stance/wheels/carve/brake/tackle, humanoid 5–7-piece ragdolls, projectile spread + smaller hitbox, air ground-slam, Pep Squad Captain support archetype, Slammer trait + Deep-Dish Lunch Tray, crew banter, 7 voiced boss intros, A-jump/RT-attack controller map.
+- **Android:** versionCode 7 / version 2.0.0, same signing key + GitHub auto-update.
+- **Next scope work:** branching routes / mission medals, NG+, and more bespoke stage geometry per chapter; this release locks the 5× scale + 24-stage foundation.
+
 ### What's new in v1.9.0 (Heelys animation + feel, real humanoid ragdolls, dodgeable shots, new depth, remapped pad)
 
 - **Heelys are now actually rollerblading, not ice:**
