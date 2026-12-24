@@ -20,15 +20,18 @@ DESKTOP_FILE="$HOME/Desktop/HALLS OF POWER.desktop"
 MENU_FILE="$HOME/.local/share/applications/halls-of-power.desktop"
 LAUNCHER_PATH="$HOME/.local/bin/hop-launcher.sh"
 
+LAUNCHER_VERSION="1.4.2"
 NO_UPDATE=0
 UPDATE_ONLY=0
 INSTALL_SHORTCUT=0
+WINDOWED=0
 PLAY_ARGS=()
 for arg in "$@"; do
   case "$arg" in
     --no-update) NO_UPDATE=1 ;;
     --update-only) UPDATE_ONLY=1 ;;
     --install-shortcut) INSTALL_SHORTCUT=1 ;;
+    --windowed) WINDOWED=1; PLAY_ARGS+=("--windowed") ;;
     --help|-h)
       sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
       exit 0 ;;
@@ -37,6 +40,7 @@ for arg in "$@"; do
 done
 
 say() { echo "[HOP] $*"; }
+say "Launcher $LAUNCHER_VERSION"
 popup() {
   # Best-effort non-blocking desktop notification; never fails the launcher.
   local kind="$1"; local text="$2"
@@ -123,6 +127,17 @@ PY
     log "github fetch failed"
   fi
   rm -f "$tmp_json"
+  # API fallback (rate limit / JSON issues): follow releases/latest redirect to find the tag,
+  # then download the stable latest asset URL directly.
+  if [ -z "$latest_tag" ] || [ -z "$download_url" ]; then
+    latest_url="$(curl -fsSLI --connect-timeout 10 --max-time 25 -H "User-Agent: HOP-Launcher" \
+      "https://github.com/$REPO/releases/latest" 2>/dev/null | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}' | tail -1)"
+    if [ -n "$latest_url" ]; then
+      latest_tag="$(printf '%s' "$latest_url" | sed 's#.*/tag/##')"
+      download_url="https://github.com/$REPO/releases/latest/download/$ASSET"
+      say "Using direct release link for $latest_tag"
+    fi
+  fi
 fi
 
 installed_version=""
@@ -200,11 +215,10 @@ if [ ! -f "$HOP_DIR/$BIN" ]; then
   fail "No game installed and the update could not be downloaded. Connect to the internet and try again."
 fi
 chmod +x "$HOP_DIR/$BIN" 2>/dev/null || true
-# Steam Deck / SteamOS runs a 1280x800 panel: launch fullscreen automatically.
-if [ "${SteamDeck:-0}" = "1" ] || [ "${HOP_FULLSCREEN:-0}" = "1" ] || \
-   grep -qiE 'jupiter|galileo|steam deck' /sys/class/dmi/id/product_name /sys/class/dmi/id/board_name 2>/dev/null; then
+# The launcher always requests fullscreen on Linux/Steam Deck unless --windowed was given.
+if [ "$WINDOWED" = "0" ]; then
   case " ${PLAY_ARGS[*]-} " in
-    *" --fullscreen "*) ;;
+    *" --fullscreen "*|*" --windowed "*) ;;
     *) PLAY_ARGS+=("--fullscreen") ;;
   esac
 fi

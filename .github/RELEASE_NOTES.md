@@ -2,6 +2,17 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's fixed in v1.4.2 (version label + fullscreen reliability)
+
+- **The bottom-left of the title screen finally shows the real version and platform** (e.g. `V1.4.2 // LINUX`), read from project settings instead of a hardcoded `V1.0`, and the window title is `HALLS OF POWER v1.4.2`. That `1.0` was a stale label on every build — it did not mean the old version was running, but now you can tell at a glance.
+- **Fullscreen made reliable on Steam Deck / Gamescope:**
+  - Fullscreen is now attempted when *any* Deck signal is present: `SteamDeck` env, DMI `Jupiter`/`Galileo`/`Valve`, **or a 1280×800 / 800×1280 display** (the Deck panel), or `--fullscreen` / `HOP_FULLSCREEN=1`.
+  - `_apply_fullscreen()` waits two frames after requesting exclusive fullscreen; if the compositor refuses it (Gamescope sometimes does), it falls back automatically to a **borderless window covering the whole screen**. Logs `HOP_DISPLAY fullscreen=1 borderless=… mode=… size=… screen=…`.
+  - **The launcher now always passes `--fullscreen` on Linux** unless `--windowed` is given, so the game no longer depends on hardware detection at all when started via `HOP_Launcher.sh`.
+  - F11 / Alt+Enter still toggles; `--windowed` explicitly forces a 1280×720 window.
+- **Launcher reliability:** `HOP_Launcher.sh` now prints `Launcher 1.4.2` at startup, and if the GitHub API call fails or is rate-limited it falls back to following the `releases/latest` redirect and downloading `releases/latest/download/HALLS_OF_POWER_linux.zip` directly. Update checks no longer silently give up because of the API.
+- **How to get it:** re-download `HOP_Launcher.sh` from this release to your Desktop, mark it executable, run it. It prints `Launcher 1.4.2`, updates the game to v1.4.2, and launches fullscreen. If the title still reads `V1.0` you are definitely looking at the old copy — replace the launcher/install.
+
 ### What's fixed in v1.4.1 (Steam Deck controls + fullscreen)
 
 - **Gamepad controls (Steam Deck / Xbox layout):** left stick moves relative to the camera, right stick orbits/pitches the camera; **A** light attack, **X** heavy, **Y** Hall Storm, **B** dash, **LB** snack, **RB** interact/collect, **Start** pause, **Back/View** gear. Bindings are installed at startup on top of the existing keyboard + mouse map, so both work at once.

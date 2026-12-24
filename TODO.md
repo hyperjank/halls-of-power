@@ -65,6 +65,8 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 
 ## Done (verified)
 
+- [x] **v1.4.2:** title bottom-left shows real `V1.4.2 // LINUX` and window title carries version; fullscreen auto-detect includes 1280×800 screen + borderless fallback when Gamescope refuses exclusive mode; launcher prints its version, always passes `--fullscreen` on Linux (unless `--windowed`), and has a direct-download fallback if the GitHub API is unavailable.
+
 - [x] **v1.4.1 Steam Deck:** native gamepad bindings (A/X/Y/B, LB/RB, start/back, left stick, right-stick camera, D-pad/left-stick UI focus + A/B); UIKit buttons focusable with focus ring + auto-focus first button; auto-fullscreen on Steam Deck / `--fullscreen` / F11 / Alt+Enter; launcher passes `--fullscreen`; `DeckTest` PASS.
 
 - [x] **v1.4.0 scale/depth/integrity:** `tools/validate_content.py` CI gate (all model/prop/texture/audio/trait/layout/encounter refs resolve); horde growth + 64-cap streaming spawns + scatter (finale 131 kills, ~60 active peak, 121 s game/59 s real at 2×); campus_showdown scaled 1.4×; weapon traits on all 12 bases + Bleed/Slow/Exposed enemy statuses with UI trait display; `CombatMechanicsTest` status checks PASS.

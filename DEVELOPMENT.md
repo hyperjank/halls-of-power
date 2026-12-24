@@ -194,6 +194,13 @@ Playtest feedback on Steam Deck: no controls, no fullscreen.
 - **Verification (`tests/DeckTest.tscn`):** `DECK bindings attack_A=true heavy_X=true special_Y=true dash_B=true heal_LB=true interact_RB=true move_axis=true ui_accept_A=true`; `DECK title_focus=true text='NEW CAMPAIGN'`; fullscreen toggle `before=0 after=3 changed=true` then restored. `HOP_DISPLAY fullscreen=1 mode=3` logged on `--fullscreen` via DeckTest. Launcher `bash -n` passes. No exhaustive gameplay runs (per Bob's direction).
 - **README/launcher:** Steam Input instruction added (set layout to Gamepad), F11/Alt+Enter fullscreen, gamepad mapping row in controls table.
 
+## v1.4.2 — real version label + fullscreen fallback
+
+- **"1.0 at the bottom" explained:** the title screen had a hardcoded `V1.0 LATE-PS1 EDITION` string in every build. It now reads `ProjectSettings.application/config/version` + `OS.get_name()` (`V1.4.2 // LINUX`) and the window title includes the version too; `project.godot` carries `config/version="1.4.2"`. So the label can no longer mislead about which build is running.
+- **Fullscreen robustness:** `_is_steam_deck()` remains env + DMI; Main also treats a 1280×800 (or 800×1280) current screen as a Deck panel. `_apply_fullscreen()` now awaits two frames after `window_set_mode(FULLSCREEN)`; if the mode isn't fullscreen (Gamescope), it falls back to borderless at screen size (position 0,0). `--windowed` overrides everything and sets 1280×720. Logs include borderless/mode/size/screen.
+- **Launcher (v1.4.2):** prints `Launcher 1.4.2`; always appends `--fullscreen` unless `--windowed`; API fallback follows `releases/latest` redirect and uses `releases/latest/download/HALLS_OF_POWER_linux.zip` if the GitHub API fails/rate-limits. `bash -n` clean.
+- **Testing:** `DeckTest` re-run after changes (bindings, title focus, fullscreen toggle, now version read from project). Per Bob's direction no exhaustive campaign runs; the launcher update path is the delivery test.
+
 ## How to run & test
 
 See `README.md` (run, controls, layout, test commands) and `docs/ASSET_PIPELINE.md` (how to rebuild/extend assets).

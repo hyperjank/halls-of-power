@@ -40,6 +40,7 @@ var dev_autostart: bool = false
 var dev_shot_name: String = ""
 var dev_shot_delay: float = 1.8
 var _force_fullscreen: bool = false
+var _force_windowed: bool = false
 var _last_input_gamepad: bool = false
 var _gamepad_focus_t: float = 0.0
 
@@ -48,9 +49,14 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_parse_args()
 	_last_input_gamepad = Input.get_connected_joypads().size() > 0
-	if _force_fullscreen or _is_steam_deck() or OS.get_environment("HOP_FULLSCREEN") == "1":
+	var scr_size: Vector2i = DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
+	var small_panel: bool = (scr_size == Vector2i(1280, 800) or scr_size == Vector2i(800, 1280))
+	if not _force_windowed and (_force_fullscreen or small_panel or _is_steam_deck() or OS.get_environment("HOP_FULLSCREEN") == "1"):
 		_force_fullscreen = true
 		call_deferred("_apply_fullscreen")
+	elif scr_size.x > 0:
+		DisplayServer.window_set_size(Vector2i(1280, 720))
+		DisplayServer.window_set_position(Vector2i(maxi(0, (scr_size.x - 1280) / 2), maxi(0, (scr_size.y - 720) / 2)))
 	_build_world()
 	_build_ui()
 	show_title()
@@ -88,6 +94,8 @@ func _parse_args() -> void:
 			dev_shot_delay = float(a.split("=", true, 1)[1])
 		elif a == "--fullscreen":
 			_force_fullscreen = true
+		elif a == "--windowed":
+			_force_windowed = true
 
 
 func _is_steam_deck() -> bool:
@@ -104,15 +112,30 @@ func _is_steam_deck() -> bool:
 
 
 func _apply_fullscreen() -> void:
+	var scr: int = DisplayServer.window_get_current_screen()
+	var ss: Vector2i = DisplayServer.screen_get_size(scr)
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	print("HOP_DISPLAY fullscreen=1 mode=", DisplayServer.window_get_mode(), " size=", DisplayServer.window_get_size())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var ok: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if not ok:
+		# Gamescope / some compositors refuse exclusive fullscreen: use a borderless window
+		# covering the whole screen instead.
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+		DisplayServer.window_set_position(Vector2i(0, 0))
+		DisplayServer.window_set_size(ss)
+	print("HOP_DISPLAY fullscreen=", 1 if ok else 0, " borderless=", 1 if not ok else 0, " mode=", DisplayServer.window_get_mode(), " size=", DisplayServer.window_get_size(), " screen=", ss)
 
 
 func _toggle_fullscreen() -> void:
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+		DisplayServer.window_set_size(Vector2i(1280, 720))
 	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+		_apply_fullscreen()
 	print("HOP_DISPLAY fullscreen=", 1 if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else 0, " size=", DisplayServer.window_get_size())
 
 
@@ -151,6 +174,8 @@ func _focus_first_button(node: Node) -> bool:
 
 
 func _build_world() -> void:
+	var __ver: String = str(ProjectSettings.get_setting("application/config/version", "dev"))
+	get_window().title = "HALLS OF POWER v%s" % __ver
 	world_root = Node3D.new()
 	world_root.name = "WorldRoot"
 	add_child(world_root)

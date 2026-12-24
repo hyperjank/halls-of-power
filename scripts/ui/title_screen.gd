@@ -107,7 +107,9 @@ func _draw() -> void:
 	_txt(35, 187, "START AS A NOBODY. OWN THE WHOLE SCHOOL.", 8, Color(0.98, 0.93, 0.8), f_pxb)
 	_txt(35, 200, "A late-PS1 schoolyard brawler  ×  loot-driven buildcraft  ×  campus conquest", 8, Color(0.72, 0.78, 0.9), f_ui)
 	# footer
-	_txt(12, 345, "WASD + MOUSE  //  LIGHT + HEAVY + HALL STORM  //  V1.0 LATE-PS1 EDITION", 6, Color(0.74, 0.8, 0.92, 0.7), f_px)
+	var ver: String = str(ProjectSettings.get_setting("application/config/version", "dev"))
+	var plat: String = OS.get_name().to_upper()
+	_txt(12, 345, "V%s  //  %s  //  WASD+MOUSE / PAD: A LIGHT / X HEAVY / Y STORM" % [ver, plat], 6, Color(0.86, 0.9, 1.0, 0.95), f_px)
 	_txt(628, 345, "NOBODY IMPORTANT", 6, Color(1.0, 0.82, 0.3, 0.75), f_px, 0, 0)
 	# right-lower corner: "your first day" tag
 	draw_rect(Rect2(492, 322, 132, 22), Color(0.04, 0.06, 0.11, 0.72))
