@@ -33,6 +33,7 @@ var _scroll_memory: int = 0
 var _char_viewport: SubViewport
 var _char_model: CharacterModel
 var _char_caption: Label
+var _record_modal: Control = null
 
 
 func _ready() -> void:
@@ -73,6 +74,9 @@ func _build() -> void:
 	money_label = UIKit.label("LUNCH $0", 8, UIKit.GREEN, "pixel_bold")
 	money_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(money_label)
+	var rec_btn := UIKit.button("RECORD", UIKit.GOLD_SOFT, false, Vector2(64, 22), 9)
+	rec_btn.pressed.connect(_show_record_modal)
+	header.add_child(rec_btn)
 	var best_btn := UIKit.button("EQUIP BEST", UIKit.TEAL, true, Vector2(80, 22), 9)
 	best_btn.tooltip_text = "Equip the strongest item you own in every slot."
 	best_btn.pressed.connect(func():
@@ -188,6 +192,53 @@ func _refresh_char_preview() -> void:
 	_char_model.set_weapon(wmodel)
 	if _char_caption != null:
 		_char_caption.text = label.substr(0, 36).to_upper()
+
+
+
+
+func _show_record_modal() -> void:
+	if _record_modal != null and is_instance_valid(_record_modal):
+		_record_modal.queue_free()
+	_record_modal = Control.new()
+	UIKit.full_rect(_record_modal)
+	_record_modal.mouse_filter = Control.MOUSE_FILTER_STOP
+	_record_modal.z_index = 20
+	add_child(_record_modal)
+	var dim := ColorRect.new()
+	dim.color = Color(0.01, 0.02, 0.05, 0.9)
+	UIKit.full_rect(dim)
+	_record_modal.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UIKit.panel_style(UIKit.GOLD, UIKit.PANEL, 1, 6))
+	panel.position = Vector2(95, 48)
+	panel.size = Vector2(450, 264)
+	_record_modal.add_child(panel)
+	var v := UIKit.vbox(5)
+	panel.add_child(v)
+	v.add_child(UIKit.label("PERMANENT RECORD  //  OFFICE COPY", 12, UIKit.GOLD, "ui_bold"))
+	v.add_child(UIKit.hsep(UIKit.GOLD_SOFT, 1))
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(434, 188)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var list := UIKit.vbox(3)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(list)
+	var events: Array = Game.recent_events(20)
+	if events.is_empty():
+		list.add_child(UIKit.label_wrapped("Nothing on file yet. Suspicious.", 10, UIKit.INK, "ui", 420))
+	else:
+		for i in range(events.size() - 1, -1, -1):
+			list.add_child(UIKit.label_wrapped("• " + str(events[i]), 9, Color(0.9, 0.92, 0.98), "ui", 420))
+	v.add_child(UIKit.label_wrapped("The office cannot stand you. Principal Powers reads this out loud.", 8, Color(0.95, 0.78, 0.42), "ui_semibold", 434))
+	var close := UIKit.button("BACK TO GEAR", UIKit.GOLD, true, Vector2(150, 24), 10)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(func():
+		if _record_modal != null and is_instance_valid(_record_modal):
+			_record_modal.queue_free()
+			_record_modal = null
+	)
+	v.add_child(close)
 
 
 func open() -> void:

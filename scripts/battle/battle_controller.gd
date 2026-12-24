@@ -83,6 +83,11 @@ var _hitstop_token: int = 0
 var _hitstop_restore: float = 1.0
 var _ending_started: bool = false
 var _intro_label: String = ""
+var _dex_mark = null
+var _wren_used: bool = false
+var _milo_tick_t: float = 6.0
+var _principal_record_t: float = 8.0
+var _tank_voiced: bool = false
 # ---- whole-school war mode (base capture / armies / crowd units)
 var war_mode: bool = false
 var war_bases: Array = []
@@ -257,6 +262,7 @@ func _noop_ally_died(_a) -> void:
 
 
 func _exit_tree() -> void:
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), 0.0)
 	Engine.time_scale = 1.0
 	_hitstop_token += 1
 	if Game.level_up.is_connected(_on_level_up):
@@ -305,8 +311,10 @@ func _build_floor_collider() -> void:
 # ------------------------------------------------------------------ main loop
 func _physics_process(delta: float) -> void:
 	if state == "won" or state == "lost":
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), 0.0)
 		_update_camera_shake(delta)
 		return
+	_tick_battle_gags(delta)
 	battle_time += delta
 	elapsed += delta
 	_update_camera_shake(delta)
@@ -452,6 +460,11 @@ func _next_wave() -> void:
 		hud.show_banner(lname, "“" + quote + "”", 3.3, Color(1.0, 0.75, 0.38), true)
 		Audio.play_music("boss", 0.6)
 		Audio.sfx("roar", 0.82, -5.0)
+		var lidb: String = str(w.get("leader", leader_id))
+		if lidb == "lunch_lady_hilda" and _crew_active("tank") and hud != null:
+			hud.quick_feed("TANK: \"Ma'am, that is not a ladle.\"", Color(0.95, 0.9, 0.72))
+		if lidb == "the_bookworm" and hud != null:
+			hud.quick_feed("THE BOOKWORM: \"Shhh! This is a library.\"", Color(0.78, 0.85, 0.98))
 	else:
 		var taunt: String = str(WAVE_TAUNTS[(wave_index + level * 3 + int(territory_id.hash()) % 5) % WAVE_TAUNTS.size()])
 		if wave_index == 0:
@@ -473,6 +486,7 @@ func _next_wave() -> void:
 			var vclip: String = str(comp.get("id", "")) + "_wave"
 			if Audio.has_voice(vclip):
 				Audio.voice(vclip)
+	_crew_wave_tricks()
 
 
 func _spawn_group(arch: String, count: int) -> void:
@@ -680,6 +694,10 @@ func get_objective_point() -> Vector3:
 func _on_enemy_died(e) -> void:
 	if state == "won" or state == "lost":
 		return
+	if e == _dex_mark:
+		_dex_mark = null
+		if hud != null:
+			hud.quick_feed("DEX: Crossed out. That's one name off the list.", Color(0.95, 0.86, 0.6))
 	kills += 1
 	var stats: Dictionary = e.stats
 	var pos: Vector3 = e.global_position
@@ -1168,3 +1186,100 @@ func war_crowd_death(unit) -> void:
 		var gain: int = 1 + randi() % 2
 		Game.gain_money(gain)
 		hud.quick_feed("+$%d" % gain, Color(0.96, 0.86, 0.45))
+
+
+# ====================================================================== CREW TRICKS / GAGS
+func _crew_active(id: String) -> bool:
+	for c in active_crew:
+		if str(c.get("id", "")) == id:
+			return true
+	return false
+
+
+func _crew_wave_tricks() -> void:
+	if hud == null or war_mode:
+		return
+	var es: Array = get_tree().get_nodes_in_group("enemies")
+	var regs: Array = []
+	for e in es:
+		if is_instance_valid(e) and e.get("dead") != true and not bool(e.get("is_leader")):
+			regs.append(e)
+	regs.shuffle()
+	var idx: int = 0
+	# Priscilla serves paperwork; one kid stops to fill out Form 12-B.
+	if _crew_active("priscilla") and idx < regs.size():
+		var pe = regs[idx]
+		idx += 1
+		if pe.has_method("apply_status"):
+			pe.apply_status("stun", 3.0, 0.0)
+		Fx.text_popup(self, pe.head_pos() + Vector3(0, 0.5, 0), "FORM 12-B: SIGN HERE", Color(0.95, 0.88, 0.66), 0.0038, 2.2, 0.2)
+		hud.quick_feed("PRISCILLA: Form 12-B, Permission to Have a Recess Incident. Sign here. And here.", Color(0.86, 0.9, 1.0))
+	# Sunny draws a mustache; mustached kids take extra damage (+25% "crit").
+	if _crew_active("sunny") and idx < regs.size():
+		var se = regs[idx]
+		idx += 1
+		se.vuln_t = 999.0
+		se.vuln_amt = maxf(float(se.vuln_amt), 0.25)
+		Fx.text_popup(self, se.head_pos() + Vector3(0, 0.5, 0), "MUSTACHE: +25% CRIT", Color(1.0, 0.8, 0.55), 0.0038, 2.2, 0.2)
+		hud.quick_feed("SUNNY: There. Now he has a past.", Color(0.98, 0.86, 0.72))
+	# Dex picks one name in the binder and marks them for the whole squad.
+	if _crew_active("dex") and idx < regs.size():
+		var de = regs[idx]
+		idx += 1
+		_dex_mark = de
+		de.vuln_t = 999.0
+		de.vuln_amt = maxf(float(de.vuln_amt), 0.30)
+		Fx.ring(self, de.global_position, 1.4, Color(1.0, 0.82, 0.4), 0.28, 0.3)
+		Fx.text_popup(self, de.head_pos() + Vector3(0, 0.55, 0), "PAGE 41: GUILTY", Color(1.0, 0.82, 0.45), 0.0038, 2.2, 0.2)
+		hud.quick_feed("DEX: Page forty-one. Cut in front of me at the water fountain. Twice.", Color(0.96, 0.88, 0.62))
+	# Wren wheels in the TV cart once per battle; regular enemies sit down cross-legged.
+	if _crew_active("wren") and not _wren_used and wave_index >= 1:
+		_wren_used = true
+		for e in regs:
+			if e.has_method("apply_status"):
+				e.apply_status("stun", 2.5, 0.0)
+		hud.show_banner("WREN: MOVIE DAY", "The TV cart rolls in. Every regular enemy sits down cross-legged to watch.", 2.8, Color(0.55, 0.9, 0.95), false)
+		Audio.sfx("crowd", 0.85, -3.0)
+		if Audio.has_voice("wren_wave"):
+			Audio.voice("wren_wave")
+	# Tank flattens a wave, then apologizes and tucks everyone in (+10% squad HP).
+	if _crew_active("tank") and wave_index >= 1:
+		if player != null and is_instance_valid(player) and not player.dead:
+			player.hp = minf(float(player.max_hp), float(player.hp) + float(player.max_hp) * 0.10)
+		for a in get_tree().get_nodes_in_group("allies"):
+			if is_instance_valid(a) and a.get("downed") != true and a.get("hp") != null:
+				a.hp = minf(float(a.get("max_hp")), float(a.get("hp")) + float(a.get("max_hp")) * 0.10)
+		hud.quick_feed("TANK: Sorry! Everyone okay? ...Okay. Sorry.", Color(0.95, 0.9, 0.72))
+		if not _tank_voiced and Audio.has_voice("tank_wave"):
+			_tank_voiced = true
+			Audio.voice("tank_wave")
+
+
+func _tick_battle_gags(delta: float) -> void:
+	# The Bookworm's library: the whole game drops to a whisper while he's alive.
+	var whisper: bool = territory_id == "library" and leader_id == "the_bookworm" and is_instance_valid(leader_node) and not leader_node.dead
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), -14.0 if whisper else 0.0)
+	# Milo calls the play-by-play; his talking fills your HYPE bar.
+	if _crew_active("milo") and hud != null:
+		if player != null and is_instance_valid(player) and not player.dead and (state == "fighting" or state == "war"):
+			player.hype = minf(100.0, float(player.hype) + delta * 3.0)
+		_milo_tick_t -= delta
+		if _milo_tick_t <= 0.0 and (state == "fighting" or state == "war"):
+			_milo_tick_t = 8.0
+			var lines: Array = [
+				"MILO: He's winding up! He's winding up! Somebody stop him — or don't, great content!",
+				"MILO: The crowd goes wild! ...The crowd of nine goes wild!",
+				"MILO: Look at that form! Terrible form! I love it!",
+				"MILO: Somebody get this kid a microphone!",
+			]
+			hud.quick_feed(str(lines[randi() % lines.size()]), Color(0.95, 0.9, 0.7))
+	# Principal Powers reads your permanent record out loud during his fight.
+	_principal_record_t -= delta
+	if _principal_record_t <= 0.0 and leader_id == "principal_powers" and is_instance_valid(leader_node) and not leader_node.dead and hud != null:
+		_principal_record_t = 11.0
+		var ev: Array = Game.recent_events(12)
+		if not ev.is_empty():
+			var line: String = str(ev[randi() % ev.size()])
+			if line.length() > 58:
+				line = line.substr(0, 55) + "..."
+			hud.quick_feed("PRINCIPAL POWERS: \"Your permanent record says: %s\"" % line, Color(1.0, 0.8, 0.45))

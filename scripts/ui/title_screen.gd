@@ -15,6 +15,7 @@ var btn_new: Button
 var btn_continue: Button
 var btn_help: Button
 var btn_quit: Button
+var btn_update: Button
 var help_layer: Control
 var _t: float = 0.0
 var _summary: Dictionary = {}
@@ -57,6 +58,26 @@ func _build_buttons() -> void:
 	btn_quit.position = Vector2(x, 322)
 	add_child(btn_quit)
 	btn_quit.pressed.connect(func(): quit_requested.emit())
+
+	btn_update = UIKit.button("UPDATE AVAILABLE", UIKit.TEAL, true, Vector2(208, 24), 10)
+	btn_update.position = Vector2(x, 190)
+	btn_update.visible = false
+	add_child(btn_update)
+	btn_update.pressed.connect(func():
+		if Updater != null:
+			Updater.open_update()
+	)
+	if Updater != null:
+		Updater.update_available.connect(_on_update_available)
+		if Updater.available:
+			_on_update_available(Updater.latest_tag, Updater.download_url)
+
+
+func _on_update_available(tag: String, _url: String) -> void:
+	if btn_update == null:
+		return
+	btn_update.text = "UPDATE %s — TAP TO GET IT" % tag.to_upper()
+	btn_update.visible = true
 
 
 func refresh() -> void:

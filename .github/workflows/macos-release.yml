@@ -130,12 +130,10 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
           KEYSTORE_DIR="$HOME/.local/share/godot/keystores"
           mkdir -p "$KEYSTORE_DIR" "$HOME/.config/godot"
-          if [ ! -f "$KEYSTORE_DIR/debug.keystore" ]; then
-            keytool -genkeypair -keystore "$KEYSTORE_DIR/debug.keystore" \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
+          # Use the committed debug keystore so every CI APK has the same signature and
+          # in-app updates install over the previous build (same key as local builds).
+          cp tools/android-debug.keystore "$KEYSTORE_DIR/debug.keystore"
+          ls -l "$KEYSTORE_DIR/debug.keystore"
           cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<'TRES'
           [gd_resource type="EditorSettings" format=3]
 

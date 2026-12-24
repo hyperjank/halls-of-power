@@ -2,6 +2,26 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v1.7.0 (sidekick signatures, permanent record, boss gags, Android auto-update)
+
+- **Sidekick signature moves in fights** (visible mechanics, not just barks):
+  - **Dex — the binder:** every wave he marks one regular enemy as Page 41 (`PAGE 41: GUILTY` ring + popup); the marked kid takes **+30% damage** from the whole squad and Dex calls the cross-out when they drop.
+  - **Priscilla — paperwork:** one enemy per wave stops for **3 seconds** filling in Form 12-B (`FORM 12-B: SIGN HERE`) while she explains that she filed the coup.
+  - **Sunny — mustaches:** one enemy per wave gets a mustache and takes **+25% damage** (crit stand-in) — "There. Now he has a past."
+  - **Wren — movie day:** once per battle (wave 2+) the TV cart rolls in and every regular enemy sits cross-legged, **stunned 2.5 s**, with a banner and voiced line.
+  - **Tank — the apology:** after each wave, Tank tucks everyone in — **+10% HP to the squad** — and apologizes.
+  - **Milo — play-by-play:** his commentary fills your **HYPE bar over time** and he calls kills every 8 seconds.
+- **Permanent Record screen:** the Gear overlay now has a **RECORD** button showing up to 20 recent entries in an office-styled scrollable Permanent Record ("Nothing on file yet. Suspicious.").
+- **Principal Powers reads your permanent record out loud mid-fight:** every ~11 seconds during his battle he quotes a real saved chronicle line ("Your permanent record says: …").
+- **The Bookworm's library gag:** while he's alive in the library, the entire Master audio bus drops to a **-14 dB whisper**, restoring on victory/exit.
+- **Lunch Lady Hilda:** Tank reacts to the plunger ("Ma'am, that is not a ladle.") when she appears with Tank on the squad.
+- **Android auto-update from GitHub Releases:**
+  - New `Updater` autoload checks `api.github.com/repos/hyperjank/halls-of-power/releases/latest` on launch, compares semver to `config/version`, and on Android picks `HALLS_OF_POWER_rp6.apk` or `HALLS_OF_POWER_rg477m.apk` by device model.
+  - When a newer release exists, Android **automatically opens the direct APK download once per new version** (system installer asks for the final tap — Android does not allow silent install), and the title screen shows an **UPDATE vX — TAP TO GET IT** button on all platforms. Ignore state is kept in `user://updater.cfg`.
+  - **Stable signing key committed** (`tools/android-debug.keystore`): CI and local builds now use the same debug keystore so new APKs install **over** the previous version; `version/code` bumped to 2 and `permissions/internet=true` added to both Android presets.
+  - Android package name/version code remain `rp6` / `rg477m`; first manual install of v1.7.0 is needed because v1.6.0 predates the updater.
+- **Still to come:** Admin Admin's input-swap and Administration queue gags, literal gimmicks for the ten extra crew, multi-scene cutscene player, and extra enemy archetypes.
+
 ### What's new in v1.6.0 (whole-school war scale, voiced school, crowd ragdolls, RN handhelds)
 
 - **Whole-school war mode (Auditorium finale):** the last battle is now a 0.9×-scale push-and-pull war, not a 3-wave room:

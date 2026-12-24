@@ -1,6 +1,6 @@
 # HALLS OF POWER
 
-A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.6.0** — see [What's new](.github/RELEASE_NOTES.md).
+A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.7.0** — see [What's new](.github/RELEASE_NOTES.md).
 
 You are the new kid at Pinecrest Middle School. You have no friends, no status, and a locker with a shelf — but you do have a meterstick. Fight through classrooms, hallways, the cafeteria, the gym, the library, the labs, the yard and the front office; collect loot, build a character, recruit classmates, defeat twelve named schoolyard bosses and take the whole campus one hallway at a time.
 
@@ -50,7 +50,7 @@ Debug-signed arm64 APKs are attached to every release:
 
 Copy the APK to the device, open it in the Files app and allow **Install unknown apps** for that file manager. Both are minSdk 24 / targetSdk 36, landscape, GL Compatibility, and use the built-in gamepad mapping (left stick move, right stick camera, A light, X heavy, Y Hall Storm, B dash, LB snack, RB interact, Start pause; D-pad + A/B in menus). F11/Alt+Enter is desktop-only; use the system back gesture/button to exit.
 
-APKs are built by `tools/export_android_apks.sh` locally and by the release workflow (JDK 17 + Android SDK platform-36/build-tools 36.1.0).
+APKs are built by `tools/export_android_apks.sh` locally and by the release workflow (JDK 17 + Android SDK platform-36/build-tools 36.1.0). The app checks GitHub Releases on launch and opens the matching latest APK when a newer version exists (Android requires you to confirm the install); the title screen also shows an UPDATE button.
 
 ## Controls
 
