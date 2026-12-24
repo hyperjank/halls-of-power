@@ -47,6 +47,8 @@ func _default_state() -> Dictionary:
 		"active_territory": "",
 		"chronicle": [],
 		"flags": {"intro_seen": false, "ending_seen": false},
+		"crew_active": ["milo", "priscilla"],
+		"crew_gear": {},
 		"stats": {"kills": 0, "battles": 0, "victories": 0, "deaths": 0, "playtime": 0.0, "loot_found": 0, "damage_dealt": 0.0},
 		"playtime": 0.0
 	}
@@ -159,6 +161,10 @@ func _normalize_state() -> void:
 		state["inventory"] = []
 	if typeof(state.get("chronicle")) != TYPE_ARRAY:
 		state["chronicle"] = []
+	if typeof(state.get("crew_active")) != TYPE_ARRAY:
+		state["crew_active"] = ["milo", "priscilla"]
+	if typeof(state.get("crew_gear")) != TYPE_DICTIONARY:
+		state["crew_gear"] = {}
 	# strip any broken inventory references from equipment
 	for slot in EQUIP_SLOTS:
 		var eid := str(state["equipment"].get(slot, ""))
@@ -366,6 +372,11 @@ func get_bonuses() -> Dictionary:
 			if k == "attr_points":
 				continue
 			b[k] = float(b.get(k, 0.0)) + float(tb[k])
+	# active crew perks (each companion has one fixed passive)
+	for c in active_companions():
+		var pk: String = str(c.get("perk_key", ""))
+		if b.has(pk):
+			b[pk] = float(b.get(pk, 0.0)) + float(c.get("perk_value", 0.0))
 	return b
 
 
@@ -542,6 +553,216 @@ func sell_item(item_id: String) -> bool:
 			emit_signal("stats_changed")
 			return true
 	return false
+
+
+# ------------------------------------------------------------------ crew / companions
+const CREW_CAP := 5
+
+func companion_unlocked(id: String) -> bool:
+	var c: Dictionary = GameData.companion(id)
+	if c.is_empty():
+		return false
+	var u: String = str(c.get("unlock", "start"))
+	return u == "start" or owned().has(u)
+
+
+func available_companions() -> Array:
+	var out: Array = []
+	for c in GameData.companions_list:
+		if companion_unlocked(str(c.get("id", ""))):
+			out.append(c)
+	return out
+
+
+func active_companions() -> Array:
+	var avail: Array = available_companions()
+	var by_id := {}
+	for c in avail:
+		by_id[str(c.get("id", ""))] = c
+	var out: Array = []
+	for cid in state.get("crew_active", []):
+		if by_id.has(str(cid)) and out.size() < CREW_CAP:
+			out.append(by_id[str(cid)])
+	if out.is_empty():
+		for c in avail:
+			if out.size() < 2:
+				out.append(c)
+	return out
+
+
+func set_companion_active(id: String, make_active: bool) -> bool:
+	if not companion_unlocked(id):
+		return false
+	var cur: Array = []
+	for c in active_companions():
+		cur.append(str(c.get("id", "")))
+	if make_active:
+		if cur.has(id):
+			return true
+		if cur.size() >= CREW_CAP:
+			return false
+		cur.append(id)
+	else:
+		if not cur.has(id):
+			return true
+		if cur.size() <= 1:
+			return false
+		cur.erase(id)
+	state["crew_active"] = cur
+	emit_signal("stats_changed")
+	return true
+
+
+func companion_gear(id: String) -> Dictionary:
+	return state.get("crew_gear", {}).get(id, {})
+
+
+func companion_combat_bonus(id: String) -> Dictionary:
+	var g: Dictionary = companion_gear(id)
+	var pw: float = GameData.item_power(g) if not g.is_empty() else 0.0
+	return {"power": pw, "damage_mult": 1.0 + pw * 0.004, "hp_mult": 1.0 + pw * 0.006}
+
+
+func gift_companion(id: String, item_id: String) -> Dictionary:
+	if not companion_unlocked(id) or is_equipped(item_id):
+		return {}
+	var it: Dictionary = get_item(item_id)
+	if it.is_empty():
+		return {}
+	var inv: Array = state["inventory"]
+	for i in inv.size():
+		if str(inv[i].get("id", "")) == item_id:
+			inv.remove_at(i)
+			break
+	var cg: Dictionary = state.get("crew_gear", {})
+	var old: Dictionary = cg.get(id, {})
+	if not old.is_empty():
+		inv.append(old)
+	cg[id] = it
+	state["crew_gear"] = cg
+	log_event("Gifted %s to %s." % [GameData.display_name(it), str(GameData.companion(id).get("name", id))])
+	emit_signal("inventory_changed")
+	emit_signal("stats_changed")
+	return {"item": it, "old": old}
+
+
+func auto_gift_best(id: String) -> Dictionary:
+	if not companion_unlocked(id):
+		return {}
+	var best: Dictionary = {}
+	var best_p: float = -1.0
+	for it in inventory():
+		var iid: String = str(it.get("id", ""))
+		if is_equipped(iid):
+			continue
+		var slot: String = str(it.get("slot", ""))
+		var cur: Dictionary = get_equipped(slot)
+		# never give away an upgrade for the player's own slot
+		if not cur.is_empty() and GameData.item_power(it) > GameData.item_power(cur) * 1.005:
+			continue
+		var p: float = GameData.item_power(it)
+		if p > best_p:
+			best_p = p
+			best = it
+	if best.is_empty():
+		return {}
+	return gift_companion(id, str(best.get("id", "")))
+
+
+func take_back_companion_gear(id: String) -> bool:
+	var cg: Dictionary = state.get("crew_gear", {})
+	if not cg.has(id):
+		return false
+	var it: Dictionary = cg[id]
+	cg.erase(id)
+	state["crew_gear"] = cg
+	state["inventory"].append(it)
+	emit_signal("inventory_changed")
+	emit_signal("stats_changed")
+	return true
+
+
+func equip_best() -> Dictionary:
+	var changed: Array = []
+	for slot in EQUIP_SLOTS:
+		var cur: Dictionary = get_equipped(slot)
+		var cur_p: float = GameData.item_power(cur) if not cur.is_empty() else 0.0
+		var best: Dictionary = cur
+		for it in inventory():
+			if str(it.get("slot", "")) != slot:
+				continue
+			if best.is_empty() or GameData.item_power(it) > GameData.item_power(best) * 1.002:
+				best = it
+		if not best.is_empty() and str(best.get("id", "")) != str(cur.get("id", "")):
+			if equip(str(best.get("id", ""))):
+				changed.append("%s → %s" % [slot, GameData.display_name(best)])
+	if not changed.is_empty():
+		log_event("Equipped best gear: " + ", ".join(changed))
+		save_game()
+	return {"changed": changed.size(), "detail": changed}
+
+
+func sell_junk() -> Dictionary:
+	# Sell every unequipped item that is not an upgrade for its slot. Keeps real sidegrades +
+	# anything stronger than what you wear, so the bag stops being a pile of duplicates.
+	var ids: Array = []
+	for it in inventory():
+		var iid: String = str(it.get("id", ""))
+		if iid == "" or is_equipped(iid):
+			continue
+		var slot: String = str(it.get("slot", ""))
+		if not EQUIP_SLOTS.has(slot):
+			continue
+		var cur: Dictionary = get_equipped(slot)
+		if cur.is_empty():
+			continue
+		if GameData.item_power(it) <= GameData.item_power(cur) * 1.005:
+			ids.append(iid)
+	var earned := 0
+	var count := 0
+	for iid in ids:
+		var it: Dictionary = get_item(str(iid))
+		if it.is_empty() or is_equipped(str(iid)):
+			continue
+		var price: int = max(5, int(round(float(it.get("value", 10)) * 0.45)))
+		if sell_item(str(iid)):
+			earned += price
+			count += 1
+	if count > 0:
+		log_event("Sold %d spare item%s for %d lunch money." % [count, "" if count == 1 else "s", earned])
+		save_game()
+	return {"count": count, "money": earned}
+
+
+func upgrade_item(item_id: String) -> bool:
+	var it: Dictionary = get_item(item_id)
+	if it.is_empty():
+		return false
+	var u: int = int(it.get("upg", 0))
+	if u >= GameData.MAX_UPGRADE:
+		return false
+	var cost: int = GameData.upgrade_cost(it)
+	if cost <= 0 or money() < cost:
+		return false
+	var p := profile()
+	p["money"] = int(p["money"]) - cost
+	# Each level adds 8% to every stat on the item, so upgrades stay relevant at any tier.
+	var st: Dictionary = it.get("stats", {})
+	var float_keys := ["crit", "damage_pct", "attack_rate", "attack_speed", "move_speed", "lifesteal", "hype_gain", "special_power", "special_cost", "loot_luck", "xp_bonus", "reach", "knock", "guard_break"]
+	for k in st.keys():
+		var v: float = float(st[k]) * 1.08
+		if k in float_keys:
+			st[k] = v
+		else:
+			st[k] = int(round(v))
+	it["stats"] = st
+	it["upg"] = u + 1
+	it["value"] = int(round(float(it.get("value", 10)) * 1.2))
+	log_event("Upgraded %s to +%d for %d lunch money." % [str(it.get("name", "gear")), u + 1, cost])
+	emit_signal("inventory_changed")
+	emit_signal("stats_changed")
+	save_game()
+	return true
 
 
 func mystery_locker_cost() -> int:

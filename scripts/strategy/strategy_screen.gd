@@ -6,6 +6,7 @@ extends Control
 
 signal deploy_requested(territory_id: String)
 signal inventory_requested
+signal crew_requested
 signal title_requested
 
 const MAP_RECT := Rect2(0, 30, 420, 308)
@@ -524,14 +525,20 @@ func _refresh_sidebar() -> void:
 		side_box.add_child(reason_lbl)
 	if notice_t > 0.0 and notice_text != "":
 		side_box.add_child(UIKit.label(notice_text, 8, Color(1.0, 0.62, 0.5), "ui_bold"))
-	# button row: gear + mystery locker
+	# button row: gear + crew + mystery locker
 	var row := UIKit.hbox(4)
 	side_box.add_child(row)
-	var gear_btn := UIKit.button("GEAR [TAB]", UIKit.GOLD_SOFT, false, Vector2(99, 22), 10)
+	var gear_btn := UIKit.button("GEAR", UIKit.GOLD_SOFT, false, Vector2(48, 22), 9)
 	gear_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gear_btn.tooltip_text = "Gear, backpack, attributes and training [TAB]"
 	gear_btn.pressed.connect(func(): inventory_requested.emit())
 	row.add_child(gear_btn)
-	var locker_btn := UIKit.button("LOCKER  $%d" % Game.mystery_locker_cost(), UIKit.TEAL, false, Vector2(99, 22), 10)
+	var crew_btn := UIKit.button("CREW [C]", UIKit.TEAL, false, Vector2(56, 22), 9)
+	crew_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	crew_btn.tooltip_text = "Classmates, perks, gear and who fights with you"
+	crew_btn.pressed.connect(func(): crew_requested.emit())
+	row.add_child(crew_btn)
+	var locker_btn := UIKit.button("LOCKER $%d" % Game.mystery_locker_cost(), UIKit.TEAL, false, Vector2(72, 22), 9)
 	locker_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	locker_btn.disabled = Game.money() < Game.mystery_locker_cost()
 	locker_btn.pressed.connect(_open_locker)
@@ -599,14 +606,17 @@ func _show_item_popup(item: Dictionary, info: Dictionary) -> void:
 	if item.is_empty():
 		return
 	var rcol: Color = GameData.rarity_color(str(item.get("rarity", "common")))
-	var v: VBoxContainer = _make_modal_base(320, 190)
+	var v: VBoxContainer = _make_modal_base(410, 258)
 	v.add_child(UIKit.label("MYSTERY LOCKER", 8, UIKit.GOLD, "pixel_bold"))
-	v.add_child(UIKit.label(str(item.get("name", "???")), 16, rcol, "ui_bold", HORIZONTAL_ALIGNMENT_CENTER))
+	var pop_name := UIKit.label(GameData.display_name(item), 15, rcol, "ui_bold", HORIZONTAL_ALIGNMENT_CENTER)
+	pop_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pop_name.custom_minimum_size.x = 380
+	v.add_child(pop_name)
 	v.add_child(UIKit.label(UIKit.item_subtitle(item), 8, UIKit.MUTED, "pixel_bold", HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UIKit.hsep(Color(0.32, 0.4, 0.56, 0.7), 1))
-	var stats_lbl := UIKit.label_wrapped("  •  ".join(GameData.item_stat_lines(item)), 10, UIKit.INK, "ui_semibold", 300)
+	var stats_lbl := UIKit.label_wrapped("  •  ".join(GameData.item_stat_lines(item)), 10, UIKit.INK, "ui_semibold", 378)
 	v.add_child(stats_lbl)
-	v.add_child(UIKit.label_wrapped(str(item.get("flavor", "")), 8, UIKit.MUTED, "ui", 300))
+	v.add_child(UIKit.label_wrapped(str(item.get("flavor", "")), 8, UIKit.MUTED, "ui", 378))
 	v.add_child(UIKit.spacer(2))
 	var row := UIKit.hbox(6)
 	v.add_child(row)

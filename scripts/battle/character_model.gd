@@ -93,11 +93,13 @@ func _build() -> void:
 		piv["elbow_" + side] = el
 		piv["wrist_" + side] = wr
 
+	# The weapon lives on the body (not the wrist): its position tracks the right hand, but its
+	# orientation is aimed forward/outward in body space so the blade never points back at the
+	# character no matter how the arm chain is posed.
 	weapon_mount = Node3D.new()
 	weapon_mount.name = "WeaponMount"
-	weapon_mount.position = Vector3(0, -0.055, -0.01)
-	weapon_mount.rotation = Vector3(deg_to_rad(-28), 0, deg_to_rad(14))
-	piv["wrist_r"].add_child(weapon_mount)
+	weapon_mount.position = Vector3(0.36, 1.30, -0.28)
+	body.add_child(weapon_mount)
 
 	for side in ["l", "r"]:
 		var sx := 1.0 if side == "r" else -1.0
@@ -113,6 +115,7 @@ func _build() -> void:
 
 	if weapon_key != "":
 		_attach_weapon(weapon_key)
+	_update_weapon_pose()
 
 
 func _pivot(nm: String, parent: Node3D, pos: Vector3) -> Node3D:
@@ -310,6 +313,29 @@ func _process(delta: float) -> void:
 		_apply_attack_pose(p, torso, hips, head, sh_l, sh_r, el_l, el_r, wr_l, wr_r, leg_l, leg_r, knee_l, knee_r, foot_l, foot_r)
 		if _attack_t >= _attack_dur:
 			_attacking = false
+	_update_weapon_pose()
+
+
+func _update_weapon_pose() -> void:
+	if weapon_mount == null or weapon_key == "" or not is_inside_tree() or not is_instance_valid(piv.get("wrist_r", null)):
+		return
+	var hand_local: Vector3 = body.to_local((piv["wrist_r"] as Node3D).global_position)
+	# blade direction in body space: forward (-Z), up (+Y), a little out to the right (+X)
+	var dir := Vector3(0.30, 0.50, -0.81)
+	if _attacking:
+		var p: float = clampf(_attack_t / maxf(_attack_dur, 0.01), 0.0, 1.0)
+		var swing: float = sin(p * PI)
+		if _attack_style == 3:
+			dir = Vector3(0.16, 0.52 - 0.34 * swing, -0.84 + 0.18 * swing)
+		elif _attack_style == 4:
+			dir = Vector3(0.42 - 0.82 * p, 0.42, -0.80)
+		else:
+			dir = Vector3(0.46 - 1.05 * p, 0.42 + 0.08 * swing, -0.80 - 0.12 * swing)
+	elif _spin or _spin_amount > 0.05:
+		dir = Vector3(0.10, 0.34, -0.94)
+	dir = dir.normalized()
+	weapon_mount.position = hand_local + dir * 0.06
+	weapon_mount.quaternion = Quaternion(Vector3.UP, dir)
 
 
 func _ease(p: float) -> float:

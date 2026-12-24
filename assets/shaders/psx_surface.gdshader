@@ -5,7 +5,7 @@ shader_type spatial;
 // 5-bit colour with 4x4 Bayer dithering and exponential-ish fog.
 render_mode unshaded, cull_back, depth_draw_opaque;
 
-uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
+uniform sampler2D albedo_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float tex_mix : hint_range(0.0, 1.0) = 1.0;
 uniform vec3 sun_dir = vec3(0.42, 0.78, 0.46);
 uniform vec3 sun_color : source_color = vec3(1.0, 0.95, 0.82);
@@ -62,6 +62,10 @@ void fragment() {
 	fog = fog * fog * (3.0 - 2.0 * fog);
 	col = mix(col, fog_color, fog);
 	col = mix(col, vec3(1.0, 0.97, 0.86), clamp(flash, 0.0, 1.0));
+	// gentle late-PS1 palette grade: a little more saturation and contrast
+	float lum = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(vec3(lum), col, 1.10);
+	col = clamp((col - 0.5) * 1.07 + 0.52, 0.0, 1.0);
 	if (quantize_levels > 1.5) {
 		float b = bayer4(FRAGCOORD.xy) * dither_strength / quantize_levels;
 		col = floor((col + b) * quantize_levels + 0.5) / quantize_levels;

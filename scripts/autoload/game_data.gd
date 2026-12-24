@@ -20,6 +20,7 @@ var territory_order: Array = []
 var archetypes: Dictionary = {}
 var leaders: Dictionary = {}
 var allies: Dictionary = {}
+var companions_list: Array = []
 
 var rng := RandomNumberGenerator.new()
 var _uid_counter: int = 0
@@ -35,6 +36,8 @@ func load_all() -> void:
 	enemies = _load_json("res://data/enemies.json")
 	territories_data = _load_json("res://data/territories.json")
 	encounters = _load_json("res://data/encounters.json")
+	var crew_data: Dictionary = _load_json("res://data/crew.json")
+	companions_list = crew_data.get("companions", [])
 
 	rarities = items.get("rarities", [])
 	rarity_by_id.clear()
@@ -402,3 +405,30 @@ func item_power(item: Dictionary) -> float:
 	score += float(s.get("loot_luck", 0)) * 45.0 + float(s.get("xp_bonus", 0)) * 45.0
 	score += float(s.get("reach", 0)) * 3.0 + float(s.get("knock", 0)) * 1.2
 	return score
+
+# ------------------------------------------------------------------ upgrades & display helpers
+const MAX_UPGRADE := 5
+
+func display_name(item: Dictionary) -> String:
+	var n: String = str(item.get("name", "?"))
+	var u: int = int(item.get("upg", 0))
+	if u > 0:
+		n += " +%d" % u
+	return n
+
+
+func upgrade_cost(item: Dictionary) -> int:
+	if item.is_empty():
+		return 0
+	var u: int = int(item.get("upg", 0))
+	if u >= MAX_UPGRADE:
+		return 0
+	var rm: float = float(rarity(str(item.get("rarity", "common"))).get("mult", 1.0))
+	var base_cost: float = 22.0 + float(item.get("level", 1)) * 9.0 + item_power(item) * 0.28
+	return int(round(base_cost * rm * (1.0 + float(u) * 0.8)))
+
+func companion(id: String) -> Dictionary:
+	for c in companions_list:
+		if str(c.get("id", "")) == id:
+			return c
+	return {}

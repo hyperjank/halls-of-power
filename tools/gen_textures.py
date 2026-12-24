@@ -109,12 +109,14 @@ diag = ((xx + yy) % 16 < 2)[..., None]
 img = np.where(diag, c((104, 134, 160)), img)
 save_png("floor_carpet.png", add_noise(img, 9, 5))
 
-# grass
-img = fill(64, 64, (66, 150, 56))
-img = add_noise(img, 12, 6)
-for _ in range(120):
+# grass: clumpy two-scale variation + darker/lighter blades (reads as lawn, not static)
+img = fill(64, 64, (58, 136, 52))
+img += noise2(64, 64, 16, 20)
+img += noise2(64, 64, 8, 9)
+img = add_noise(img, 8, 5)
+for _ in range(160):
     x, y = rng.integers(0, 64, 2)
-    col = c((58, 130, 54)) if rng.random() < 0.55 else c((132, 200, 88))
+    col = c((44, 112, 44)) if rng.random() < 0.55 else c((126, 186, 78))
     img[y:y + rng.integers(1, 3), x:x + 1] = col
 save_png("floor_grass.png", np.clip(img, 0, 255))
 

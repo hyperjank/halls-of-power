@@ -968,8 +968,8 @@ def build_prop(key):
         metal = (206, 64, 52); yellow = (244, 204, 62); seat = (54, 58, 70); chain = (186, 192, 202)
         for sx in (-1.8, 1.8):
             p.cyl(sx, -0.6, 1.35, 0.08, 0.07, 2.9, metal, n=6, rot=(-0.38, 0, 0)) if False else None
-            p.box(sx, 0.55, 1.3, 0.10, 0.10, 2.9, metal, rot=(-0.38, 0, 0))
-            p.box(sx, -0.55, 1.3, 0.10, 0.10, 2.9, metal, rot=(0.38, 0, 0))
+            p.box(sx, 0.55, 1.3, 0.10, 0.10, 2.9, metal, rot=(0.38, 0, 0))
+            p.box(sx, -0.55, 1.3, 0.10, 0.10, 2.9, metal, rot=(-0.38, 0, 0))
         p.box(0, 0, 2.56, 4.0, 0.14, 0.14, yellow)
         for sx in (-0.85, 0.85):
             for dx in (-0.22, 0.22):

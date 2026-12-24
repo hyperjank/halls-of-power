@@ -24,7 +24,7 @@ var follow_point: Vector3 = Vector3.ZERO
 var sep_vec: Vector3 = Vector3.ZERO
 
 
-func setup_ally(p_battle, p_index: int, pos: Vector3) -> void:
+func setup_ally(p_battle, p_index: int, pos: Vector3, p_crew: Dictionary = {}) -> void:
 	battle = p_battle
 	index = p_index
 	var ad: Dictionary = GameData.allies
@@ -32,8 +32,13 @@ func setup_ally(p_battle, p_index: int, pos: Vector3) -> void:
 	ally_name = str(names[p_index % names.size()])
 	var lvl: int = Game.level()
 	max_hp = float(ad.get("hp", 90)) + 12.0 * float(lvl - 1)
-	hp = max_hp
 	damage = float(ad.get("damage", 11)) + 2.3 * float(lvl - 1)
+	if not p_crew.is_empty():
+		ally_name = str(p_crew.get("name", ally_name))
+		var cb: Dictionary = Game.companion_combat_bonus(str(p_crew.get("id", "")))
+		max_hp = round(max_hp * float(cb.get("hp_mult", 1.0)))
+		damage *= float(cb.get("damage_mult", 1.0))
+	hp = max_hp
 	speed = float(ad.get("speed", 4.2))
 	var wkey: String = str(WEAPONS[p_index % WEAPONS.size()])
 	var scl: float = 0.95 + 0.02 * float(p_index % 3)
@@ -90,6 +95,15 @@ func _physics_process(delta: float) -> void:
 	model.set_locomotion(clampf(spd / 5.4, 0.0, 1.15))
 
 
+func _has_los(t: Node3D) -> bool:
+	# walls only: chest-to-chest ray, same rule the player and enemies use
+	var space := get_world_3d().direct_space_state
+	if space == null or t == null or not is_instance_valid(t):
+		return true
+	var q := PhysicsRayQueryParameters3D.create(chest_pos(), t.chest_pos(), 1)
+	return space.intersect_ray(q).is_empty()
+
+
 func _pick_target() -> void:
 	var best: Enemy = null
 	var best_score: float = INF
@@ -97,6 +111,8 @@ func _pick_target() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(e) or e.dead:
 			continue
+		if not _has_los(e):
+			continue  # no shouting matches through walls; follow the player instead
 		var d_self: float = global_position.distance_to(e.global_position)
 		var d_player: float = ppos.distance_to(e.global_position)
 		if d_player > 16.0 and d_self > 9.0:
@@ -122,6 +138,8 @@ func _update_sep() -> void:
 
 
 func _approach(delta: float) -> Vector3:
+	if target != null and is_instance_valid(target) and not target.dead and not _has_los(target):
+		target = null
 	if target != null and is_instance_valid(target) and not target.dead:
 		var to_t: Vector3 = target.global_position - global_position
 		to_t.y = 0.0
@@ -167,7 +185,7 @@ func _resolve_hit() -> void:
 		return
 	var to: Vector3 = target.global_position - global_position
 	to.y = 0.0
-	if to.length() <= 2.25 + float(target.radius) * 0.5:
+	if to.length() <= 2.25 + float(target.radius) * 0.5 and _has_los(target):
 		var raw: float = damage * randf_range(0.9, 1.1)
 		var dealt: float = float(target.take_damage(raw, global_position, 3.5, {"stun": 0.12}))
 		if dealt > 0.0:

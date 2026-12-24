@@ -1,0 +1,40 @@
+{
+  "companions": [
+    {
+      "id": "milo", "name": "Milo \"Motor\" Chen", "role": "Hype Man", "unlock": "start", "color": "#f2b84b",
+      "tagline": "If it's loud, he's already on your side.",
+      "quote": "Lessgooo! Hit 'em with the encore!",
+      "perk_key": "hype_gain", "perk_value": 0.12, "perk_text": "+12% HYPE gain"
+    },
+    {
+      "id": "priscilla", "name": "Priscilla \"Rules\" Okafor", "role": "Class Secretary", "unlock": "start", "color": "#64d8c8",
+      "tagline": "She read the handbook so you don't have to.",
+      "quote": "Technically, this is a coup. I filed the paperwork.",
+      "perk_key": "xp_bonus", "perk_value": 0.10, "perk_text": "+10% XP from every fight"
+    },
+    {
+      "id": "dex", "name": "Dex \"Binder\" Alvarez", "role": "Playground Captain", "unlock": "little_yard", "color": "#f08a4b",
+      "tagline": "Carries three binders and one very old grudge.",
+      "quote": "You take the big one. I'll take everything else.",
+      "perk_key": "damage_pct", "perk_value": 0.07, "perk_text": "+7% damage"
+    },
+    {
+      "id": "tank", "name": "Tank Kowalski", "role": "Linebacker", "unlock": "gym", "color": "#d45a5a",
+      "tagline": "Mostly shoulders. Surprisingly polite.",
+      "quote": "Excuse me. I'm about to be rude.",
+      "perk_key": "max_hp", "perk_value": 18.0, "perk_text": "+18 max HP"
+    },
+    {
+      "id": "sunny", "name": "Sunny Park", "role": "Art Room Legend", "unlock": "art_room", "color": "#c48cff",
+      "tagline": "Sees every opening before it opens.",
+      "quote": "Ooh — composition. I like your angles.",
+      "perk_key": "crit", "perk_value": 0.04, "perk_text": "+4% critical chance"
+    },
+    {
+      "id": "wren", "name": "Wren Ito", "role": "AV Club", "unlock": "computer_lab", "color": "#7fb4ff",
+      "tagline": "Knows where all the good stuff is kept.",
+      "quote": "Inventory says we're winning. I checked twice.",
+      "perk_key": "loot_luck", "perk_value": 0.15, "perk_text": "+15% loot luck"
+    }
+  ]
+}

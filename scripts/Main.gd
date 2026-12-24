@@ -12,6 +12,7 @@ var result_screen: ResultScreen
 var pause_menu: PauseMenu
 var ending_screen: EndingScreen
 var inventory_ui: InventoryUI
+var crew_ui: CrewUI
 
 var battle: BattleController
 var title_world: Node3D
@@ -24,6 +25,7 @@ var _title_combo: int = 0
 var screen: String = "title"          # title | strategy | battle | ending
 var current_overlay: String = ""      # "" | inventory | pause | result
 var _inventory_return: String = ""    # where to go back to when inventory closes
+var _crew_return: String = ""         # "" | pause
 var _last_territory: String = ""
 var _result_mode: String = ""         # victory | defeat
 var _pending_chapter: int = 0
@@ -103,6 +105,7 @@ func _build_ui() -> void:
 	ui_layer.add_child(strategy_screen)
 	strategy_screen.deploy_requested.connect(func(tid): start_battle(tid))
 	strategy_screen.inventory_requested.connect(open_inventory)
+	strategy_screen.crew_requested.connect(open_crew)
 	strategy_screen.title_requested.connect(func():
 		Game.save_game()
 		show_title()
@@ -152,6 +155,12 @@ func _build_ui() -> void:
 	inventory_ui.name = "InventoryUI"
 	ui_layer.add_child(inventory_ui)
 	inventory_ui.closed.connect(close_inventory)
+
+	crew_ui = CrewUI.new()
+	crew_ui.name = "CrewUI"
+	ui_layer.add_child(crew_ui)
+	crew_ui.visible = false
+	crew_ui.closed.connect(close_crew)
 
 
 func _ensure_title_world() -> void:
@@ -513,6 +522,50 @@ func close_inventory() -> void:
 			strategy_screen.queue_redraw()
 
 
+# ------------------------------------------------------------------ crew overlay
+func open_crew() -> void:
+	if screen == "title" or screen == "ending":
+		return
+	if current_overlay == "crew":
+		return
+	if current_overlay == "pause":
+		_crew_return = "pause"
+		pause_menu.close()
+	elif current_overlay == "":
+		_crew_return = ""
+	else:
+		return
+	current_overlay = "crew"
+	get_tree().paused = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	crew_ui.visible = true
+	crew_ui.move_to_front()
+	crew_ui.open()
+
+
+func close_crew() -> void:
+	if current_overlay != "crew":
+		return
+	crew_ui.visible = false
+	var ret: String = _crew_return
+	_crew_return = ""
+	if ret == "pause":
+		current_overlay = "pause"
+		get_tree().paused = true
+		pause_menu.open()
+		pause_menu.move_to_front()
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	else:
+		current_overlay = ""
+		get_tree().paused = false
+		if screen == "battle" and battle != null and not battle.autoplay:
+			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+		else:
+			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		if screen == "strategy":
+			strategy_screen.queue_redraw()
+
+
 func _open_pause() -> void:
 	if screen != "battle" or battle == null or current_overlay != "":
 		return
@@ -553,7 +606,10 @@ func _force_close_overlays() -> void:
 		result_screen.visible = false
 	if ending_screen != null:
 		ending_screen.visible = false
+	if crew_ui != null:
+		crew_ui.visible = false
 	_inventory_return = ""
+	_crew_return = ""
 	current_overlay = ""
 
 
@@ -568,6 +624,9 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("screenshot"):
 			save_manual_screenshot()
+			get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_C:
+			_handle_crew_key()
 			get_viewport().set_input_as_handled()
 
 
@@ -584,9 +643,21 @@ func _handle_inventory_key() -> void:
 	# in "result" overlay, use the GEAR button; hotkey is intentionally ignored to avoid accidental pauses
 
 
+func _handle_crew_key() -> void:
+	if current_overlay == "crew":
+		close_crew()
+	elif current_overlay == "pause":
+		open_crew()
+	elif current_overlay == "":
+		if screen == "strategy" or screen == "battle":
+			open_crew()
+
+
 func _handle_escape_key() -> void:
 	if current_overlay == "inventory":
 		close_inventory()
+	elif current_overlay == "crew":
+		close_crew()
 	elif current_overlay == "pause":
 		_resume_from_pause()
 	elif current_overlay == "" and screen == "battle":

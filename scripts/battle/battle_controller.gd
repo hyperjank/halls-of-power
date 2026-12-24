@@ -117,13 +117,17 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	var stats: Dictionary = player.stats
 	var ally_count: int = int(stats.get("allies", 1))
 	var ally_spawns: Array = arena_info.get("ally_spawns", [])
+	var active_crew: Array = Game.active_companions()
 	for i in range(ally_count):
 		var a := Ally.new()
 		add_child(a)
 		var apos: Vector3 = helper_ally_pos(pspawn, ally_spawns, i)
-		a.setup_ally(self, i, apos)
+		var comp: Dictionary = active_crew[i] if i < active_crew.size() else {}
+		a.setup_ally(self, i, apos, comp)
 		a.died.connect(_noop_ally_died)
 		allies.append(a)
+		if i == 0 and not comp.is_empty() and hud != null:
+			hud.quick_feed("%s:  \"%s\"" % [str(comp.get("name", "Crew")), str(comp.get("quote", ""))], Color(0.68, 0.95, 0.82))
 
 	# ---- unit accounting for territory control
 	total_units = 1

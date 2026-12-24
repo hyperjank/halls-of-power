@@ -134,7 +134,7 @@ func _build_victory() -> void:
 		rcard.add_child(rv)
 		var rrow := UIKit.hbox(4)
 		rv.add_child(rrow)
-		var iname := UIKit.label(str(item.get("name", "???")), 13, rcol.lerp(Color(1, 1, 1), 0.15), "ui_bold")
+		var iname := UIKit.label(GameData.display_name(item), 13, rcol.lerp(Color(1, 1, 1), 0.15), "ui_bold")
 		iname.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		iname.clip_text = true
 		rrow.add_child(iname)

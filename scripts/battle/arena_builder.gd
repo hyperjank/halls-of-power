@@ -5,6 +5,14 @@ extends RefCounted
 ## each location has a distinct floor-plan silhouette; all *content* (which territory uses
 ## which layout, waves, leaders) is data-driven in data/territories.json + encounters.json.
 
+# Footprint multiplier applied uniformly to each layout's geometry, colliders and markers.
+# Bigger halls/outdoors give the game a sense of scale without editing every coordinate.
+const LAYOUT_SCALE := {
+	"classroom_wing": 1.0,   # tutorial layout stays tight; its door routing is unscaled
+	"hallway": 1.35, "playground": 1.6, "cafeteria": 1.45, "art_room": 1.4, "gym": 1.75,
+	"library": 1.55, "computer_lab": 1.45, "science_lab": 1.5, "admin": 1.45,
+	"schoolyard": 1.6, "auditorium": 1.65,
+}
 const GLOW := {"emission": 0.55, "tex_mix": 0.9, "affine": 0.0}
 const WARM := Color(1.0, 0.94, 0.82)
 const COOL := Color(0.86, 0.93, 1.0)
@@ -200,6 +208,22 @@ static func build(parent: Node3D, layout_id: String) -> Dictionary:
 		_:
 			push_error("Unknown layout: " + layout_id)
 			_classroom_wing(c)
+	# ---- uniform world scale for a larger sense of scale (actors/camera stay normal size)
+	var scl: float = float(LAYOUT_SCALE.get(layout_id, 1.0))
+	if absf(scl - 1.0) > 0.001:
+		c.root.scale = Vector3.ONE * scl
+		var sc3 := Vector3(scl, 1.0, scl)
+		c.player_spawn *= sc3
+		c.hero_center *= sc3
+		c.ceiling_h *= scl
+		for i in c.ally_spawns.size():
+			c.ally_spawns[i] = c.ally_spawns[i] * sc3
+		for i in c.spawn_points.size():
+			c.spawn_points[i] = c.spawn_points[i] * sc3
+		c.bounds = Rect2(c.bounds.position * scl, c.bounds.size * scl)
+		c.params = c.params.duplicate()
+		c.params["fog_start"] = float(c.params.get("fog_start", 18.0)) * scl
+		c.params["fog_end"] = float(c.params.get("fog_end", 58.0)) * scl
 	c.commit_all()
 	if c.hero_center == Vector3.ZERO:
 		c.hero_center = Vector3(c.bounds.position.x + c.bounds.size.x * 0.5, 0, c.bounds.position.y + c.bounds.size.y * 0.5)
@@ -416,17 +440,17 @@ static func _playground(c: Ctx) -> void:
 		Vector3(-9, 0, 4.5), Vector3(9, 0, 4.5), Vector3(-4, 0, -4), Vector3(4, 0, -4), Vector3(0, 0, -1), Vector3(0, 0, 3)]
 	# grass yard + big asphalt pad
 	c.b("floor_grass").add_floor(-24, 24, -22, 24, 0, WHITE, 0.35)
-	c.b("floor_grass").add_floor(-13, 13, -11, 11, 0.02, Color(0.95, 1.0, 0.9), 0.35)
-	c.b("floor_asphalt").add_floor(-7, 7, -7.5, 4.0, 0.035, WHITE, 0.45)
+	c.b("floor_grass").add_floor(-13, 13, -11, 11, 0.07, Color(0.95, 1.0, 0.9), 0.35)
+	c.b("floor_asphalt").add_floor(-7, 7, -7.5, 4.0, 0.14, WHITE, 0.45)
 	# hopscotch & court paint (flat quads)
 	var HC := [Color(0.95, 0.45, 0.4), Color(0.95, 0.8, 0.35), Color(0.45, 0.8, 0.92), Color(0.55, 0.85, 0.5), Color(0.8, 0.55, 0.9)]
 	for i in range(5):
 		var hx: float = -5.6 + (i % 2) * 0.7
 		var hz: float = 2.3 - i * 0.75
-		c.b("paper").add_box(Vector3(hx, 0.045, hz), Vector3(0.62, 0.02, 0.66), HC[i], 1.2)
+		c.b("paper").add_box(Vector3(hx, 0.17, hz), Vector3(0.62, 0.02, 0.66), HC[i], 1.2)
 	# painted border around the pad
-	for e in [[Vector3(-7, 0.04, -7.5), Vector3(14, 0.02, 0.14)], [Vector3(-7, 0.04, 4.0), Vector3(14, 0.02, 0.14)],
-			[Vector3(-7, 0.04, -1.75), Vector3(0.14, 0.02, 11.5)], [Vector3(7, 0.04, -1.75), Vector3(0.14, 0.02, 11.5)]]:
+	for e in [[Vector3(-7, 0.165, -7.5), Vector3(14, 0.02, 0.14)], [Vector3(-7, 0.165, 4.0), Vector3(14, 0.02, 0.14)],
+			[Vector3(-7, 0.165, -1.75), Vector3(0.14, 0.02, 11.5)], [Vector3(7, 0.165, -1.75), Vector3(0.14, 0.02, 11.5)]]:
 		c.b("floor_asphalt").add_box(e[0], e[1], Color(0.95, 0.95, 0.85), 0.5)
 	# fence ring
 	c.fence_ring(-12.8, -10.8, 12.8, 10.8, 1.8)
@@ -475,16 +499,16 @@ static func _schoolyard(c: Ctx) -> void:
 		Vector3(-7.5, 0, 6.5), Vector3(7.5, 0, 6.5), Vector3(0, 0, 4.0)]
 	# wide grass and asphalt court
 	c.b("floor_grass").add_floor(-30, 30, -16, 28, 0, WHITE, 0.25)
-	c.b("floor_grass").add_floor(-17, 17, -13, 13, 0.02, Color(0.96, 1.0, 0.9), 0.3)
-	c.b("floor_asphalt").add_floor(-11.5, 11.5, -8.5, 8.5, 0.035, WHITE, 0.35)
+	c.b("floor_grass").add_floor(-17, 17, -13, 13, 0.07, Color(0.96, 1.0, 0.9), 0.3)
+	c.b("floor_asphalt").add_floor(-11.5, 11.5, -8.5, 8.5, 0.14, WHITE, 0.35)
 	# court markings
-	for e in [[Vector3(0, 0.04, -8.4), Vector3(22, 0.02, 0.12)], [Vector3(0, 0.04, 8.4), Vector3(22, 0.02, 0.12)],
-			[Vector3(-11.4, 0.04, 0), Vector3(0.12, 0.02, 16.8)], [Vector3(11.4, 0.04, 0), Vector3(0.12, 0.02, 16.8)],
-			[Vector3(0, 0.04, 0), Vector3(22, 0.02, 0.10)]]:
+	for e in [[Vector3(0, 0.165, -8.4), Vector3(22, 0.02, 0.12)], [Vector3(0, 0.165, 8.4), Vector3(22, 0.02, 0.12)],
+			[Vector3(-11.4, 0.165, 0), Vector3(0.12, 0.02, 16.8)], [Vector3(11.4, 0.165, 0), Vector3(0.12, 0.02, 16.8)],
+			[Vector3(0, 0.165, 0), Vector3(22, 0.02, 0.10)]]:
 		c.b("floor_asphalt").add_box(e[0], e[1], Color(0.96, 0.94, 0.84), 0.35)
 	# painted keys at both hoops
-	c.b("floor_asphalt").add_box(Vector3(0, 0.04, -6.4), Vector3(4.6, 0.02, 4.0), Color(0.35, 0.52, 0.86), 0.35)
-	c.b("floor_asphalt").add_box(Vector3(0, 0.04, 6.4), Vector3(4.6, 0.02, 4.0), Color(0.82, 0.36, 0.32), 0.35)
+	c.b("floor_asphalt").add_box(Vector3(0, 0.16, -6.4), Vector3(4.6, 0.02, 4.0), Color(0.35, 0.52, 0.86), 0.35)
+	c.b("floor_asphalt").add_box(Vector3(0, 0.16, 6.4), Vector3(4.6, 0.02, 4.0), Color(0.82, 0.36, 0.32), 0.35)
 	# perimeter fence
 	c.fence_ring(-16.8, -12.8, 16.8, 12.8, 2.0)
 	# school building facade behind the north fence

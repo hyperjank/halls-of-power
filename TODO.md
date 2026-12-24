@@ -15,12 +15,18 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 
 - [ ] General enemy obstacle avoidance: replace beeline + single-layout autopilot waypoints with navmesh or cheap detour steering so enemies never idle against a dividing wall and future multi-room arenas work without special cases. (Currently LOS blocks hitting through walls, so an enemy on the wrong side waits for the player; the autopilot routes Room 1A through doorways.)
 - [ ] Move doorway/waypoint data out of `Player._ai_route_dir()` into arena/layout metadata (e.g. `routes` dictionary returned by `ArenaBuilder`) so the autopilot generalizes when new multi-room layouts are added.
-- [ ] Inventory QoL: "Sell all commons/uncommons", sort by power, bag capacity indicator. Bag reaches ~100 items after a full campaign when buying lockers every battle.
+- [x] Inventory QoL: EQUIP BEST (all slots), SELL JUNK (all weaker unequipped spares), TRAIN +1 upgrade sink (5 levels, +8% stats each), money shown in header; scrollable detail fixes long-item overflow.
+- [ ] Optional further inventory QoL: sort options, bag capacity indicator, multi-open Mystery Locker.
 - [ ] Late-game difficulty: the post-tune campaign run was cleared 12/12 with zero defeats by the autopilot at level ≈ territory level. Add difficulty modes (Recess / Detention / Principal's Office) via enemy HP/damage/XP multipliers, and slightly raise late-leader add pressure if playtesters find it easy.
 - [ ] Camera clipping into non-colliding decoration (desks, tables, easels): cosmetically ugly when backing into furniture. Consider a small sphere overlap to fade or push camera, or give large desks thin low colliders that don't block actors.
 - [ ] Player neutral-pose weapon visibility: weapon reads well during swings but hangs partly behind the shoulder when idle. Consider a slightly outward rest pose and check a rear-camera screenshot.
 - [ ] First-visit map hint (click open node, Tab = gear) for players who skip reading the sidebar; the legend covers it but a one-time callout would help.
 - [ ] Skirmish reward/reason tooltip on held nodes; currently "SKIRMISH (REPLAY)" + sidebar reward line with "(skirmish 35%)".
+
+- [x] Bigger levels: `LAYOUT_SCALE` enlarges every non-tutorial arena (1.35–1.75×) in geometry, colliders, spawns, bounds, and fog; camera far plane 220.
+- [x] Outdoor grass flicker fixed: z-fighting offsets raised (7–17 cm), texture mipmaps enabled + `filter_nearest_mipmap`, richer clumpy grass texture; upright swing sets; colour grade in shader.
+- [x] Companion depth: six named classmates in `data/crew.json` with personalities, quotes, perks, unlock territories, gifted gear; `CrewUI` overlay with roster/activation cap 5, gift/return gear, perks feeding stats; allies spawn from active crew. (Still open: per-companion gear *slots* beyond one gift, perk tiers, visual recolours.)
+- [x] Allies no longer target or hit through walls (chest-height LOS on target pick, approach and hit resolve).
 
 ## P2 — Content & campaign depth
 
@@ -42,6 +48,8 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 - [ ] Remove the benign anchor warning noise by replacing `UIKit.full_rect(self)` + `size = Vector2(640,360)` with plain `position/size` where appropriate.
 
 ## Done (verified)
+
+- [x] **v1.1 playtest round:** bigger scaled arenas; grass z-fight + mipmap shimmer fixes; upright swing sets; weapon aimed outward; scrollable inventory detail + EQUIP BEST + SELL JUNK + TRAIN upgrade + cash display; wrap-safe locker popup; six-companion Crew system (`data/crew.json`, `CrewUI`, perks, gifts, quotes, activation cap 5, `C` hotkey, sidebar button); ally line-of-sight against walls; shader colour grade and richer grass. Verified by `FeatureTest`, `UiFlowTest`, `ArenaTour`, `BoundsTest`, and full `CampaignTest` `/tmp/campaign7.log` (12/12, 1 defeat/retry, 384 s at 2×, level 16, zero script errors).
 
 - [x] Full 12-territory campaign cleared by autopilot **0 defeats** after the 2-ally / Little Playground / XP-curve tune (302 s real at 2×, final level 16; `/tmp/campaign4.log`); first post-balance run had 1 defeat and uncovered the early-game spike.
 - [x] Real ending card shown after final victory; `EndingScreen.refresh()` fixed stale zero stats/loadout (verified populated via `UiFlowTest` and visually).

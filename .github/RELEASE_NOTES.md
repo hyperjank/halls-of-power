@@ -2,6 +2,14 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v1.1 (playtest update)
+
+- **Bigger arenas:** every non-tutorial level is 1.35–1.75× larger (footprint, colliders, spawns, fog, camera range) for a stronger conquest feel.
+- **Visual polish:** colour-grade pass, mip-mapped nearest textures, richer lawn texture, fixed grass/asphalt z-fighting (no more tile flicker), upright swing sets, and weapons that point outward instead of back at your character.
+- **Inventory & economy:** **EQUIP BEST**, **SELL JUNK**, **TRAIN +1** upgrades (spend lunch money for +8% stats, up to +5) and a scrollable item inspector so long names/perk lists never run off-screen.
+- **The Crew:** six named classmates with personalities, battle quotes, passive squad perks and giftable gear; open with **CREW** or `C`, activate up to five.
+- **Wall rules:** allies now use line-of-sight like enemies/player — nobody fights through solid walls. (Fix also included since v1.0.0: Room 1A wall-crack seal.)
+
 ### Run it
 
 1. Download `HALLS_OF_POWER_macOS.zip` below and unzip it.

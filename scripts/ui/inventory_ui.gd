@@ -27,6 +27,7 @@ var stats_box: VBoxContainer
 var detail_box: VBoxContainer
 var top_info: Label
 var footer_note: Label
+var money_label: Label
 var _selected_id: String = ""
 var _scroll_memory: int = 0
 
@@ -59,15 +60,41 @@ func _build() -> void:
 	var root := UIKit.vbox(4)
 	panel.add_child(root)
 	# header
-	var header := UIKit.hbox(8)
+	var header := UIKit.hbox(6)
 	root.add_child(header)
-	var title := UIKit.label("GEAR  &  PERMANENT RECORD", 17, UIKit.GOLD, "ui_bold")
+	var title := UIKit.label("GEAR  &  PERMANENT RECORD", 14, UIKit.GOLD, "ui_bold")
 	header.add_child(title)
-	var tag := UIKit.label("[TAB]  close", 7, UIKit.MUTED, "pixel")
-	tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	header.add_child(tag)
-	var close_btn := UIKit.button("CLOSE  ✕", UIKit.GOLD_SOFT, false, Vector2(78, 22), 9)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(spacer)
+	money_label = UIKit.label("LUNCH $0", 8, UIKit.GREEN, "pixel_bold")
+	money_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(money_label)
+	var best_btn := UIKit.button("EQUIP BEST", UIKit.TEAL, true, Vector2(80, 22), 9)
+	best_btn.tooltip_text = "Equip the strongest item you own in every slot."
+	best_btn.pressed.connect(func():
+		var res: Dictionary = Game.equip_best()
+		if int(res.get("changed", 0)) > 0:
+			Audio.sfx("ui_confirm", 1.0, -3.0)
+			_set_notice("Equipped %d upgrade%s: %s" % [int(res["changed"]), "" if int(res["changed"]) == 1 else "s", ", ".join(res.get("detail", []))])
+		else:
+			_set_notice("Already wearing your best gear.")
+		refresh()
+	)
+	header.add_child(best_btn)
+	var junk_btn := UIKit.button("SELL JUNK", UIKit.GOLD_SOFT, false, Vector2(78, 22), 9)
+	junk_btn.tooltip_text = "Sell every spare item that is weaker than what you have equipped."
+	junk_btn.pressed.connect(func():
+		var res2: Dictionary = Game.sell_junk()
+		if int(res2.get("count", 0)) > 0:
+			Audio.sfx("coin", 0.8, -3.0)
+			_set_notice("Sold %d spare%s for $%d." % [int(res2["count"]), "" if int(res2["count"]) == 1 else "s", int(res2["money"])])
+		else:
+			_set_notice("Nothing to sell — no weaker spares in the bag.")
+		refresh()
+	)
+	header.add_child(junk_btn)
+	var close_btn := UIKit.button("CLOSE ✕", UIKit.GOLD_SOFT, false, Vector2(68, 22), 9)
 	close_btn.pressed.connect(func(): closed.emit())
 	header.add_child(close_btn)
 	root.add_child(UIKit.hsep(UIKit.GOLD_SOFT, 1))
@@ -98,12 +125,13 @@ func _build() -> void:
 	col_right = UIKit.vbox(3)
 	right_panel.add_child(col_right)
 	# footer
-	footer_note = UIKit.label("Click an item to inspect it.  EQUIP changes your stats live — even mid-battle.  Selling unequipped gear earns lunch money.", 8, UIKit.MUTED, "ui")
+	footer_note = UIKit.label("Click an item to inspect  •  EQUIP BEST upgrades every slot  •  SELL JUNK clears spare gear  •  TRAIN +1 costs lunch money  •  TAB closes", 7, UIKit.MUTED, "ui")
 	root.add_child(footer_note)
 
 
 func open() -> void:
 	visible = true
+	_set_notice("")
 	if _selected_id == "" or Game.get_item(_selected_id).is_empty():
 		var w: Dictionary = Game.get_equipped("weapon")
 		_selected_id = str(w.get("id", ""))
@@ -113,9 +141,22 @@ func open() -> void:
 func refresh() -> void:
 	if not visible:
 		return
+	if money_label != null:
+		money_label.text = "LUNCH $%d" % Game.money()
 	_refresh_left()
 	_refresh_mid()
 	_refresh_right()
+
+
+func _set_notice(text: String) -> void:
+	if footer_note == null:
+		return
+	if text == "":
+		footer_note.text = "Click an item to inspect  •  EQUIP BEST upgrades every slot  •  SELL JUNK clears spare gear  •  TRAIN +1 costs lunch money  •  TAB closes"
+		footer_note.add_theme_color_override("font_color", UIKit.MUTED)
+	else:
+		footer_note.text = text
+		footer_note.add_theme_color_override("font_color", UIKit.GOLD)
 
 
 # ------------------------------------------------------------------ left: character sheet
@@ -289,9 +330,9 @@ func _row_button(kind: String, it: Dictionary, is_sel: bool) -> Button:
 			upmark = " ★"
 		elif not cur.is_empty() and GameData.item_power(it) > GameData.item_power(cur) * 1.005:
 			upmark = " ▲"
-		text = "[%s] %s  L%d%s" % [str(it.get("slot", "")).to_upper(), str(it.get("name", "?")), int(it.get("level", 1)), upmark]
+		text = "[%s] %s  L%d%s" % [str(it.get("slot", "")).to_upper(), GameData.display_name(it), int(it.get("level", 1)), upmark]
 	else:
-		text = "%s  %s" % [str(it.get("slot", "")).to_upper(), str(it.get("name", "— EMPTY —"))]
+		text = "%s  %s" % [str(it.get("slot", "")).to_upper(), GameData.display_name(it) if not it.is_empty() else "— EMPTY —"]
 		tcol = rcol.lerp(Color(1, 1, 1), 0.38)
 		fnt = Assets.font("ui_bold")
 		fsz = 9
@@ -301,7 +342,7 @@ func _row_button(kind: String, it: Dictionary, is_sel: bool) -> Button:
 	b.add_theme_stylebox_override("hover", UIKit.sb(Color(0.14, 0.2, 0.32, 0.98), rcol.lerp(Color(1, 1, 1), 0.3), 1, 0))
 	b.add_theme_stylebox_override("pressed", UIKit.sb(Color(0.2, 0.26, 0.4, 1.0), UIKit.GOLD, 1, 0))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.tooltip_text = str(it.get("name", "")) + " — " + "  ".join(GameData.item_stat_lines(it)) if not it.is_empty() else ""
+	b.tooltip_text = (GameData.display_name(it) + " — " + "  ".join(GameData.item_stat_lines(it))) if not it.is_empty() else ""
 	# Labels as children are reliable and let us style row text independently of Button theming.
 	var lbl := Label.new()
 	lbl.text = text
@@ -340,51 +381,65 @@ func _refresh_right() -> void:
 	var slot: String = str(it.get("slot", ""))
 	var eq: bool = Game.is_equipped(str(it.get("id", "")))
 	var cur: Dictionary = Game.get_equipped(slot)
+	var iid: String = str(it.get("id", ""))
+	# Everything above the action buttons lives in a clipped, scrollable column: long names,
+	# many affixes and comparison deltas can never push the UI off-screen again.
+	var ds := ScrollContainer.new()
+	ds.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ds.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ds.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	ds.custom_minimum_size = Vector2(COL_R - 16, 100)
+	col_right.add_child(ds)
+	var body := UIKit.vbox(2)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.custom_minimum_size.x = COL_R - 26
+	ds.add_child(body)
+
 	var hrow := UIKit.hbox(4)
-	col_right.add_child(hrow)
+	body.add_child(hrow)
 	var rl := UIKit.label(UIKit.rarity_name(it), 8, rcol, "pixel_bold")
 	rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hrow.add_child(rl)
 	hrow.add_child(UIKit.label("EQUIPPED" if eq else "IN BAG", 7, UIKit.GREEN if eq else UIKit.MUTED, "pixel_bold"))
-	var nm := UIKit.label(str(it.get("name", "?")), 14, rcol.lerp(Color(1, 1, 1), 0.15), "ui_bold")
+	var nm := UIKit.label(GameData.display_name(it), 13, rcol.lerp(Color(1, 1, 1), 0.15), "ui_bold")
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	nm.custom_minimum_size.x = COL_R - 14
-	col_right.add_child(nm)
-	col_right.add_child(UIKit.label("LV %d  •  %s" % [int(it.get("level", 1)), GameData.slot_name(slot)], 7, UIKit.MUTED, "pixel_bold"))
-	col_right.add_child(UIKit.hsep(Color(0.3, 0.36, 0.52, 0.55), 1))
+	nm.custom_minimum_size.x = COL_R - 28
+	body.add_child(nm)
+	var sub := "LV %d  •  %s  •  TIER %d" % [int(it.get("level", 1)), GameData.slot_name(slot), int(it.get("upg", 0)) + 1]
+	body.add_child(UIKit.label(sub, 7, UIKit.MUTED, "pixel_bold"))
+	body.add_child(UIKit.hsep(Color(0.3, 0.36, 0.52, 0.55), 1))
 	# stat lines, with affixes highlighted
 	var st: Dictionary = it.get("stats", {})
 	var aff_ids := {}
 	for a in it.get("affixes", []):
 		aff_ids[str(a.get("id", ""))] = true
-	var prime := ["damage", "attack_rate", "reach", "arc", "knock", "armor", "max_hp", "might", "grit", "focus", "damage_pct", "crit", "attack_speed", "move_speed", "lifesteal", "hype_gain", "hype_regen", "special_power", "special_cost", "guard_break"]
-	var shown := {}
+	var prime := ["damage", "attack_rate", "reach", "arc", "knock", "armor", "max_hp", "might", "grit", "focus", "damage_pct", "crit", "attack_speed", "move_speed", "lifesteal", "hype_gain", "hype_regen", "special_power", "special_cost", "guard_break", "loot_luck", "xp_bonus"]
 	var sbox := UIKit.vbox(1)
-	col_right.add_child(sbox)
+	body.add_child(sbox)
 	for k in prime:
 		if not st.has(k):
 			continue
 		var val = st[k]
 		if float(val) == 0.0:
 			continue
-		shown[k] = true
 		var is_aff: bool = aff_ids.has(k)
 		var line: String = ("◆ " if is_aff else "• ") + GameData.stat_line(k, val)
 		var col: Color = (Color(0.96, 0.88, 0.62) if is_aff else Color(0.9, 0.93, 0.98))
 		if k == "special_cost":
 			col = Color(0.6, 0.95, 0.82)
 		sbox.add_child(UIKit.label(line, 9, col, "ui_semibold"))
-	col_right.add_child(UIKit.hsep(Color(0.3, 0.36, 0.52, 0.55), 1))
+	body.add_child(UIKit.hsep(Color(0.3, 0.36, 0.52, 0.55), 1))
 	# comparison
-	if not cur.is_empty() and str(cur.get("id", "")) != str(it.get("id", "")):
+	if not cur.is_empty() and str(cur.get("id", "")) != iid:
 		var pnew: float = GameData.item_power(it)
 		var pcur: float = GameData.item_power(cur)
 		var pct: float = (pnew / maxf(pcur, 0.01) - 1.0) * 100.0
 		var ccol: Color = UIKit.GREEN if pct >= 0.0 else UIKit.RED
 		var arrow: String = "▲" if pct >= 0.0 else "▼"
-		col_right.add_child(UIKit.label("VS EQUIPPED: %s" % str(cur.get("name", "")), 7, UIKit.MUTED, "pixel_bold"))
-		col_right.add_child(UIKit.label("POWER %s %d%%" % [arrow, int(round(absf(pct)))], 11, ccol, "pixel_bold"))
-		# show weapon/core stat deltas
+		body.add_child(UIKit.label("VS EQUIPPED: %s" % str(GameData.display_name(cur)), 7, UIKit.MUTED, "pixel_bold"))
+		var prow := UIKit.hbox(4)
+		body.add_child(prow)
+		prow.add_child(UIKit.label("POWER %s %d%%" % [arrow, int(round(absf(pct)))], 11, ccol, "pixel_bold"))
 		var key_stats := ["damage", "attack_rate", "reach", "armor", "max_hp", "crit", "attack_speed", "move_speed", "special_power"]
 		var cst: Dictionary = cur.get("stats", {})
 		for k in key_stats:
@@ -396,41 +451,64 @@ func _refresh_right() -> void:
 				var diff_txt: String = ("+%.2f" % (a_v - b_v)) if (k == "move_speed") else (("+%d%%" % int(round((a_v - b_v) * 100.0))) if k in ["crit", "attack_speed", "special_power"] else ("+%d" % int(round(a_v - b_v))))
 				if a_v - b_v < 0.0:
 					diff_txt = diff_txt.replace("+", "-")
-				col_right.add_child(UIKit.label("%s  %s" % [GameData.stat_line(k, a_v), diff_txt], 8, UIKit.GREEN if a_v > b_v else UIKit.RED, "ui_semibold"))
+				body.add_child(UIKit.label("%s  %s" % [GameData.stat_line(k, a_v), diff_txt], 8, UIKit.GREEN if a_v > b_v else UIKit.RED, "ui_semibold"))
 	# flavor
-	var flav := UIKit.label_wrapped(str(it.get("flavor", "")), 8, UIKit.MUTED, "ui", COL_R - 14)
-	col_right.add_child(flav)
-	# buttons at bottom
-	col_right.add_child(UIKit.spacer(1))
+	var flav := UIKit.label_wrapped(str(it.get("flavor", "")), 8, UIKit.MUTED, "ui", COL_R - 28)
+	body.add_child(flav)
+
+	# action buttons stay pinned below the scroll area
 	var row := UIKit.hbox(4)
 	col_right.add_child(row)
 	if not eq:
-		var eqb := UIKit.button("EQUIP", rcol.lerp(UIKit.GOLD, 0.35), true, Vector2(0, 26), 11)
+		var eqb := UIKit.button("EQUIP", rcol.lerp(UIKit.GOLD, 0.35), true, Vector2(0, 25), 11)
 		eqb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		eqb.pressed.connect(func():
-			var iid: String = str(it.get("id", ""))
 			if Game.equip(iid):
 				Game.save_game()
 				Audio.sfx("ui_confirm", 1.0, -3.0)
 				_selected_id = iid
+				_set_notice("Equipped %s." % GameData.display_name(it))
 				refresh()
 		)
 		row.add_child(eqb)
 	var price: int = max(5, int(round(float(it.get("value", 10)) * 0.45)))
-	var sell := UIKit.button("SELL $%d" % price, UIKit.MUTED, false, Vector2(0, 26), 10)
+	var sell := UIKit.button("SELL $%d" % price, UIKit.MUTED, false, Vector2(0, 25), 10)
 	sell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sell.disabled = eq
 	sell.tooltip_text = "Unequip first to sell." if eq else "Sell this item for lunch money."
 	sell.pressed.connect(func():
-		var iid: String = str(it.get("id", ""))
 		var sl: String = str(it.get("slot", "weapon"))
 		if Game.sell_item(iid):
 			Game.save_game()
 			var nxt: Dictionary = Game.get_equipped(sl)
 			_selected_id = str(nxt.get("id", ""))
+			_set_notice("Sold %s for $%d." % [GameData.display_name(it), price])
 			refresh()
 	)
 	row.add_child(sell)
+	var upg: int = int(it.get("upg", 0))
+	var ucost: int = GameData.upgrade_cost(it)
+	var trow := UIKit.hbox(4)
+	col_right.add_child(trow)
+	if ucost > 0:
+		var tb := UIKit.button("TRAIN +1  $%d" % ucost, UIKit.GOLD, Game.money() >= ucost, Vector2(0, 24), 10)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.disabled = Game.money() < ucost
+		tb.tooltip_text = "Permanently boosts every stat on this item by 8%%. Max +%d." % GameData.MAX_UPGRADE
+		tb.pressed.connect(func():
+			if Game.upgrade_item(iid):
+				Audio.sfx("levelup", 0.65, -2.0)
+				_set_notice("%s trained to +%d  (−$%d)." % [str(it.get("name", "Gear")), upg + 1, ucost])
+				refresh()
+		)
+		trow.add_child(tb)
+		var cap_lbl := UIKit.label("MAX +%d" % GameData.MAX_UPGRADE, 8, UIKit.DIM, "pixel_bold")
+		cap_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		trow.add_child(cap_lbl)
+	else:
+		var maxed := UIKit.label("TRAINED TO MAX (+%d)" % upg, 9, UIKit.GOLD, "pixel_bold")
+		maxed.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		trow.add_child(maxed)
 
 
 func _clear(box: Node) -> void:
