@@ -759,7 +759,7 @@ func on_death(from_pos: Vector3, opts: Dictionary) -> void:
 	if rdir.length() > 0.01:
 		rdir = rdir.normalized()
 	if model != null:
-		Ragdoll.spawn_character(battle, model.model_name, model.mat, global_position + Vector3(0, 0.95, 0), rotation.y, rdir * 2.6 + Vector3(0, 1.2, 0), is_leader or role == "bruiser")
+		Ragdoll.spawn_character(battle, model.model_name, model.mat, global_position, rotation.y, rdir * 2.6 + Vector3(0, 1.2, 0), is_leader or role == "bruiser", float(model_scale))
 	super.on_death(from_pos, opts)
 	if model != null:
 		model.visible = false

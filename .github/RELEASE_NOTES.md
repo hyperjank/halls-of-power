@@ -2,6 +2,18 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.2.0 (weightier combat & movement, real colored character ragdolls, anti-mash depth)
+
+- **Ragdolls fixed properly:** they were white and gappy because they reused the dying model's flash material and ad-hoc offsets. Ragdolls now use a clean duplicate of the character's own fabric material with `flash` reset to 0, the **exact CharacterModel pivot chain** (torso at 1.01 m, head +0.55, shoulders ±0.232/+0.455, hip joints ±0.105/0.89, arms/legs/feet at −0.275/−0.537 and −0.42/−0.82) and `Assets.make_mesh_instance` for every kit mesh. The kid you knocked out is the colored kid that tumbles — blue shirt/orange stripe and all — in 6 rigid pieces linked by 5 ConeTwist joints.
+- **Weightier movement:** gravity 24→30, jump 10.4 (Heelys 10.8), double jump 8.8, wall jump 9.6; ground acceleration 30 (44 when braking to a stop), air control cut to 16; Heelys unchanged on its own curve. Landings now kick dust burst + ring + thud + camera punch scaled by fall speed.
+- **Weightier combat:** finisher hitstop 0.035 s + extra shake, heavy hitstop 0.065→0.09 s + bigger shake, air slam 0.1 s hitstop + 0.42 shake, special pulses get hitstop/shake. Heavy after two or more lights gains +20%.
+- **Skills & timing now matter — less mashing:**
+  - **Perfect Dodge:** dashing while an enemy is in a windup/charge/ability within 5.2 m or an enemy projectile is within 4.2 m triggers `PERFECT DODGE`: +14 HYPE, ring, and the next hit deals **+45%** (consumed on hit). 1.1 s cooldown.
+  - **Stale combo dampening:** 4+ consecutive light swings within 2.2 s drop to 72% damage and lose hit-stun, with a `STALE COMBO — mix in heavy / air slam / special!` prompt. Heavy, air slam and special reset the chain, so heavy/slam cancel into a light string is the intended loop instead of tap-tap-tap.
+  - Special (Hall Storm) pulses reset the mash counter and now carry real impact feedback.
+- **Also carries v2.1.0:** hand-rebuilt 72×48 Gym, base-fed war armies + frontline momentum HUD, panic on base capture.
+- **Android:** versionCode 10 / version 2.2.0, stable signing key + GitHub auto-update.
+
 ### What's new in v2.1.0 (real character ragdolls, meaningful push & pull, rebuilt Gym)
 
 - **Actual ragdolls, not bricks:** death now spawns a jointed ragdoll made from the character's own kit meshes — torso, head, both arms, both legs (6 rigid bodies + 5 ConeTwist joints), using the real character material. Limbs flop, collide with the floor/furniture and tumble for 3.6–4.6 s (active cap 5 big / 7 small). `RagdollTest` reports 11 nodes for a regular enemy and the screenshot shows the kid's body tumbling by the lockers. Crowd units use their own kit too.

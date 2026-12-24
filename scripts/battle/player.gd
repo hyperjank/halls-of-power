@@ -57,6 +57,12 @@ var sprinting: bool = false
 var heelys_on: bool = false
 var input_swapped_t: float = 0.0
 var air_slam_active: bool = false
+var perfect_cd: float = 0.0
+var empowered_t: float = 0.0
+var _mash_count: int = 0
+var _mash_t: float = 0.0
+var _was_on_floor: bool = true
+var _fall_v: float = 0.0
 var _tackle_hits: Dictionary = {}
 var heal_cd: float = 0.0
 var snacks_left: int = 1
@@ -84,6 +90,7 @@ func setup_player(p_battle, p_autoplay: bool = false) -> void:
 	team = "player"
 	model_scale = 1.0
 	radius = 0.4
+	gravity = 30.0
 	max_hp = float(stats.max_hp)
 	hp = max_hp
 	snacks_left = int(stats.snacks)
@@ -170,6 +177,22 @@ func _physics_process(delta: float) -> void:
 	tick_timers(delta)
 	dash_cd = maxf(0.0, dash_cd - delta)
 	input_swapped_t = maxf(0.0, input_swapped_t - delta)
+	perfect_cd = maxf(0.0, perfect_cd - delta)
+	empowered_t = maxf(0.0, empowered_t - delta)
+	_mash_t = maxf(0.0, _mash_t - delta)
+	if _mash_t <= 0.0:
+		_mash_count = 0
+	# landing weight: dust, thud and a small camera punch
+	if is_on_floor() and not _was_on_floor and _fall_v < -6.0:
+		Fx.burst(battle, global_position + Vector3(0, 0.08, 0), Color(0.9, 0.86, 0.76), 6, 1.4, 0.2, "fx_glow", 0.26)
+		Fx.ring(battle, global_position + Vector3(0, 0.06, 0), 1.1, Color(0.95, 0.9, 0.75), 0.2, 0.22)
+		battle.add_shake(minf(0.22, absf(_fall_v) * 0.014))
+		Audio.sfx("slam", 0.55, -13.0)
+	_was_on_floor = is_on_floor()
+	if not is_on_floor():
+		_fall_v = minf(_fall_v, velocity.y)
+	else:
+		_fall_v = 0.0
 	heal_cd = maxf(0.0, heal_cd - delta)
 	combo_window_t = maxf(0.0, combo_window_t - delta)
 	atk_buffer_t = maxf(0.0, atk_buffer_t - delta)
@@ -283,7 +306,7 @@ func _physics_process(delta: float) -> void:
 				rotation.y = atan2(-wn.x, -wn.z)
 				cam_yaw = rotation.y
 			else:
-				velocity.y = 8.8
+				velocity.y = 9.6
 			jumps_left = 1
 			air_dash_available = true
 			wall_jump_cd = 0.18
@@ -291,14 +314,14 @@ func _physics_process(delta: float) -> void:
 			Fx.ring(battle, global_position + Vector3(0, 0.9, 0), 1.1, Color(0.8, 0.95, 1.0), 0.22, 0.22)
 			Audio.sfx("dash", 1.15, -5.0)
 		elif is_on_floor() or coyote_t > 0.0:
-			velocity.y = 9.4 if heelys_on else 9.0
+			velocity.y = 10.8 if heelys_on else 10.4
 			coyote_t = 0.0
 			jump_buffer_t = 0.0
 			Fx.burst(battle, global_position + Vector3(0, 0.05, 0), Color(0.9, 0.88, 0.78), 3, 0.8, 0.2, "fx_glow", 0.24)
 			Audio.sfx("swing_light", 1.3, -10.0)
 		elif jumps_left > 0:
 			jumps_left -= 1
-			velocity.y = 8.2
+			velocity.y = 8.8
 			jump_buffer_t = 0.0
 			Fx.ring(battle, global_position + Vector3(0, 0.35, 0), 0.95, Color(0.65, 0.9, 1.0), 0.2, 0.25)
 			Audio.sfx("ui_confirm", 1.35, -9.0)
@@ -422,13 +445,49 @@ func _physics_process(delta: float) -> void:
 			desired = move_dir * speed * speed_mult
 			if atk_state == Atk.NONE and move_dir.length() > 0.05:
 				set_facing_dir(move_dir, delta, 15.0)
-			move_actor(delta, desired, 42.0 if not heelys_on else 9.0)
+			var acc_x: float = 30.0
+			if move_dir.length() < 0.05:
+				acc_x = 44.0
+			if not is_on_floor():
+				acc_x = 16.0
+			if heelys_on:
+				acc_x = 9.0
+			move_actor(delta, desired, acc_x)
 	var actual_speed: float = Vector2(velocity.x, velocity.z).length()
 	model.set_locomotion(clampf(actual_speed / 5.8, 0.0, 1.4))
 	_update_camera(delta)
 	if autoplay and not dead:
 		# keep the camera trailing behind the player for readable demo footage
 		cam_yaw = lerp_angle(cam_yaw, rotation.y, clampf(delta * 2.2, 0.0, 1.0))
+
+
+func _check_perfect_dodge() -> void:
+	if perfect_cd > 0.0 or battle == null:
+		return
+	var threat: bool = false
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.dead:
+			continue
+		if e.global_position.distance_to(global_position) > 5.2:
+			continue
+		var st: String = str(e.get("state"))
+		if st == "windup" or st == "charging" or st == "ability" or st == "slam" or st == "attack":
+			threat = true
+			break
+	if not threat:
+		for pr in get_tree().get_nodes_in_group("projectiles"):
+			if is_instance_valid(pr) and str(pr.get("team")) == "enemy" and pr.global_position.distance_to(global_position) < 4.2:
+				threat = true
+				break
+	if not threat:
+		return
+	perfect_cd = 1.1
+	empowered_t = 1.9
+	hype = minf(float(stats.hype_max), hype + 14.0)
+	Fx.ring(battle, global_position + Vector3(0, 1.0, 0), 1.6, Color(0.7, 0.95, 1.0), 0.22, 0.28)
+	Audio.sfx("ui_confirm", 1.35, -4.0)
+	if battle.hud != null:
+		battle.hud.quick_feed("PERFECT DODGE  //  next hit +45%  +14 HYPE", Color(0.7, 0.95, 1.0))
 
 
 func _start_air_slam() -> void:
@@ -454,7 +513,8 @@ func _execute_air_slam() -> void:
 			Fx.hit(battle, e.chest_pos(), Color(1.0, 0.82, 0.45), true)
 	Fx.ring(battle, global_position + Vector3(0, 0.12, 0), radius, Color(1.0, 0.86, 0.5), 0.4, 0.3)
 	Fx.burst(battle, global_position + Vector3(0, 0.2, 0), Color(0.95, 0.9, 0.75), 10, 1.8, 0.25, "fx_glow", 0.32)
-	battle.add_shake(0.34)
+	battle.add_shake(0.42)
+	battle.request_hitstop(0.1)
 	Audio.sfx("slam", 0.95, -1.0)
 	hype = minf(float(stats.hype_max), hype + 12.0)
 	model.cancel_attack()
@@ -479,6 +539,7 @@ func _heelys_tackle_hits() -> void:
 
 func _start_dash(move_dir: Vector3) -> void:
 	_tackle_hits.clear()
+	_check_perfect_dodge()
 	dash_dir = move_dir.normalized() if move_dir.length() > 0.1 else forward()
 	dash_t = 0.19
 	dash_cd = 0.78
@@ -615,26 +676,51 @@ func _nearest_enemy(max_dist: float = 999.0, prefer_front: bool = false) -> Node
 
 func _execute_melee_hit() -> void:
 	atk_hit_done = true
+	var emp: float = 1.45 if empowered_t > 0.0 else 1.0
 	if atk_state == Atk.LIGHT:
 		var idx: int = atk_style
 		var light_stun: float = 0.06 if idx < 2 else 0.22
+		var mash_mult: float = 1.0
+		if idx == 0:
+			if _mash_t > 0.0:
+				_mash_count += 1
+			else:
+				_mash_count = 1
+			_mash_t = 2.2
+			if _mash_count >= 4:
+				mash_mult = 0.72
+				light_stun = 0.0
+				if _mash_count == 4 and battle.hud != null:
+					battle.hud.quick_feed("STALE COMBO — mix in heavy / air slam / special!", Color(0.95, 0.78, 0.5))
+		elif idx == 2:
+			mash_mult = 1.08
 		var hits: int = _melee_hit(float(stats.reach) + float(LIGHT_REACH_BONUS[idx]), float(stats.arc) + float(LIGHT_ARC_BONUS[idx]),
-			float(LIGHT_MULT[idx]), float(LIGHT_KNOCK[idx]), false, light_stun)
+			float(LIGHT_MULT[idx]) * mash_mult * emp, float(LIGHT_KNOCK[idx]), false, light_stun)
 		if hits > 0:
+			if empowered_t > 0.0:
+				empowered_t = 0.0
+				Fx.ring(battle, global_position + Vector3(0, 1.0, 0), 1.4, Color(0.7, 0.95, 1.0), 0.26, 0.25)
 			Fx.slash(battle, global_position, float(stats.reach) + 0.3, Color(1.0, 0.86, 0.42) if idx < 2 else Color(1.0, 0.62, 0.25), idx == 2)
 			if idx == 2:
-				battle.add_shake(0.28)
+				battle.add_shake(0.3)
+				battle.request_hitstop(0.035)
 	elif atk_state == Atk.HEAVY:
 		var wt: String = str(stats.get("weapon_trait", "none"))
-		var hmult: float = HEAVY_MULT * (1.35 if wt == "slammer" else 1.0)
+		var hmult: float = HEAVY_MULT * (1.35 if wt == "slammer" else 1.0) * emp
+		if _mash_count >= 2:
+			hmult *= 1.2
+		_mash_count = 0
 		var hreach: float = 0.85 + (0.35 if wt == "slammer" else 0.0)
 		var hits2: int = _melee_hit(float(stats.reach) + hreach, 360.0, hmult, 2.35, true, 0.45)
 		Fx.slash(battle, global_position, float(stats.reach) + 1.1, Color(1.0, 0.55, 0.22), true)
 		Fx.ring(battle, global_position, float(stats.reach) + 1.2, Color(1.0, 0.8, 0.4), 0.34, 0.25)
-		battle.add_shake(0.55)
+		battle.add_shake(0.62)
 		Audio.sfx("swing_heavy", 0.85, -2.0)
 		if hits2 > 0:
-			battle.request_hitstop(0.065)
+			if empowered_t > 0.0:
+				empowered_t = 0.0
+				Fx.ring(battle, global_position + Vector3(0, 1.0, 0), 1.6, Color(0.7, 0.95, 1.0), 0.3, 0.25)
+			battle.request_hitstop(0.09)
 
 
 func _melee_hit(reach: float, arc_deg: float, mult: float, knock_mult: float, heavy: bool, stun_amt: float = 0.06) -> int:
@@ -677,6 +763,10 @@ func _special_pulse() -> void:
 		if space != null and not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, e.chest_pos(), 1)).is_empty():
 			continue
 		hits += _hit_enemy(e, SPECIAL_PULSE_MULT * float(stats.special_power), 1.15, true, 0.26, 0.35, true)
+	_mash_count = 0
+	if hits > 0:
+		battle.request_hitstop(0.035)
+		battle.add_shake(0.18)
 	Fx.ring(battle, global_position, SPECIAL_RADIUS, Color(1.0, 0.82, 0.35), 0.42, 0.3)
 	Fx.ring(battle, global_position, SPECIAL_RADIUS * 0.72, Color(0.65, 0.95, 1.0), 0.36, 0.35)
 	battle.add_shake(0.36)

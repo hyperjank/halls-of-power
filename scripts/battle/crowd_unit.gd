@@ -226,7 +226,7 @@ func die(from_pos: Vector3) -> void:
 	away.y = 0.0
 	if away.length() > 0.01:
 		away = away.normalized()
-	Ragdoll.spawn_character(battle, model_key, Assets.surface_mat("fabric"), global_position + Vector3(0, 0.95, 0), rotation.y, away * 1.8 + Vector3(0, 1.0, 0), false)
+	Ragdoll.spawn_character(battle, model_key, Assets.surface_mat("fabric"), global_position, rotation.y, away * 1.8 + Vector3(0, 1.0, 0), false, model_scale)
 	if battle != null and battle.has_method("war_crowd_death"):
 		battle.war_crowd_death(self)
 	queue_free()
