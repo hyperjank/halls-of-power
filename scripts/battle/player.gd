@@ -492,9 +492,16 @@ func _special_pulse() -> void:
 ## Returns 1 if the hit landed (for combo counters), else 0.
 func _hit_enemy(e, mult: float, knock_mult: float, big: bool, stun: float, guard_break_extra: float, from_special: bool = false) -> int:
 	var crit: bool = randf() < float(stats.crit)
+	var wtrait: String = str(stats.get("weapon_trait", "none"))
 	var raw: float = float(stats.weapon_damage) * mult * randf_range(0.94, 1.06)
 	if crit:
 		raw *= float(stats.crit_mult)
+	if wtrait == "precision" and crit:
+		raw *= 1.15
+	if wtrait == "steady" and e.hp >= e.max_hp * 0.70:
+		raw *= 1.12
+	if wtrait == "boss_bane" and (bool(e.get("is_leader")) or str(e.get("role")) == "elite"):
+		raw *= 1.18
 	var knock: float = float(stats.knock) * knock_mult * (1.25 if crit else 1.0)
 	var was_alive: bool = not e.dead
 	var opts := {"crit": crit, "stun": stun, "guard_break": float(stats.guard_break) + guard_break_extra}
@@ -511,12 +518,28 @@ func _hit_enemy(e, mult: float, knock_mult: float, big: bool, stun: float, guard
 	Fx.damage_number(battle, epos, int(round(dealt)), col, big, crit)
 	Fx.hit(battle, e.chest_pos() + Vector3(0, 0.15, 0), Color(1.0, 0.9, 0.55) if not crit else Color(1.0, 0.6, 0.3), big, crit)
 	Audio.sfx("crit" if crit else ("hit_heavy" if big else "hit_light"), randf_range(0.95, 1.08), -3.0 if not big else -1.0)
+	var hg: float = 1.30 if wtrait == "hype" else (1.25 if wtrait == "rally" else 1.0)
 	if was_alive and e.dead:
 		Audio.sfx("enemy_down" if not e.get("is_leader") else "leader_down", randf_range(0.95, 1.05), -3.0)
 		if not from_special:
-			hype = minf(float(stats.hype_max), hype + 7.2 * float(stats.hype_gain))
+			hype = minf(float(stats.hype_max), hype + 7.2 * float(stats.hype_gain) * hg)
 	if not from_special:
-		hype = minf(float(stats.hype_max), hype + 3.4 * float(stats.hype_gain))
+		hype = minf(float(stats.hype_max), hype + 3.4 * float(stats.hype_gain) * hg)
+	if dealt > 0.0 and not e.dead and e.has_method("apply_status"):
+		match wtrait:
+			"bleed":
+				e.apply_status("bleed", 3.0, dealt * 0.12)
+			"slow":
+				e.apply_status("slow", 2.5, 0.30)
+			"vuln":
+				e.apply_status("vuln", 4.0, 0.20)
+			"splash":
+				var splash_dmg: float = raw * 0.22
+				for o in get_tree().get_nodes_in_group("enemies"):
+					if o == e or not is_instance_valid(o) or o.dead:
+						continue
+					if o.global_position.distance_to(e.global_position) <= 2.0:
+						o.take_damage(splash_dmg, global_position, 1.5, {"stun": 0.04, "guard_break": 0.0})
 	var ls: float = float(stats.lifesteal)
 	if ls > 0.0 and not dead:
 		hp = minf(max_hp, hp + dealt * ls)

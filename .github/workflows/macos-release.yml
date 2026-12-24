@@ -19,6 +19,9 @@ jobs:
       - name: Check out project
         uses: actions/checkout@v4
 
+      - name: Validate content integrity (no dangling asset/data references)
+        run: python3 tools/validate_content.py
+
       - name: Download Godot 4.8 editor and export templates
         run: |
           set -euo pipefail
@@ -75,11 +78,28 @@ jobs:
           EOF
           sha256sum build/HALLS_OF_POWER_macOS.zip
 
-      - name: Upload workflow artifact
+      - name: Export Linux / Steam Deck build
+        run: |
+          set -euo pipefail
+          mkdir -p build/linux
+          "$GODOT_BIN" --headless --path . --export-release "Linux" build/linux/HALLS_OF_POWER.x86_64
+          file build/linux/HALLS_OF_POWER.x86_64
+          ls -lh build/linux/HALLS_OF_POWER.x86_64
+          chmod +x build/linux/HALLS_OF_POWER.x86_64
+          (cd build/linux && zip -9 ../HALLS_OF_POWER_linux.zip HALLS_OF_POWER.x86_64)
+          ls -lh build/HALLS_OF_POWER_linux.zip
+          sha256sum build/HALLS_OF_POWER_linux.zip
+          bash -n launcher/HOP_Launcher.sh
+          chmod +x launcher/HOP_Launcher.sh
+
+      - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: HALLS_OF_POWER_macOS
-          path: build/HALLS_OF_POWER_macOS.zip
+          name: HALLS_OF_POWER
+          path: |
+            build/HALLS_OF_POWER_macOS.zip
+            build/HALLS_OF_POWER_linux.zip
+            launcher/HOP_Launcher.sh
           if-no-files-found: error
 
       - name: Publish GitHub Release on version tags
@@ -90,9 +110,9 @@ jobs:
           set -euo pipefail
           TAG="$GITHUB_REF_NAME"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" build/HALLS_OF_POWER_macOS.zip --clobber
+            gh release upload "$TAG" build/HALLS_OF_POWER_macOS.zip build/HALLS_OF_POWER_linux.zip launcher/HOP_Launcher.sh --clobber
           else
-            gh release create "$TAG" build/HALLS_OF_POWER_macOS.zip \
+            gh release create "$TAG" build/HALLS_OF_POWER_macOS.zip build/HALLS_OF_POWER_linux.zip launcher/HOP_Launcher.sh \
               --title "HALLS OF POWER $TAG" \
               --notes-file .github/RELEASE_NOTES.md \
               --latest

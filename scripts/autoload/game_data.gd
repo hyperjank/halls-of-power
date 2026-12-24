@@ -21,6 +21,7 @@ var archetypes: Dictionary = {}
 var leaders: Dictionary = {}
 var allies: Dictionary = {}
 var companions_list: Array = []
+var weapon_traits: Dictionary = {}
 
 var rng := RandomNumberGenerator.new()
 var _uid_counter: int = 0
@@ -38,6 +39,7 @@ func load_all() -> void:
 	encounters = _load_json("res://data/encounters.json")
 	var crew_data: Dictionary = _load_json("res://data/crew.json")
 	companions_list = crew_data.get("companions", [])
+	weapon_traits = _load_json("res://data/weapon_traits.json")
 
 	rarities = items.get("rarities", [])
 	rarity_by_id.clear()

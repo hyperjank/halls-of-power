@@ -28,7 +28,16 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 - [x] Companion depth: six named classmates in `data/crew.json` with personalities, quotes, perks, unlock territories, gifted gear; `CrewUI` overlay with roster/activation cap 5, gift/return gear, perks feeding stats; allies spawn from active crew. (Still open: per-companion gear *slots* beyond one gift, perk tiers, visual recolours.)
 - [x] Allies no longer target or hit through walls (chest-height LOS on target pick, approach and hit resolve).
 
-## P1.5 — Art & scale roadmap (from v1.2 playtest notes)
+## P1.5 — Depth roadmap (v1.4 notes: "depth of all kinds", scale 0.5× Yellow Turban)
+
+- [ ] **Campus upgrades shop:** six paid school-wide upgrades (gym pass, library card, vending key, AV room, janitor map, honor roll) in a new `UpgradesUI` panel with save persistence and bonus hooks.
+- [ ] **Support / hazard enemy archetypes:** Cheerleader (buffs/heals nearby enemies), Janitor (slow puddles), JROTC shield wall — new kits + behavior code + encounter placement.
+- [ ] **Side objectives / destructibles:** smashable vending machines, rescue classmates, capture banners; optional rewards and result-screen ratings (S/A/B).
+- [ ] **Crew bonds:** gift/battle-use bond levels unlocking second perks and combo quotes.
+- [ ] **True multi-floor spaces:** navmesh or room-graph routing so stairwells/upper floors are playable, plus a school-district-scale layout beyond the 80×59 m campus.
+- [ ] **Further scale:** more crowd-LOD/merged mob meshes if 64 simultaneous actors ever drops below 60 fps on lower-end Macs; consider 100-active cap on desktop quality.
+- [ ] **Art pass:** higher-res textures, richer character geometry, more set dressing; keep PS1 charm.
+
 
 - [ ] **Modern/real bar:** raise key floor/wall texture resolution (128–256 px with richer motifs), add character geometry/facial variety, more wear and set dressing, stronger lighting contrast; keep the PS1 charm.
 - [ ] **More whole-school layouts:** apply the `campus_showdown` zone pipeline to other late territories (Big Yard outdoor quad/sport fields, Administration two-floor office block); add navmesh or room-graph routing for true multi-room walls and functional stairwells/upper floors.
@@ -55,6 +64,8 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 - [ ] Remove the benign anchor warning noise by replacing `UIKit.full_rect(self)` + `size = Vector2(640,360)` with plain `position/size` where appropriate.
 
 ## Done (verified)
+
+- [x] **v1.4.0 scale/depth/integrity:** `tools/validate_content.py` CI gate (all model/prop/texture/audio/trait/layout/encounter refs resolve); horde growth + 64-cap streaming spawns + scatter (finale 131 kills, ~60 active peak, 121 s game/59 s real at 2×); campus_showdown scaled 1.4×; weapon traits on all 12 bases + Bleed/Slow/Exposed enemy statuses with UI trait display; `CombatMechanicsTest` status checks PASS.
 
 - [x] **v1.3.0 combat character & rebalance:** poise thresholds so light jabs can't cancel windups; max 3 melee attack tokens; Prefect frontal guard (22%, heavy/3-chip break) with HUD pip; leader enrage at 22% HP; bouncy non-leader dodgeballs from level 10; HUD `!` windup markers; player scaling/damage/special/HP/heal reduced and enemy quadratic HP/damage scaling raised; Prefect waves capped with monitor reinforcements; mid-boss HP/damage eased after tuning; `CombatMechanicsTest` PASS; full `CampaignTest` `/tmp/campaign17.log` 12/12, 0 defeats, 411 s at 2×, zero errors (battles 23–46 s).
 

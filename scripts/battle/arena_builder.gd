@@ -11,7 +11,7 @@ const LAYOUT_SCALE := {
 	"classroom_wing": 1.0,   # tutorial layout stays tight; its door routing is unscaled
 	"hallway": 1.35, "playground": 1.6, "cafeteria": 1.45, "art_room": 1.4, "gym": 1.75,
 	"library": 1.55, "computer_lab": 1.45, "science_lab": 1.5, "admin": 1.45,
-	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.0,
+	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.4,
 }
 const GLOW := {"emission": 0.55, "tex_mix": 0.9, "affine": 0.0}
 const WARM := Color(1.0, 0.94, 0.82)
@@ -554,7 +554,10 @@ static func _classroom_wing(c: Ctx) -> void:
 	c.wall(-10.15, 3, -2.4, 3, 0, H, 0.26, WHITE)
 	c.wall(2.4, 3, 10.15, 3, 0, H, 0.26, WHITE)
 	c.wall(-2.4, 3, 2.4, 3, 2.85, H, 0.26, WHITE, "wall_plaster", 0.55, true)
-	c.wainscot_z(-1.80, -7.8, 7.8, -1, WAINSCOT, 1.05)
+	# wainscot is split around the two classroom doorways so the doors read as open
+	c.wainscot_z(-1.80, -7.8, -6.1, -1, WAINSCOT, 1.05)
+	c.wainscot_z(-1.80, -4.5, 4.5, -1, WAINSCOT, 1.05)
+	c.wainscot_z(-1.80, 6.1, 7.8, -1, WAINSCOT, 1.05)
 	c.wainscot_z(2.82, -9.8, -2.5, -1, WAINSCOT, 1.05)
 	c.wainscot_z(2.82, 2.5, 9.8, -1, WAINSCOT, 1.05)
 	# locker banks along the right hallway wall

@@ -145,6 +145,7 @@ func spawn_prop(key: String, params: Dictionary = {}) -> Node3D:
 func spawn_weapon(key: String, params: Dictionary = {}) -> Node3D:
 	var path := "res://assets/models/weapons/%s.glb" % key
 	if not ResourceLoader.exists(path):
+		push_warning("Missing weapon model: %s (falling back to meterstick; run tools/validate_content.py)" % path)
 		path = "res://assets/models/weapons/meterstick.glb"
 	if not ResourceLoader.exists(path):
 		return Node3D.new()

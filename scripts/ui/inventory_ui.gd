@@ -237,7 +237,7 @@ func _refresh_left() -> void:
 		["Armor", "%d (-%d%%)" % [int(round(float(st.get("armor", 0.0)))), int(round(float(st.get("damage_reduction", 0.0)) * 100.0))]],
 		["Move Speed", "%.2f" % float(st.get("move_speed", 5.4))],
 		["Life Steal", "%d%%" % int(round(float(st.get("lifesteal", 0.0)) * 100.0))],
-		["Special", "x%.2f  cost %d" % [float(st.get("special_power", 1.0)), int(st.get("special_cost", 50))]],
+		["Special", "x%.2f  cost %d" % [float(st.get("special_power", 1.0)), int(st.get("special_cost", 60))]],
 		["Hype Gain", "+%d%%" % int(round((float(st.get("hype_gain", 1.0)) - 1.0) * 100.0))],
 		["Loot Luck", "+%d%%" % int(round(float(st.get("loot_luck", 0.0)) * 100.0))],
 		["XP Gain", "+%d%%" % int(round((float(st.get("xp_mult", 1.0)) - 1.0) * 100.0))],
@@ -450,6 +450,15 @@ func _refresh_right() -> void:
 				if a_v - b_v < 0.0:
 					diff_txt = diff_txt.replace("+", "-")
 				body.add_child(UIKit.label("%s  %s" % [GameData.stat_line(k, a_v), diff_txt], 8, UIKit.GREEN if a_v > b_v else UIKit.RED, "ui_semibold"))
+	# weapon trait (build identity)
+	if slot == "weapon":
+		var wbase: Dictionary = GameData.base(str(it.get("base", "")))
+		var tid: String = str(wbase.get("trait", ""))
+		if tid != "" and GameData.weapon_traits.has(tid):
+			var ti: Dictionary = GameData.weapon_traits[tid]
+			body.add_child(UIKit.hsep(Color(0.3, 0.36, 0.52, 0.55), 1))
+			body.add_child(UIKit.label_wrapped("TRAIT // %s" % str(ti.get("name", tid.to_upper())), 8, UIKit.GOLD, "pixel_bold", COL_R - 28))
+			body.add_child(UIKit.label_wrapped(str(ti.get("desc", "")), 8, Color(0.86, 0.9, 0.98), "ui", COL_R - 28))
 	# flavor
 	var flav := UIKit.label_wrapped(str(it.get("flavor", "")), 8, UIKit.MUTED, "ui", COL_R - 28)
 	body.add_child(flav)

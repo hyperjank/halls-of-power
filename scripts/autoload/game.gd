@@ -422,6 +422,15 @@ func get_stats() -> Dictionary:
 	if not weapon.is_empty():
 		weapon_dmg = maxf(1.0, round(float(wst.get("damage", 10)) * damage_mult))
 		wrate = float(wst.get("attack_rate", 1.0)) * attack_speed
+	var wtrait: String = str(wbase.get("trait", "none"))
+	if wtrait == "rally":
+		wrate *= 1.15
+	var warc: float = float(wst.get("arc", 105.0))
+	if wtrait == "wide":
+		warc *= 1.2
+	var wknock: float = float(wst.get("knock", 5.0)) + might * 0.25
+	if wtrait == "heavy_knock":
+		wknock *= 1.3
 	return {
 		"level": lvl,
 		"might": int(round(might)), "grit": int(round(grit)), "speed": int(round(speed)), "focus": int(round(focus)),
@@ -432,8 +441,9 @@ func get_stats() -> Dictionary:
 		"weapon_damage_pct": float(gear["damage_pct"]) + float(bon["damage_pct"]),
 		"attack_rate": wrate,
 		"reach": float(wst.get("reach", 2.8)),
-		"arc": float(wst.get("arc", 105.0)),
-		"knock": float(wst.get("knock", 5.0)) + might * 0.25,
+		"arc": warc,
+		"knock": wknock,
+		"weapon_trait": wtrait,
 		"guard_break": float(wst.get("guard_break", 0.0)),
 		"weapon_model": str(wst.get("model", wbase.get("model", "meterstick"))),
 		"weapon_name": str(weapon.get("name", "Bare Hands")),

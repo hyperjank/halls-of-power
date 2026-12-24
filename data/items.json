@@ -61,7 +61,8 @@
         "arc": 110,
         "knock": 5.0
       },
-      "flavor": "Balanced. Measures out exactly one meter of regret."
+      "flavor": "Balanced. Measures out exactly one meter of regret.",
+      "trait": "steady"
     },
     {
       "id": "ruler",
@@ -78,7 +79,8 @@
         "knock": 3.0,
         "crit": 0.06
       },
-      "flavor": "Snaps forward fast. Teachers insist it is for measuring."
+      "flavor": "Snaps forward fast. Teachers insist it is for measuring.",
+      "trait": "precision"
     },
     {
       "id": "spork",
@@ -95,7 +97,8 @@
         "knock": 3.0,
         "lifesteal": 0.04
       },
-      "flavor": "The only utensil that failed both of its jobs, then found a third."
+      "flavor": "The only utensil that failed both of its jobs, then found a third.",
+      "trait": "bleed"
     },
     {
       "id": "plunger",
@@ -112,7 +115,8 @@
         "knock": 7.0,
         "lifesteal": 0.03
       },
-      "flavor": "Janitor-approved. Do not ask what the red cup has seen."
+      "flavor": "Janitor-approved. Do not ask what the red cup has seen.",
+      "trait": "boss_bane"
     },
     {
       "id": "dodgeball",
@@ -129,7 +133,8 @@
         "knock": 12.0,
         "guard_break": 0.35
       },
-      "flavor": "Slow. Heavy. Sends people to the nurse's office."
+      "flavor": "Slow. Heavy. Sends people to the nurse's office.",
+      "trait": "heavy_knock"
     },
     {
       "id": "broom",
@@ -145,7 +150,8 @@
         "arc": 135,
         "knock": 6.0
       },
-      "flavor": "Sweeps the whole hallway in one swing."
+      "flavor": "Sweeps the whole hallway in one swing.",
+      "trait": "wide"
     },
     {
       "id": "encyclopedia",
@@ -161,7 +167,8 @@
         "arc": 125,
         "knock": 10.0
       },
-      "flavor": "P is for Pain. Also for Physics, which is why it hits so hard."
+      "flavor": "P is for Pain. Also for Physics, which is why it hits so hard.",
+      "trait": "scholar"
     },
     {
       "id": "extinguisher",
@@ -178,7 +185,8 @@
         "knock": 8.0,
         "special_power": 0.25
       },
-      "flavor": "For emergencies only. Your special move is now an emergency."
+      "flavor": "For emergencies only. Your special move is now an emergency.",
+      "trait": "slow"
     },
     {
       "id": "hallpass",
@@ -196,7 +204,8 @@
         "hype_gain": 0.3,
         "special_cost": 0.15
       },
-      "flavor": "Forged in the main office. Excuses you from the laws of physics."
+      "flavor": "Forged in the main office. Excuses you from the laws of physics.",
+      "trait": "hype"
     },
     {
       "id": "hoodie",
@@ -466,7 +475,8 @@
         "knock": 8.0,
         "guard_break": 0.25
       },
-      "flavor": "Sloppy joe on the left, mystery peas on the right. Swings like a dinner plate with a grudge."
+      "flavor": "Sloppy joe on the left, mystery peas on the right. Swings like a dinner plate with a grudge.",
+      "trait": "splash"
     },
     {
       "id": "tennis_racket",
@@ -483,7 +493,8 @@
         "knock": 3.0,
         "crit": 0.08
       },
-      "flavor": "Love means nothing. This means everything."
+      "flavor": "Love means nothing. This means everything.",
+      "trait": "rally"
     },
     {
       "id": "stapler",
@@ -500,7 +511,8 @@
         "knock": 11.0,
         "guard_break": 0.5
       },
-      "flavor": "It binds forty pages at a time. Nobody has asked how many bones."
+      "flavor": "It binds forty pages at a time. Nobody has asked how many bones.",
+      "trait": "vuln"
     }
   ],
   "affixes": {

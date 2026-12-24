@@ -63,6 +63,10 @@ var arena_info: Dictionary = {}
 var arena_bounds: Rect2 = Rect2(-10, -10, 20, 20)
 var attack_tokens: Dictionary = {}      # enemy instance id -> true (melee attacker slots)
 const MAX_MELEE_ATTACKERS := 3
+const MAX_ACTIVE_ENEMIES := 64          # crowd cap; excess wave spawns stream in as enemies fall
+const HORDE_GROWTH := 0.30              # hall-monitor headcount growth per territory level
+var pending_spawns: Array = []          # [{arch, count}] queued for the current wave
+var pending_spawn_t: float = 0.0
 var arena_params: Dictionary = {}
 var player: Player
 var allies: Array = []
@@ -134,11 +138,14 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	# ---- unit accounting for territory control
 	total_units = 1
 	for w in waves:
+		var wboss: bool = w.has("leader") or bool(w.get("boss", false))
 		for sp in w.get("spawns", []):
-			total_units += int(sp.get("count", 0))
+			var base_c: int = int(sp.get("count", 0))
+			total_units += base_c if wboss else _horde_count(str(sp.get("arch", "hall_monitor")), base_c)
 		if w.has("leader"):
 			total_units += 5
 	total_units = max(1, total_units)
+	pending_spawns.clear()
 
 	# ---- signals / music / input
 	Game.level_up.connect(_on_level_up)
@@ -153,6 +160,53 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	wave_timer = 2.1
 	wave_index = -1
 	control_pct = 0.0
+
+
+func _horde_count(arch: String, base_count: int) -> int:
+	if base_count <= 0:
+		return 0
+	# Crowd growth kicks in from level 6 onward, keeping early territories fair while
+	# late battles (Library → Auditorium) turn into large-scale schoolwide brawls.
+	var steps: float = maxf(0.0, float(level - 5))
+	var mult: float = 1.0
+	match arch:
+		"hall_monitor":
+			mult = 1.0 + HORDE_GROWTH * steps
+		"bully":
+			mult = 1.0 + 0.10 * steps
+		"dodgeballer":
+			mult = 1.0 + 0.06 * steps
+		"prefect":
+			mult = 1.0
+		_:
+			mult = 1.0 + 0.15 * steps
+	var n: int = maxi(base_count, int(round(float(base_count) * mult)))
+	if arch == "dodgeballer":
+		n = mini(n, 5)
+	return n
+
+
+func _queue_group(arch: String, count: int) -> void:
+	if count <= 0:
+		return
+	pending_spawns.append({"arch": arch, "count": count})
+
+
+func _flush_spawn_queue(max_batch: int) -> void:
+	var active: int = get_tree().get_nodes_in_group("enemies").size()
+	var budget: int = mini(max_batch, MAX_ACTIVE_ENEMIES - active)
+	while budget > 0 and not pending_spawns.is_empty():
+		var g: Dictionary = pending_spawns[0]
+		var n: int = mini(int(g.get("count", 0)), budget)
+		if n <= 0:
+			pending_spawns.pop_front()
+			continue
+		_spawn_group(str(g.get("arch", "hall_monitor")), n)
+		g["count"] = int(g.get("count", 0)) - n
+		if int(g["count"]) <= 0:
+			pending_spawns.pop_front()
+		active = get_tree().get_nodes_in_group("enemies").size()
+		budget = mini(max_batch, MAX_ACTIVE_ENEMIES - active)
 
 
 func request_attack_token(e) -> bool:
@@ -271,11 +325,17 @@ func _physics_process(delta: float) -> void:
 			if wave_timer <= 0.0:
 				_next_wave()
 		"fighting":
+			# stream queued reinforcements into the arena up to the crowd cap
+			if not pending_spawns.is_empty():
+				pending_spawn_t -= delta
+				if pending_spawn_t <= 0.0:
+					pending_spawn_t = 0.35
+					_flush_spawn_queue(6)
 			# keep control readout grounded even if summons or edge cases change totals
 			var done: int = kills + (5 if leader_killed else 0)
 			control_pct = clampf(float(done) / float(max(1, total_units)), 0.0, 0.98)
 			var alive: Array = get_tree().get_nodes_in_group("enemies")
-			if alive.is_empty():
+			if alive.is_empty() and pending_spawns.is_empty():
 				if wave_index + 1 >= wave_count:
 					_victory()
 				else:
@@ -283,6 +343,13 @@ func _physics_process(delta: float) -> void:
 					wave_timer = 1.55
 					Audio.sfx("ui_confirm", 1.0, -5.0)
 					hud.game_message("AREA CLEAR!  NEXT WAVE INCOMING...", Color(0.75, 1.0, 0.85))
+					# catch your breath between waves: recover 18% max HP
+					if player != null and is_instance_valid(player) and not player.dead:
+						var heal_amt: float = minf(player.max_hp - player.hp, player.max_hp * 0.18)
+						if heal_amt > 1.0:
+							player.hp += heal_amt
+							Fx.heal(self, player.global_position)
+							Fx.damage_number(self, player.head_pos() + Vector3(0, 0.25, 0), "+%d" % int(round(heal_amt)), Color(0.55, 1.0, 0.6), true)
 		_:
 			pass
 
@@ -335,11 +402,15 @@ func _next_wave() -> void:
 	var w: Dictionary = waves[wave_index]
 	var boss_wave: bool = bool(w.get("boss", false)) or w.has("leader")
 	var banner_text: String = str(w.get("banner", "WAVE %d" % (wave_index + 1)))
-	# spawn normal groups
+	# queue normal groups scaled by territory level; the crowd cap streams them in
+	pending_spawns.clear()
+	pending_spawn_t = 0.0
 	for sp in w.get("spawns", []):
 		var arch: String = str(sp.get("arch", "hall_monitor"))
-		var count: int = int(sp.get("count", 1))
-		_spawn_group(arch, count)
+		var base_count: int = int(sp.get("count", 1))
+		var count: int = base_count if boss_wave else _horde_count(arch, base_count)
+		_queue_group(arch, count)
+	_flush_spawn_queue(MAX_ACTIVE_ENEMIES)
 	# leader
 	if w.has("leader"):
 		var lid: String = str(w.get("leader", leader_id))
@@ -411,6 +482,17 @@ func _pick_spawn_positions(count: int) -> Array:
 			out.append(pp)
 		if out.size() >= count:
 			break
+	if out.is_empty():
+		out.append(Vector3(0, 0, 0))
+	var guard_i: int = 0
+	while out.size() < count and guard_i < count * 8:
+		guard_i += 1
+		var base_p: Vector3 = pts[out.size() % pts.size()]
+		var ang: float = randf() * TAU
+		var rad: float = randf_range(0.6, 3.2)
+		var cand: Vector3 = base_p + Vector3(cos(ang) * rad, 0, sin(ang) * rad)
+		if arena_bounds.grow(-0.8).has_point(Vector2(cand.x, cand.z)):
+			out.append(cand)
 	while out.size() < count:
 		out.append(pts[out.size() % pts.size()] + Vector3(randf_range(-1.0, 1.0), 0, randf_range(-1.0, 1.0)))
 	return out
@@ -450,7 +532,10 @@ func summon_adds(leader, arch: String, count: int) -> void:
 
 
 func enemies_alive() -> int:
-	return get_tree().get_nodes_in_group("enemies").size()
+	var n: int = get_tree().get_nodes_in_group("enemies").size()
+	for g in pending_spawns:
+		n += int(g.get("count", 0))
+	return n
 
 
 # ------------------------------------------------------------------ danger zones
@@ -562,7 +647,10 @@ func _on_enemy_died(e) -> void:
 	var luck: float = float(player.stats.get("loot_luck", 0.0)) if is_instance_valid(player) else 0.0
 	var reward: Dictionary = territory.get("reward", {})
 	# XP per kill (scaled by gear/territory bonuses inside Game.gain_xp)
-	var xr = Game.gain_xp(float(stats.get("xp", 10)))
+	var kill_xp: float = float(stats.get("xp", 10))
+	if is_instance_valid(player) and str(player.stats.get("weapon_trait", "")) == "scholar":
+		kill_xp *= 1.15
+	var xr = Game.gain_xp(kill_xp)
 	xp_gained += int(xr.get("gained", 0))
 	# money always drops a little; victory sweeps the rest up
 	var money_range: Array = stats.get("money", [1, 3])

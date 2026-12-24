@@ -23,3 +23,6 @@ if [ -x "$GODOT_BIN" ]; then
   "$GODOT_BIN" --headless --path . --import
 fi
 echo "Asset build complete."
+
+# Fail the asset build if any model/texture/prop/audio/data reference has a gap
+python3 tools/validate_content.py

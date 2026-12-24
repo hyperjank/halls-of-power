@@ -106,6 +106,24 @@ func _run() -> void:
 	if is_instance_valid(proj):
 		proj.queue_free()
 
+	# ---- weapon status effects: bleed ticks, slow reduces move speed, vuln increases damage
+	var sx_pos := Vector3(3.5, 0.02, -6.0)
+	var b1: Enemy = battle._spawn_enemy(GameData.archetype_scaled("bully", 5), sx_pos, 0.0)
+	b1.target = pl
+	var bh0: float = b1.hp
+	b1.apply_status("bleed", 2.0, 40.0)
+	await _wait(0.65)
+	var bleed_ok: bool = b1.hp < bh0 - 10.0
+	b1.apply_status("slow", 2.0, 0.30)
+	var slow_ok: bool = b1.move_speed() < b1.speed * 0.75
+	var plain: Enemy = battle._spawn_enemy(GameData.archetype_scaled("bully", 5), Vector3(-3.5, 0.02, -6.0), 0.0)
+	var ev: Enemy = battle._spawn_enemy(GameData.archetype_scaled("bully", 5), Vector3(0.0, 0.02, -7.5), 0.0)
+	ev.apply_status("vuln", 4.0, 0.20)
+	var d_plain: float = plain.take_damage(60.0, plain.global_position + Vector3(1, 0, 0), 0.0, {"stun": 0.0, "guard_break": 0.0})
+	var d_vuln: float = ev.take_damage(60.0, ev.global_position + Vector3(1, 0, 0), 0.0, {"stun": 0.0, "guard_break": 0.0})
+	print("COMBAT statuses bleed_ticked=", bleed_ok, " slow_ratio=", snappedf(b1.move_speed() / b1.speed, 0.01), " vuln_ratio=", snappedf(d_vuln / maxf(0.01, d_plain), 0.01), " trait=", str(pl.stats.get("weapon_trait", "")))
+	b1.queue_free(); plain.queue_free(); ev.queue_free()
+
 	# screenshot of the new HUD warning marker during a windup
 	mon.state = "windup"; mon.state_t = 0.0; mon.state_dur = 2.0; mon.stun_t = 0.0
 	pref.state = "approach"; pref.stun_t = 0.0; pref.guard_broken_t = 0.0

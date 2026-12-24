@@ -1,6 +1,6 @@
 # HALLS OF POWER
 
-A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.3.0** — see [What's new](.github/RELEASE_NOTES.md).
+A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.4.0** — see [What's new](.github/RELEASE_NOTES.md).
 
 You are the new kid at Pinecrest Middle School. You have no friends, no status, and a locker with a shelf — but you do have a meterstick. Fight through classrooms, hallways, the cafeteria, the gym, the library, the labs, the yard and the front office; collect loot, build a character, recruit classmates, defeat twelve named schoolyard bosses and take the whole campus one hallway at a time.
 
@@ -29,6 +29,18 @@ Grab the latest universal `.app` (Apple Silicon + Intel) from **[Releases](https
 
 The build is produced by `.github/workflows/macos-release.yml` on every `v*` tag using Godot 4.8 and the universal export preset in `export_presets.cfg`. To build it yourself on a Mac: install Godot 4.8 and its export templates, open `project.godot`, then **Project → Export → macOS → Export Project**. The workflow also uploads the zip as a workflow artifact on manual runs.
 
+## Play on Steam Deck / Linux with auto-updates
+
+**For a non-technical tester (Steam Deck, Desktop Mode):**
+
+1. From the [latest release](https://github.com/hyperjank/halls-of-power/releases/latest), download **`HOP_Launcher.sh`** (single file) to your Desktop.
+2. Right-click it → **Properties → Permissions → check "Is executable"** (or in Konsole: `chmod +x ~/Desktop/HOP_Launcher.sh`), then double-click it. It downloads the latest game into `~/.local/share/halls-of-power`, and **checks for updates and replaces the game automatically on every launch**. Your saves and settings are kept.
+3. Optional: run `./HOP_Launcher.sh --install-shortcut` once to create a Desktop + app-menu icon; in Steam, **Add a Non-Steam Game → Browse** to `~/Desktop/HALLS OF POWER.desktop` to launch from Gaming Mode.
+
+The launcher needs `curl` plus `unzip` (or `python3`); both ship with SteamOS. It works offline using the installed copy, writes `~/.local/share/halls-of-power/launcher.log`, and shows KDE/zenity notifications if available. The game controls are keyboard + mouse — on Deck use the trackpads/touchscreen, map a Steam Input "Gamepad with Mouse Trackpad" template, or connect a keyboard + mouse.
+
+**Manual Linux launch:** unzip `HALLS_OF_POWER_linux.zip`, `chmod +x HALLS_OF_POWER.x86_64`, run it.
+
 ## Controls
 
 | Input | Action |
@@ -50,8 +62,9 @@ Campaign map: click a territory node to inspect it, double-click or press **DEPL
 
 ## What is in the game
 
-- **Tactical combat (Dynasty Warriors-flavoured):** third-person camera, three-hit light combo, 360° heavy attack, HYPE special, dash, hitstop, knockback, hit flashes, combo counter, crowd-control and wave-based fights against up to ~20 active enemies per wave.
-- **Whole-school finale:** the Auditorium territory is a 57 × 42 m connected campus — courtyard + exterior stairwell, locker hallway, classroom/arts wing, gymnasium + aux gym, stage auditorium and cafeteria — with zone floors, roofs, banners, props and 23 spawn points.
+- **Tactical combat (Dynasty Warriors-flavoured):** third-person camera, three-hit light combo, 360° heavy attack, HYPE special, dash, hitstop, knockback, hit flashes, combo counter, crowd-control and wave-based fights. Late battles field **100+ enemies across three waves** with up to **~60 simultaneously active** (64-actor crowd cap with streamed reinforcements), while early territories stay skirmish-sized. Boss waves keep their tuned elite adds, and clearing a wave restores 18% max HP.
+- **Weapon traits & status effects:** every weapon base has a build-defining trait — Steady Hand (meterstick), Precision (ruler), Paper Cuts bleed (spork), Heavy Hands knockback (dodgeball), Scholarly +XP (encyclopedia), Giant Slayer vs Prefects/leaders (plunger), Wide Sweep arc (broom), Foamed slow (extinguisher), Showman HYPE (hall pass), Splashdown AoE (lunch tray), Rally attack speed/HYPE (tennis racket) and Armor Break vulnerability (stapler). Enemies carry Bleed, Slow and Exposed timers with popups; the inventory detail shows each weapon's trait.
+- **Whole-school finale:** the Auditorium territory is an ~80 × 59 m connected campus (57 × 42 m base scaled 1.4×) — courtyard + exterior stairwell, locker hallway, classroom/arts wing, gymnasium + aux gym, stage auditorium and cafeteria — with zone floors, roofs, banners, props and 23 spawn points.
 - **Combat poise & pacing:** light jabs no longer interrupt enemy windups — the combo finisher staggers Hall Monitors, heavies/specials crack Bully/Prefect poise, and only a heavy interrupts a leader's windup. At most three melee enemies commit to a windup at once (others circle), HUD `!` markers warn of incoming swings, and Prefects carry a blue guard pip. Player numbers were pulled down across HP, weapon scaling, combo/heavy damage, Hall Storm (cost 60, 3×0.82) and snack healing (35%); enemy HP/damage scaling was raised to compensate.
 - **Enemies & leaders:** four archetypes — Hall Monitor (melee), Playground Bully (slow bruiser), Dodgeball Sniper (kiting ranged; from level 10 its throws bounce once off walls) and Honor Prefect (elite double-striker that **guards frontal light attacks** for 22% damage — a heavy/Hall Storm, three sustained blocked hits, or a flank breaks the guard) — plus twelve named leaders with telegraphed **ground slam**, **charge lane** and **dodgeball volley** abilities, half-health reinforcements and a **22%-HP enrage phase** (faster, shorter cooldowns).
 - **The Crew:** six named classmates — each with a unique character model, personality, quote, passive squad perk and a giftable gear slot. Open **THE CREW** from the campaign sidebar or with `C`; activate up to five, and extra squad slots fill with walk-ons. Companions follow you, fight, go down briefly and get back up. New classmates unlock by capturing Little Playground, the Gym, the Art Room and the Computer Lab.
@@ -126,3 +139,8 @@ DISPLAY=:0 $GODOT --path . -- --dev-battle=rm101 --dev-shot=battle_rm101 --dev-d
 ```
 
 See `docs/ARCHITECTURE.md` for design decisions and how to add content, and `docs/ASSET_PIPELINE.md` for the repeatable Blender/texture/audio workflow.
+
+## Content integrity
+
+`python3 tools/validate_content.py` is a hard gate (run in CI before every export and at the end of `tools/build_assets.sh`). It fails on any dangling reference: item weapon models, character kits, props, texture buckets, sound/music names, weapon traits, layout ids, summon archetypes, encounter ids, weapon-scale keys, or imported GLB remaps. No more "item says spork, model missing" gaps.
+

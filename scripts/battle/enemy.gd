@@ -62,6 +62,13 @@ var summoned: bool = false
 var enraged: bool = false
 var guard_broken_t: float = 0.0
 var guard_chip: float = 0.0
+var bleed_t: float = 0.0
+var bleed_dps: float = 0.0
+var bleed_tick: float = 0.0
+var slow_t: float = 0.0
+var slow_amt: float = 0.0
+var vuln_t: float = 0.0
+var vuln_amt: float = 0.0
 var telegraph_node: Node3D = null
 var telegraph_extra: Dictionary = {}
 var dust_t: float = 0.0
@@ -121,6 +128,24 @@ func _physics_process(delta: float) -> void:
 	ability_cd_t = maxf(0.0, ability_cd_t - delta)
 	guard_broken_t = maxf(0.0, guard_broken_t - delta)
 	guard_chip = maxf(0.0, guard_chip - 0.10 * delta)
+	slow_t = maxf(0.0, slow_t - delta)
+	vuln_t = maxf(0.0, vuln_t - delta)
+	if slow_t <= 0.0:
+		slow_amt = 0.0
+	if vuln_t <= 0.0:
+		vuln_amt = 0.0
+	if bleed_t > 0.0 and not dead:
+		bleed_t = maxf(0.0, bleed_t - delta)
+		bleed_tick -= delta
+		if bleed_tick <= 0.0:
+			bleed_tick = 0.5
+			var bd: float = bleed_dps * 0.5
+			if bd > 0.0:
+				var dealt_b: float = super.take_damage(bd, global_position + forward() * 1.0, 0.0, {"stun": 0.0, "guard_break": 0.0, "no_flinch": true, "dot": true})
+				if dealt_b > 0.0 and not dead and battle != null:
+					Fx.damage_number(battle, head_pos() + Vector3(0, 0.12, 0), int(round(dealt_b)), Color(0.86, 0.48, 1.0), false)
+		if bleed_t <= 0.0:
+			bleed_dps = 0.0
 	target_timer -= delta
 	strafe_t -= delta
 	if strafe_t <= 0.0:
@@ -245,17 +270,17 @@ func _desired_approach(delta: float) -> Vector3:
 	if role == "ranged":
 		var desired := Vector3.ZERO
 		if dist > attack_range * 0.95:
-			desired = dir * speed
+			desired = dir * move_speed()
 		elif dist < keep_distance - 1.6:
-			desired = -dir * speed
+			desired = -dir * move_speed()
 		else:
 			var perp: Vector3 = dir.cross(Vector3.UP) * strafe_dir
-			desired = perp * speed * 0.55
+			desired = perp * move_speed() * 0.55
 			if dist < keep_distance:
-				desired += -dir * speed * 0.3
+				desired += -dir * move_speed() * 0.3
 		# ranged skirmishers give ground to allies too: go to the ring only if crowded
 		if dist > 16.0:
-			desired = dir * speed
+			desired = dir * move_speed()
 		return desired
 
 	# melee types head for their assigned ring slot around the target
@@ -266,13 +291,40 @@ func _desired_approach(delta: float) -> Vector3:
 	var ds: float = to_slot.length()
 	var desired2 := Vector3.ZERO
 	if ds > 0.38:
-		desired2 = to_slot.normalized() * speed
+		desired2 = to_slot.normalized() * move_speed()
 		# if we're stuck far away and already close enough to swing, just go straight at the target
 		if dist <= attack_range + 0.3:
-			desired2 = dir * speed * 0.35
+			desired2 = dir * move_speed() * 0.35
 	elif dist > attack_range * 0.92:
-		desired2 = dir * speed
+		desired2 = dir * move_speed()
 	return desired2
+
+
+func move_speed() -> float:
+	return speed * (1.0 - slow_amt) if slow_t > 0.0 else speed
+
+
+func apply_status(kind: String, dur: float, amt: float) -> void:
+	if battle == null or dead:
+		return
+	match kind:
+		"bleed":
+			if bleed_t <= 0.0:
+				Fx.text_popup(battle, head_pos() + Vector3(0, 0.25, 0), "BLEED", Color(0.86, 0.48, 1.0), 0.0038, 0.55, 0.22)
+			bleed_dps = maxf(bleed_dps, amt)
+			bleed_t = maxf(bleed_t, dur)
+			if bleed_tick <= 0.0:
+				bleed_tick = 0.5
+		"slow":
+			if slow_t <= 0.0:
+				Fx.text_popup(battle, head_pos() + Vector3(0, 0.25, 0), "SLOWED", Color(0.55, 0.86, 1.0), 0.0038, 0.55, 0.22)
+			slow_amt = maxf(slow_amt, amt)
+			slow_t = maxf(slow_t, dur)
+		"vuln":
+			if vuln_t <= 0.0:
+				Fx.text_popup(battle, head_pos() + Vector3(0, 0.25, 0), "EXPOSED", Color(1.0, 0.72, 0.35), 0.0038, 0.55, 0.22)
+			vuln_amt = maxf(vuln_amt, amt)
+			vuln_t = maxf(vuln_t, dur)
 
 
 func _think() -> void:
@@ -569,9 +621,11 @@ func _end_charge() -> void:
 func take_damage(amount: float, from_pos: Vector3, knock_force: float = 0.0, opts: Dictionary = {}) -> float:
 	if dead:
 		return 0.0
+	if vuln_t > 0.0:
+		amount *= 1.0 + vuln_amt
 	# Honor Prefects (elite) read the room: frontal light hits bounce off their guard for 22%
 	# damage with no stagger. A heavy / special guard-break (>= 0.3) or a flank opens them up.
-	if role == "elite" and guard_broken_t <= 0.0 and stun_t <= 0.04:
+	if role == "elite" and guard_broken_t <= 0.0 and stun_t <= 0.04 and not bool(opts.get("dot", false)):
 		var att: Vector3 = from_pos - global_position
 		att.y = 0.0
 		if att.length() > 0.05 and forward().dot(att.normalized()) > 0.35:

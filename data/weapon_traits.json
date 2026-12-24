@@ -1,0 +1,50 @@
+{
+  "steady": {
+    "name": "STEADY HAND",
+    "desc": "+12% damage to enemies above 70% HP."
+  },
+  "precision": {
+    "name": "PRECISION",
+    "desc": "+15% crit damage."
+  },
+  "bleed": {
+    "name": "PAPER CUTS",
+    "desc": "Hits cause Bleed: 12% of the hit as damage per second for 3 s."
+  },
+  "heavy_knock": {
+    "name": "HEAVY HANDS",
+    "desc": "+30% knockback."
+  },
+  "scholar": {
+    "name": "SCHOLARLY",
+    "desc": "+15% XP from kills."
+  },
+  "boss_bane": {
+    "name": "GIANT SLAYER",
+    "desc": "+18% damage to Prefects and leaders."
+  },
+  "wide": {
+    "name": "WIDE SWEEP",
+    "desc": "+20% attack arc."
+  },
+  "slow": {
+    "name": "FOAMED",
+    "desc": "Hits Slow enemies by 30% for 2.5 s."
+  },
+  "hype": {
+    "name": "SHOWMAN",
+    "desc": "+30% HYPE gain."
+  },
+  "splash": {
+    "name": "SPLASHDOWN",
+    "desc": "Hits splash 22% damage to enemies within 2 m."
+  },
+  "rally": {
+    "name": "RALLY",
+    "desc": "+15% attack speed and +25% HYPE gain."
+  },
+  "vuln": {
+    "name": "ARMOR BREAK",
+    "desc": "Hits Expose enemies: +20% damage taken for 4 s."
+  }
+}

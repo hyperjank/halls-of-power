@@ -16,7 +16,7 @@ const CAMS := {
 	"admin": [Vector3(0, 3.0, 7.4), Vector3(0, 1.0, -2.5)],
 	"schoolyard": [Vector3(0, 9.0, 18.0), Vector3(0, 1.0, -3.0)],
 	"auditorium": [Vector3(0, 4.4, 11.0), Vector3(0, 1.8, -6.0)],
-	"campus_showdown": [Vector3(0, 3.7, 18.9), Vector3(0, 2.6, -6.0)],
+	"campus_showdown": [Vector3(0, 4.6, 25.5), Vector3(0, 2.8, -8.0)],
 }
 var only := ""
 var cam: Camera3D

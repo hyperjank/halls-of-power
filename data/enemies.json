@@ -274,8 +274,8 @@
       "epithet": "Overdue Terror",
       "model": "leader_council",
       "scale": 1.2,
-      "hp": 420,
-      "damage": 19,
+      "hp": 390,
+      "damage": 17,
       "speed": 3.1,
       "radius": 0.58,
       "attack_range": 2.7,
@@ -292,7 +292,7 @@
       "abilities": [
         "volley"
       ],
-      "ability_cd": 4.8,
+      "ability_cd": 5.6,
       "volley_arch": "dodgeballer",
       "summon": null,
       "summon_arch": "prefect",
