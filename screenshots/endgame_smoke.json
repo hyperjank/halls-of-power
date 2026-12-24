@@ -1,0 +1,35 @@
+{
+	"failures": 0,
+	"lanes": [
+		{
+			"cleared": true,
+			"lane": "WATCH",
+			"ok": true,
+			"progress": [
+				4,
+				4
+			]
+		},
+		{
+			"cleared": true,
+			"lane": "MAIN",
+			"ok": true,
+			"progress": [
+				4,
+				4
+			]
+		},
+		{
+			"cleared": true,
+			"lane": "HOME",
+			"ok": true,
+			"progress": [
+				4,
+				4
+			]
+		}
+	],
+	"ng_plus": 1,
+	"ng_won": true,
+	"normal_ranks": 12
+}

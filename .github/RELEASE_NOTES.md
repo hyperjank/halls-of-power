@@ -2,6 +2,19 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v3.2.0 (all-route + NG+ autoplay pass, final ArenaTour gallery)
+
+- **All three After School routes autoplay-tested end to end (`tests/EndgameSmokeTest`):**
+  - **WATCH ROUTE** bus_loop → corner_store → rec_center → public_library → `cleared=true progress=[4,4] ok=true`
+  - **MAIN STREET RUN** skate_park → laundromat → arcade → tunnel_walk → `cleared=true progress=[4,4] ok=true`
+  - **HOME STRETCH** pizza_plaza → front_lawn → city_hall → block_party → `cleared=true progress=[4,4] ok=true`
+  - 12/12 After School stages won (no defeats logged), player grew 20→30, `failures=0`; JSON in `screenshots/endgame_smoke.json`.
+  - **NG+ smoke:** `Game.start_ng_plus()` → `cycle=1`, `normal_ranks_preserved=12 (before=12)`, first NG+ battle `rm101` enemy `battle_level=6` (+5), `won=true`, ownership reset to `["rm101"]`.
+- **ArenaTour final gallery updated:** authored layouts (cafeteria, gym, library, campus_showdown) now use **ceiling cutaway overhead cameras** inside their bounds (previous cameras sat outside south walls and showed giant floor slabs). Re-shot all 13 layouts + campus top; overview sheet `screenshots/arena_final_rebuilt_sheet.png` reviewed: cafeteria zones/serving line/booth, gym court/bleachers/stage, library shelves/balconies/rugs, whole campus lanes all read clearly.
+- **QA gates now green:** validator clean; scan clean; full `CampaignTest` 12/12 0 defeats complete; `EndgameSmokeTest` all routes + NG+ 0 failures; Flow/UiFlow/UiModal/Bounds/Deck/Cutscene/Voice/Heelys/Route/Replay/Settings/Music/CombatMechanics/War/WarFinish tests; `PlaythroughBot` 77-shot visual pass done.
+- **Android:** versionCode 21 / version 3.2.0.
+- **Still open:** manual Steam Deck re-verification (automated DeckTest green), RP6 frame-time measurement, and the deeper content gaps from the audit (distinct weapon animations/movesets, unique mechanics for the four new leaders, 9 non-rebuilt layouts, cutscene portrait art, full controller/axis remapping, loading/title art).
+
 ### What's new in v3.1.0 (cafeteria floor fix + bot-playthrough visual pass)
 
 - **Cafeteria floor flash fixed:** the authored cafeteria's zone overlays were 4–6 mm above the base floor — z-fighting at distance with PS1 vertex snapping. Now depth-separated: base 0 cm, dining 2.6 cm, patio 3.0 cm, serving line 3.2 cm, checker accents as flat quads at 4.8 cm (no thin coplanar boxes); base floor switched from the harsh cyan checker texture to calm linoleum with soft grey tint. `GroundHeights` verifies cafeteria floor tops (`0.0480 m` / `0.0320 m`) stay under the 6.5 cm FX plane.
