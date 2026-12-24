@@ -2,6 +2,10 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's fixed in v1.8.2 (HUD control hint)
+
+- Bottom-of-screen battle hint now matches the new movement kit: `SPACE JUMP · SHIFT SPRINT · C DASH · V HEELYS · LMB/RMB ATTACK · Q STORM · R SNACK · E PICKUP · TAB GEAR`.
+
 ### What's fixed in v1.8.1 (story dialogue dismissal, cutscene pages, remaining gags)
 
 - **Story dialogue no longer stays up:** tapping **STEP INTO ROOM 1A** or **NOT YET — SHOW ME THE MAP** now always dismisses the modal — buttons grab keyboard/gamepad focus automatically, modal is hidden/removed immediately, and `Main` now force-closes any strategy modal whenever overlays close, changing screens, or entering campaign. Added `UiModalTest` covering both paths end-to-end.

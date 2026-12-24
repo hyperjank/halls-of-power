@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="HALLS OF POWER"
-config/version="1.8.1"
+config/version="1.8.2"
 config/description="A late-PS1 schoolyard conquest action RPG."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
