@@ -45,7 +45,7 @@ func setup(p_battle, p_team: String, p_model: String, pos: Vector3, p_level: int
 	max_hp = hp
 	stats["hp"] = max_hp
 	damage = (1.3 + 0.22 * float(p_level)) if team == "enemy" else (3.8 + 0.32 * float(p_level))
-	speed = randf_range(4.6, 6.0)
+	speed = randf_range(3.0, 4.0)
 	model_scale = randf_range(0.88, 1.04)
 	var path: String = "res://assets/models/chars/crowd_%s.glb" % model_key
 	var scene: PackedScene = load(path) if ResourceLoader.exists(path) else null

@@ -2,7 +2,15 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
-### What's new in v2.0.0 (5× stages, parkour redesign, After School campaign — 24 territories)
+### What's fixed in v2.0.1 (reverted the 5× stage stretch)
+
+The v2.0.0 "make every stage 5× larger" pass was a cop-out: multiplying each layout's footprint left huge empty rooms, distorted proportions, longer walks without content, and copy-pasted parkour towers — it damaged the feel of the game. This release **reverts the scale hack**:
+
+- Restored v1.9.0 hand-tuned arena sizes and uniform scales (1.0–1.8; campus 1.8), human-scale walls and furniture, camera near 0.24 / far 190, original fog, original war crowd speed and base radii. Removed the procedural parkour tower/pillar layer and its Hall Pass tokens. Furniture collision, jumping, wall-jump, mantle, air dash, ground slam and Heelys all remain from v1.9.0.
+- The After School chapter stays as an optional **remix chapter** of the 12 school arenas with higher-level encounters (24 territories total), now on the original tuned layouts instead of stretched ones.
+- Real "bigger stages" will be hand-authored layouts with purposeful routes and density, one at a time — not a global multiplier. v2.0.0's scale changes were the wrong way to get there.
+
+### What's new in v2.0.0 (REVERTED IN v2.0.1: 5× stages, parkour redesign, After School campaign — 24 territories)
 
 - **Every stage is 5× larger in area (at least):** layout scales are now `sqrt(5) ≈ 2.24×` their previous linear size (e.g. gym 1.75→3.91, campus_showdown 1.8→4.02). Scaling is applied **horizontally only** — walls stay human-scale and furniture stays normal-sized instead of turning into giant toys. Camera/fog extended (far 330, near 0.30) to read the bigger maps.
 - **Redesigned for the new movement kit:** every one of the 13 layouts now generates a deterministic **parkour layer** on top of its floor plan — four stepped towers (0.9 m → 1.85 m → 2.8 m, climbable with jump/double-jump/auto-mantle), two 5–6 m **wall-jump pillars**, and one glowing **Hall Pass token** on the top platform of each tower (`+18 HYPE`, `+$6`, collected by standing on it). Room 1A's static collider count rose 75 → 89, all with normal-sized props on a ~5× floor plan.

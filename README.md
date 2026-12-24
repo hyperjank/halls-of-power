@@ -1,8 +1,8 @@
 # HALLS OF POWER
 
-A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). 24 territories across five chapters — now with 5× larger stages, parkour towers, and the After School neighborhood campaign. Current release: **v2.0.0** — see [What's new](.github/RELEASE_NOTES.md).
+A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). 12 school territories plus a 12-territory After School remix chapter — hand-tuned arenas, platforming movement, and the whole-school war finale. Current release: **v2.0.1** — see [What's new](.github/RELEASE_NOTES.md).
 
-You are the new kid at Pinecrest Middle School. You have no friends, no status, and a locker with a shelf — but you do have a meterstick. Fight through classrooms, hallways, the cafeteria, the gym, the library, the labs, the yard and the front office; collect loot, build a character, recruit classmates, defeat named schoolyard bosses, take the whole campus one oversized hallway at a time, then spill into the neighborhood for twelve more after-school territories.
+You are the new kid at Pinecrest Middle School. You have no friends, no status, and a locker with a shelf — but you do have a meterstick. Fight through classrooms, hallways, the cafeteria, the gym, the library, the labs, the yard and the front office; collect loot, build a character, recruit classmates, defeat named schoolyard bosses, take the whole campus one oversized hallway at a time, then take on an After School remix chapter that revisits every arena at higher levels.
 
 ## Run it
 

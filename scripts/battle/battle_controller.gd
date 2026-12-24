@@ -91,7 +91,6 @@ var _tank_voiced: bool = false
 var _admin_swap_t: float = 7.0
 var _admin_pa_announced: bool = false
 var _banter_done: bool = false
-var _parkour_tokens: Array = []
 # ---- whole-school war mode (base capture / armies / crowd units)
 var war_mode: bool = false
 var war_bases: Array = []
@@ -131,7 +130,6 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	hud = BattleHUD.new()
 	add_child(hud)
 	hud.setup(self)
-	_spawn_parkour_tokens(arena_info.get("bonus_points", []))
 
 	# ---- player & allies
 	var pspawn: Vector3 = arena_info.get("player_spawn", Vector3.ZERO)
@@ -323,7 +321,6 @@ func _physics_process(delta: float) -> void:
 		_update_camera_shake(delta)
 		return
 	_tick_battle_gags(delta)
-	_tick_parkour_tokens(delta)
 	battle_time += delta
 	elapsed += delta
 	_update_camera_shake(delta)
@@ -938,7 +935,7 @@ func _base_world_pos(bd: Dictionary) -> Vector3:
 
 func _base_radius() -> float:
 	var a: float = minf(arena_bounds.size.x, arena_bounds.size.y)
-	return clampf(a * 0.075, 5.0, 16.0)
+	return clampf(a * 0.095, 4.5, 11.0)
 
 
 func _make_base_marker(base: Dictionary) -> void:
@@ -1351,47 +1348,3 @@ func _crew_banter() -> void:
 	var pick: Dictionary = pool[randi() % pool.size()]
 	hud.quick_feed(str(pick.la), Color(0.92, 0.94, 0.82))
 	hud.quick_feed(str(pick.lb), Color(0.82, 0.92, 0.98))
-
-
-func _spawn_parkour_tokens(points: Array) -> void:
-	_parkour_tokens.clear()
-	for i in range(points.size()):
-		var p: Vector3 = points[i]
-		var n := Node3D.new()
-		add_child(n)
-		n.global_position = p
-		var mi := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.28
-		tm.outer_radius = 0.48
-		tm.rings = 12
-		tm.ring_segments = 6
-		mi.mesh = tm
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(1.0, 0.84, 0.35)
-		mi.material_override = mat
-		n.add_child(mi)
-		_parkour_tokens.append({"node": n, "mesh": mi, "taken": false})
-
-
-func _tick_parkour_tokens(delta: float) -> void:
-	if _parkour_tokens.is_empty() or player == null or not is_instance_valid(player) or player.dead:
-		return
-	for tk in _parkour_tokens:
-		if tk.taken:
-			continue
-		var n: Node3D = tk.node
-		if not is_instance_valid(n):
-			continue
-		tk.mesh.rotate_y(delta * 2.4)
-		n.position.y += sin(Time.get_ticks_msec() * 0.003) * 0.004
-		if n.global_position.distance_to(player.global_position + Vector3(0, 1.0, 0)) <= 1.7:
-			tk.taken = true
-			player.hype = minf(float(player.stats.hype_max), float(player.hype) + 18.0)
-			Game.gain_money(6)
-			if hud != null:
-				hud.quick_feed("HALL PASS COLLECTED  //  +18 HYPE  +$6", Color(1.0, 0.86, 0.42))
-			Audio.sfx("pickup", 1.1, -3.0)
-			Fx.ring(self, n.global_position, 0.9, Color(1.0, 0.86, 0.4), 0.25, 0.25)
-			n.queue_free()
