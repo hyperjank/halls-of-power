@@ -9,7 +9,7 @@ extends RefCounted
 # Bigger halls/outdoors give the game a sense of scale without editing every coordinate.
 const LAYOUT_SCALE := {
 	"classroom_wing": 1.0,   # tutorial layout stays tight; its door routing is unscaled
-	"hallway": 1.35, "playground": 1.6, "cafeteria": 1.45, "art_room": 1.4, "gym": 1.0,
+	"hallway": 1.35, "playground": 1.6, "cafeteria": 1.0, "art_room": 1.4, "gym": 1.0,
 	"library": 1.55, "computer_lab": 1.45, "science_lab": 1.5, "admin": 1.45,
 	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.8,
 }
@@ -821,69 +821,104 @@ static func _schoolyard(c: Ctx) -> void:
 
 # =====================================================================  INTERIORS
 static func _cafeteria(c: Ctx) -> void:
-	var H: float = 4.4
-	c.params["ambient_color"] = Color(0.5, 0.5, 0.56)
-	c.params["fog_color"] = Color(0.66, 0.74, 0.8)
-	c.player_spawn = Vector3(0, 0, 7.2)
-	c.ally_spawns = [Vector3(-1.8, 0, 7.6), Vector3(1.8, 0, 7.6), Vector3(-2.6, 0, 8.2), Vector3(2.6, 0, 8.2)]
-	c.bounds = Rect2(-12, -9, 24, 18)
-	c.spawn_points = [Vector3(-9, 0, -5.8), Vector3(0, 0, -6.6), Vector3(9, 0, -5.8), Vector3(-9, 0, -1.2), Vector3(9, 0, -1.2),
-		Vector3(-9, 0, 3.0), Vector3(9, 0, 3.0), Vector3(-4.5, 0, -3.4), Vector3(4.5, 0, -3.4), Vector3(0, 0, -2.6),
-		Vector3(-4.5, 0, 1.4), Vector3(4.5, 0, 1.4), Vector3(0, 0, 4.6)]
-	c.b("floor_tile_blue").add_floor(-12, 12, -9, 9, 0, WHITE, 0.5)
-	c.ceiling(-12, 12, -9, 9, H)
-	c.wall(-12.15, -9, 12.15, -9, 0, H, 0.3, WHITE)
-	c.wall(-12.15, 9, 12.15, 9, 0, H, 0.3, WHITE)
-	c.wall(-12.15, -9, -12.15, 9, 0, H, 0.3, WHITE)
-	c.wall(12.15, -9, 12.15, 9, 0, H, 0.3, WHITE)
-	# tiled lower walls / plaster upper walls
-	c.b("wall_tile").add_box(Vector3(-11.82, 1.25, 0), Vector3(0.08, 2.5, 17.8), Color(0.94, 1.0, 0.98), 0.6)
-	c.b("wall_tile").add_box(Vector3(11.82, 1.25, 0), Vector3(0.08, 2.5, 17.8), Color(0.94, 1.0, 0.98), 0.6)
-	c.b("wall_tile").add_box(Vector3(0, 1.25, -8.82), Vector3(23.6, 2.5, 0.08), Color(0.94, 1.0, 0.98), 0.6)
-	c.b("wall_tile").add_box(Vector3(0, 1.25, 8.82), Vector3(23.6, 2.5, 0.08), Color(0.94, 1.0, 0.98), 0.6)
-	# serving line along the back wall
+	# HAND-AUTHORED CAFETERIA v2: 60 x 42 m open-plan dining hall, serving line, patio, bleacher booth.
+	var H: float = 5.0
+	c.ceiling_h = H
+	c.params["ambient_color"] = Color(0.52, 0.5, 0.52)
+	c.params["fog_color"] = Color(0.68, 0.74, 0.78)
+	c.params["fog_start"] = 22.0
+	c.params["fog_end"] = 82.0
+	c.player_spawn = Vector3(0, 0, 16.0)
+	c.ally_spawns = [Vector3(-2.0, 0, 16.5), Vector3(2.0, 0, 16.5), Vector3(-3.2, 0, 17.2), Vector3(3.2, 0, 17.2)]
+	c.bounds = Rect2(-30, -21, 60, 42)
+	c.spawn_points = [
+		Vector3(-20, 0, -9), Vector3(-8, 0, -11), Vector3(4, 0, -11), Vector3(16, 0, -9),
+		Vector3(-22, 0, 0), Vector3(-8, 0, 1), Vector3(6, 0, 0), Vector3(20, 0, 1),
+		Vector3(-20, 0, 9), Vector3(-6, 0, 10), Vector3(8, 0, 9), Vector3(16, 0, 8),
+		Vector3(-13, 0, -5), Vector3(0, 0, -5), Vector3(12, 0, -4), Vector3(0, 0, 7),
+		Vector3(25, 0, -7), Vector3(25, 0, 7),
+	]
+	# floors: base tile, checkered dining hall, patio, serving line
+	c.b("floor_tile_blue").add_floor(-30, 30, -21, 21, 0.0, Color(0.94, 0.97, 0.96), 0.5)
+	c.b("floor_linoleum").add_floor(-18, 20, -15, 12, 0.004, Color(0.95, 0.9, 0.8), 0.5)
+	c.b("floor_wood").add_floor(21, 29.6, -12, 12, 0.006, Color(0.86, 0.72, 0.52), 0.45)
+	c.b("floor_tile_blue").add_floor(-28, 18, -20, -15, 0.005, Color(0.8, 0.88, 0.92), 0.5)
+	# checker accents in dining hall
+	for ix in range(9):
+		for iz in range(6):
+			if (ix + iz) % 2 == 0:
+				c.b("floor_linoleum").add_box(Vector3(-14 + ix * 4.0, 0.012, -12 + iz * 4.0), Vector3(3.9, 0.006, 3.9), Color(0.88, 0.82, 0.74), 0.5)
+	# shell
+	c.ceiling(-30, 30, -21, 21, H)
+	c.wall(-30.15, -21, 30.15, -21, 0, H, 0.3, WHITE)
+	c.wall(-30.15, 21, 30.15, 21, 0, H, 0.3, WHITE)
+	c.wall(-30.15, -21, -30.15, 21, 0, H, 0.3, WHITE)
+	c.wall(30.15, -21, 30.15, 21, 0, H, 0.3, WHITE)
+	# tiled lower wall band
+	c.b("wall_tile").add_box(Vector3(-29.82, 1.3, 0), Vector3(0.08, 2.6, 41.6), Color(0.94, 1.0, 0.98), 0.6)
+	c.b("wall_tile").add_box(Vector3(29.82, 1.3, 0), Vector3(0.08, 2.6, 41.6), Color(0.94, 1.0, 0.98), 0.6)
+	c.b("wall_tile").add_box(Vector3(0, 1.3, -20.82), Vector3(59.6, 2.6, 0.08), Color(0.94, 1.0, 0.98), 0.6)
+	c.b("wall_tile").add_box(Vector3(0, 1.3, 20.82), Vector3(59.6, 2.6, 0.08), Color(0.94, 1.0, 0.98), 0.6)
+	# serving line north: long counter (solid, 1.05 m), trays, sneeze guard, menu boards
 	var metal := Color(0.78, 0.82, 0.88)
 	var wood := Color(0.86, 0.66, 0.42)
-	c.b("metal").add_box(Vector3(0, 0.48, -8.35), Vector3(17.0, 0.96, 0.85), metal, 0.7)
-	c.block(0, -8.35, 17.0, 0.9, 0.0, 0.0, 1.1)
-	c.b("wood").add_box(Vector3(0, 1.0, -8.35), Vector3(17.2, 0.09, 0.95), wood, 0.8)
-	c.b("window_pane", GLOW).add_box(Vector3(0, 1.75, -8.68), Vector3(16.2, 0.7, 0.12), Color(0.82, 0.92, 0.98), 1.0)
-	for i in range(6):
-		var x: float = -7.0 + i * 2.8
-		c.b("metal").add_box(Vector3(x, 1.15, -8.25), Vector3(1.7, 0.06, 0.55), Color(0.9, 0.92, 0.95), 0.8)
-		c.b("paper").add_box(Vector3(x - 0.35, 1.21, -8.25), Vector3(0.7, 0.08, 0.4), Color(0.92, 0.55, 0.3), 1.0)
-		c.b("paper").add_box(Vector3(x + 0.38, 1.21, -8.25), Vector3(0.62, 0.1, 0.4), Color(0.5, 0.76, 0.42), 1.0)
-	# menu boards above the counter
-	for i in range(6):
-		var x2: float = -7.2 + i * 2.9
-		c.b("paper").add_box(Vector3(x2, 3.15, -8.72), Vector3(2.3, 0.7, 0.14), Color(0.18, 0.2, 0.26), 1.0)
-		c.b("paper").add_box(Vector3(x2, 3.3, -8.63), Vector3(1.7, 0.12, 0.04), Color(0.98, 0.82, 0.36), 1.0)
-		c.b("paper").add_box(Vector3(x2 - 0.2, 3.08, -8.63), Vector3(1.3, 0.08, 0.04), Color(0.92, 0.92, 0.88), 1.0)
-	# tables: 3 rows of 3 long tables
-	for row in range(3):
-		for x3 in [-7.2, 0.0, 7.2]:
-			c.prop("cafeteria_table", x3, -4.6 + row * 4.0 - (0.5 if row == 1 else 0.0), 0.0)
-	# side walls: vending, bins, windows
-	c.prop("vending_machine", 11.5, 5.2, 90.0)
-	c.block(11.5, 5.2, 0.85, 1.05, 0.0, 0.0, 2.0)
-	c.prop("vending_machine", 11.5, 6.35, 90.0)
-	c.block(11.5, 6.35, 0.85, 1.05, 0.0, 0.0, 2.0)
-	c.prop("vending_machine", 11.5, 7.5, 90.0)
-	c.block(11.5, 7.5, 0.85, 1.05, 0.0, 0.0, 2.0)
-	c.prop("trash_can", -10.9, 6.8, 0.0)
-	c.prop("trash_can", 10.9, 3.8, 0.0)
-	c.prop("trash_can", -3.4, 8.1, 0.0)
-	c.prop("planter", -11.0, -3.0, 0.0)
-	c.block(-11.0, -3.0, 1.0, 1.0, 0.0, 0.0, 0.9)
-	c.prop("bench", -10.8, 2.8, -90.0)
-	c.window_x(-11.86, -4.0, 2.8, 2.6, 1.3, 1)
-	c.window_x(-11.86, 0.5, 2.8, 2.6, 1.3, 1)
-	c.window_x(11.86, -2.0, 2.8, 2.6, 1.3, -1)
-	c.window_z(8.86, -7.6, 2.8, 2.6, 1.3, -1)
-	c.window_z(8.86, 7.6, 2.8, 2.6, 1.3, -1)
-	c.prop("bulletin_board", 0.0, 8.8, 0.0, 2.2)
-	for p in [Vector2(-6, -5.5), Vector2(6, -5.5), Vector2(-6, 0), Vector2(6, 0), Vector2(-6, 5.5), Vector2(6, 5.5), Vector2(0, -2.5), Vector2(0, 2.5)]:
-		c.light_panel(p.x, p.y, H, 2.0, 0.55)
+	c.b("metal").add_box(Vector3(-5.0, 0.52, -18.2), Vector3(42.0, 1.04, 1.1), metal, 0.7)
+	c.block(-5.0, -18.2, 42.0, 1.1, 0.0, 0.0, 1.1)
+	c.b("wood").add_box(Vector3(-5.0, 1.08, -18.2), Vector3(42.2, 0.1, 1.2), wood, 0.8)
+	c.b("window_pane", GLOW).add_box(Vector3(-5.0, 1.72, -18.75), Vector3(40.0, 0.6, 0.1), Color(0.82, 0.92, 0.98), 1.0)
+	for i in range(9):
+		var sx: float = -23.0 + i * 4.6
+		c.b("metal").add_box(Vector3(sx, 1.16, -18.1), Vector3(3.2, 0.06, 0.8), Color(0.9, 0.92, 0.95), 0.8)
+		c.b("paper").add_box(Vector3(sx - 0.6, 1.22, -18.1), Vector3(1.0, 0.08, 0.5), Color(0.92, 0.55, 0.3), 1.0)
+		c.b("paper").add_box(Vector3(sx + 0.7, 1.22, -18.1), Vector3(0.9, 0.1, 0.5), Color(0.5, 0.76, 0.42), 1.0)
+	for i in range(8):
+		var mx: float = -22.0 + i * 5.0
+		c.b("paper").add_box(Vector3(mx, 3.4, -20.7), Vector3(3.4, 0.8, 0.14), Color(0.18, 0.2, 0.26), 1.0)
+		c.b("paper").add_box(Vector3(mx, 3.56, -20.6), Vector3(2.6, 0.14, 0.04), Color(0.98, 0.82, 0.36), 1.0)
+		c.b("paper").add_box(Vector3(mx - 0.3, 3.3, -20.6), Vector3(2.0, 0.09, 0.04), Color(0.92, 0.92, 0.88), 1.0)
+	# dining tables: four rows, generous aisles (open route)
+	for row in range(4):
+		for col in range(4):
+			var tx: float = -15.0 + col * 10.0
+			var tz: float = -11.0 + row * 6.2
+			c.prop("cafeteria_table", tx, tz, 0.0)
+	# milk-crate / tray stack platforms near the middle-west (climbable route)
+	var cratecols := [Color(0.88, 0.86, 0.78), Color(0.72, 0.78, 0.86), Color(0.86, 0.66, 0.56)]
+	for i in range(3):
+		var ch: float = 0.7 + i * 0.65
+		var cx: float = 18.0
+		var cz: float = -3.0 + i * 1.9
+		c.b("wood").add_box(Vector3(cx, ch * 0.5, cz), Vector3(2.6, ch, 2.6), cratecols[i], 0.75)
+		c.block(cx, cz, 2.6, 2.6, 0.0, 0.0, ch)
+	# west bleacher booth (tiered seats, climbable)
+	for t in range(3):
+		var bx: float = -27.2 + t * 1.15
+		var bh: float = 0.55 + t * 0.55
+		c.b("wood").add_box(Vector3(bx, bh * 0.5, 2.0), Vector3(1.1, bh, 16.0), Color(0.26, 0.46, 0.8) if t % 2 == 0 else Color(0.3, 0.52, 0.86), 0.65)
+		c.b("wood").add_box(Vector3(bx, bh + 0.04, 2.0), Vector3(1.15, 0.08, 16.0), Color(0.86, 0.82, 0.72), 0.7)
+		c.block(bx, 2.0, 1.15, 16.0, 0.0, 0.0, bh + 0.08)
+	# east patio: planters, benches, vending court, wall-jump pillars at corners
+	for pz in [-9.0, -3.0, 3.0, 9.0]:
+		c.prop("planter", 28.6, pz, 0.0, 0.0, 0.85)
+	c.prop("bench", 25.0, -10.5, 90.0)
+	c.prop("bench", 25.0, 10.5, -90.0)
+	c.prop("vending_machine", 22.6, -17.5, 90.0)
+	c.prop("vending_machine", 24.0, -17.5, 90.0)
+	c.prop("water_fountain", 26.5, -16.5, 90.0)
+	for pp in [Vector3(-28.0, 0, 17.5), Vector3(27.5, 0, 17.0)]:
+		c.b("wall_plaster").add_box(Vector3(pp.x, 2.7, pp.z), Vector3(2.2, 5.4, 2.2), Color(0.74, 0.8, 0.88), 0.55)
+		c.block(pp.x, pp.z, 2.2, 2.2, 0.0, 0.0, 5.4)
+	# scatter: bins, storage, flags
+	for tz in [-14.0, -4.0, 6.0, 15.0]:
+		c.prop("trash_can", -19.2, tz)
+		c.prop("trash_can", 19.2, tz)
+	c.prop("flag", 0.0, 20.2, 0.0)
+	# high windows & lights
+	for z in [-14.0, -5.0, 4.0, 13.0]:
+		c.window_x(-29.84, z, 3.4, 2.2, 1.6, 1)
+		c.window_x(29.84, z, 3.4, 2.2, 1.6, -1)
+	for p in [Vector2(-20, -6), Vector2(-6, -6), Vector2(8, -6), Vector2(20, -6), Vector2(-20, 8), Vector2(-6, 8), Vector2(8, 8), Vector2(20, 8), Vector2(25, 0)]:
+		c.light_panel(p.x, p.y, H, 2.6, 0.55)
 
 
 static func _art_room(c: Ctx) -> void:

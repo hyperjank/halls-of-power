@@ -58,6 +58,8 @@ var heelys_on: bool = false
 var input_swapped_t: float = 0.0
 var air_slam_active: bool = false
 var perfect_cd: float = 0.0
+var damage_taken: float = 0.0
+var _last_hp: float = 1.0
 var empowered_t: float = 0.0
 var _mash_count: int = 0
 var _mash_t: float = 0.0
@@ -95,6 +97,8 @@ func setup_player(p_battle, p_autoplay: bool = false) -> void:
 	hp = max_hp
 	snacks_left = int(stats.snacks)
 	defense_reduction = float(stats.damage_reduction)
+	_last_hp = max_hp
+	_last_hp = hp
 	knock_resist = 0.55
 	invuln_after = 0.22
 	setup_actor("player", "player", 1.0, str(stats.weapon_model), 0.4)
@@ -179,6 +183,9 @@ func _physics_process(delta: float) -> void:
 	input_swapped_t = maxf(0.0, input_swapped_t - delta)
 	perfect_cd = maxf(0.0, perfect_cd - delta)
 	empowered_t = maxf(0.0, empowered_t - delta)
+	if hp < _last_hp - 0.001:
+		damage_taken += _last_hp - hp
+	_last_hp = hp
 	_mash_t = maxf(0.0, _mash_t - delta)
 	if _mash_t <= 0.0:
 		_mash_count = 0

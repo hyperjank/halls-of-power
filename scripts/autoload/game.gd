@@ -122,6 +122,7 @@ func _default_state() -> Dictionary:
 		"equipment": {"weapon": "", "outfit": "", "shoes": "", "charm": ""},
 		"owned": [],
 		"cleared": {},
+		"ranks": {},
 		"active_territory": "",
 		"chronicle": [],
 		"flags": {"intro_seen": false, "ending_seen": false},
@@ -235,6 +236,8 @@ func _normalize_state() -> void:
 		state["owned"] = []
 	if not state.has("cleared") or typeof(state["cleared"]) != TYPE_DICTIONARY:
 		state["cleared"] = {}
+	if not state.has("ranks") or typeof(state["ranks"]) != TYPE_DICTIONARY:
+		state["ranks"] = {}
 	if typeof(state.get("inventory")) != TYPE_ARRAY:
 		state["inventory"] = []
 	if typeof(state.get("chronicle")) != TYPE_ARRAY:
@@ -908,6 +911,24 @@ func capture_territory(tid: String) -> Dictionary:
 		emit_signal("territory_changed")
 		emit_signal("stats_changed")
 	return {"new": newly, "first_clear": first_clear, "bonus_text": str(t.get("bonus_text", ""))}
+
+
+const RANK_ORDER := {"C": 1, "B": 2, "A": 3, "S": 4}
+
+
+func best_rank(tid: String) -> String:
+	return str(state.get("ranks", {}).get(tid, ""))
+
+
+func record_rank(tid: String, rank: String) -> bool:
+	if not state.has("ranks") or typeof(state["ranks"]) != TYPE_DICTIONARY:
+		state["ranks"] = {}
+	var prev: String = str(state["ranks"].get(tid, ""))
+	if prev != "" and int(RANK_ORDER.get(prev, 0)) >= int(RANK_ORDER.get(rank, 0)):
+		return false
+	state["ranks"][tid] = rank
+	log_event("Earned rank %s in %s." % [rank, str(GameData.territory(tid).get("name", tid))])
+	return true
 
 
 func record_battle_stats(kills: int, damage: float, died: bool = false) -> void:

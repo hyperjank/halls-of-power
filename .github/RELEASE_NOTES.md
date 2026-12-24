@@ -2,6 +2,19 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.3.0 (stage ranks/medals + hand-rebuilt Cafeteria)
+
+- **Stage ranks S/A/B/C:** every victory now evaluates speed + damage taken (war battles time-weighted ×2.6): S = ≤15% HP lost in ≤75 s (land battles), A = ≤35% in ≤130 s, B = ≤70%, else C. The result screen shows `RANK S // BEST S // DAMAGE TAKEN n` with a NEW! flag on improvement; best rank per territory is saved in the profile (`ranks`) and logged in the Permanent Record. Gives every stage — including the 24-stage remix chapter — a StarFox-style medal chase and reason to rematch.
+- **Hand-rebuilt Cafeteria (second authored stage, no multiplier):** 60 × 42 m open dining hall replacing the scaled room:
+  - 42 m serving line with 1.05 m solid counter, trays, sneeze guard, 8 menu boards;
+  - 16 cafeteria tables in four rows with wide aisles, checker floor;
+  - west **3-tier bleacher booth** (climbable steps) and **stacked milk-crate platform route** in the middle-west;
+  - east **patio** with planters, benches, vending court, water fountain;
+  - two 5.4 m wall-jump pillars at the south corners, bins/flags, high windows and lights;
+  - open plan with no blocking partitions; `CafeteriaTest` confirms 60×42 bounds, spawn/movement, no script errors; `cafeteria_new_battle.png` shows the hall in play.
+- **Android:** versionCode 11 / version 2.3.0, stable signing key + GitHub auto-update.
+- **Next toward $12.99:** Library and Campus finale rebuilds, map-side rank display/medal gallery, branching routes and NG+.
+
 ### What's new in v2.2.0 (weightier combat & movement, real colored character ragdolls, anti-mash depth)
 
 - **Ragdolls fixed properly:** they were white and gappy because they reused the dying model's flash material and ad-hoc offsets. Ragdolls now use a clean duplicate of the character's own fabric material with `flash` reset to 0, the **exact CharacterModel pivot chain** (torso at 1.01 m, head +0.55, shoulders ±0.232/+0.455, hip joints ±0.105/0.89, arms/legs/feet at −0.275/−0.537 and −0.42/−0.82) and `Assets.make_mesh_instance` for every kit mesh. The kid you knocked out is the colored kid that tumbles — blue shirt/orange stripe and all — in 6 rigid pieces linked by 5 ConeTwist joints.

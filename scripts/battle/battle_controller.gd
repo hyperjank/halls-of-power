@@ -906,6 +906,19 @@ func _victory() -> void:
 
 	Game.record_battle_stats(kills, damage_dealt, false)
 	Game.add_playtime(elapsed)
+	# ---- stage rank (S/A/B/C): speed + damage taken, war weighted for length
+	var dmg_taken: float = player.damage_taken if player != null and is_instance_valid(player) else 0.0
+	var max_hp_p: float = maxf(1.0, float(player.max_hp)) if player != null and is_instance_valid(player) else 1.0
+	var dmg_ratio: float = dmg_taken / max_hp_p
+	var t_key: float = elapsed / (2.6 if war_mode else 1.0)
+	var rank: String = "C"
+	if dmg_ratio <= 0.15 and t_key <= 75.0:
+		rank = "S"
+	elif dmg_ratio <= 0.35 and t_key <= 130.0:
+		rank = "A"
+	elif dmg_ratio <= 0.70:
+		rank = "B"
+	var rank_improved: bool = Game.record_rank(territory_id, rank)
 	Game.save_game()
 
 	var summary := {
@@ -917,7 +930,9 @@ func _victory() -> void:
 		"level": Game.level(), "reward_item": reward_item, "reward_info": reward_info,
 		"items": items_collected.duplicate(), "bonus_text": str(cap.get("bonus_text", "")),
 		"chapter": chapter_unlocked, "victory_line": str(VICTORY_LINES.get(territory_id, "Another corner of Pinecrest belongs to you.")),
-		"campaign_complete": Game.campaign_complete(), "allies": allies.size()
+		"campaign_complete": Game.campaign_complete(), "allies": allies.size(),
+		"rank": rank, "best_rank": Game.best_rank(territory_id), "rank_improved": rank_improved,
+		"damage_taken": dmg_taken
 	}
 	battle_won.emit(summary)
 
