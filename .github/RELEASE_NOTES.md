@@ -2,6 +2,12 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's fixed in v1.2.1
+
+- **Companions now really look different in fights:** `Ally.setup_ally` was passing `(model_key, "ally", …)` to `Actor.setup_actor(team, model, …)` — backwards. Every ally came out as the generic green-hoodie model and its team became `"ally_milo"`/etc., so it was added to a non-existent group instead of `"allies"`. That kept real companions out of enemy target lists, off the minimap/radar, and made the final campaign hard enough to fail on Little Playground.
+- Corrected to `setup_actor("ally", model_key, scl, wkey, 0.4)`. Active crew now spawn with their unique models, are in the `"allies"` group with team `"ally"`, can be targeted by enemies, and count on the radar.
+- **Regression `tests/CrewBattleTest.tscn`:** spawns a real battle with five active companions and asserts models, team, group membership and that an enemy picks an ally as its target; screenshot `crew_battle_lineup.png`. Full `CampaignTest` rerun is recorded in `DEVELOPMENT.md`.
+
 ### What's new in v1.2.0 (whole-school update)
 
 - **A whole-school finale level:** the Auditorium territory now uses a new 57 × 42 m connected campus — courtyard with trees, paths, hopscotch and an exterior stairwell; a locker-lined main hallway; a classroom/arts wing with desks, chalkboards, easels and bookshelves; a gymnasium + aux gym with court paint, hoops, bleachers and banners; a full auditorium with stage, curtains, seating rows and red-carpet aisle; and a cafeteria. Zones have their own floors, roofs, light panels and furniture; the courtyard stays open to the sky under the school facade. Everything is open-plan, so AI and companions cross the entire campus without needing a navmesh. Assignments: `auditorium` territory → `campus_showdown`.

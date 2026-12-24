@@ -140,6 +140,14 @@ Second round of friend feedback and what changed:
 - **HUD polish:** HALL STORM caption shortened to `Q: STORM` / `Q: STORM READY` so it no longer collides with the HYPE label/bar fill.
 - **Not yet:** functional multi-storey stairwell traversal, navmesh/generic AI routing for more multi-room layouts, higher-resolution textures/character geometry for the "modern/real" bar, companion gear slots beyond one gift.
 
+## v1.2.1 hotfix
+
+- **Root cause (reported by playtester with the exact line):** `Ally.setup_ally` called `setup_actor(model_key, "ally", scl, wkey, 0.4)`, but `Actor.setup_actor` takes `(team, model, scale, weapon, radius)`. So every ally got `model_name = "ally"` (the generic green-hoodie kit) and `team = "ally_milo"` etc. `Actor.setup_actor` only adds to the `"allies"` group when `team == "ally"`, so companions were invisible to enemy `_pick_target`, the HUD radar, ally-target bonus logic and group counts.
+- **Fix:** `setup_actor("ally", model_key, scl, wkey, 0.4)`.
+- **New regression `tests/CrewBattleTest.tscn`:** unlocks five companions, starts a real `BattleController` on Room 1A (no autoplay), and checks the instantiated nodes: `spawned=5 models=["ally_dex","ally_milo","ally_sunny","ally_tank","ally_wren"] models_ok=true team_ok=true group_ok=true`. It also places the player far away, moves Milo next to an enemy and calls `enemy._pick_target()` → `enemy_target_is_ally=true target=Milo "Motor" Chen`. Screenshot `crew_battle_lineup.png` shows five visibly distinct squadmates and Milo's battle quote in the HUD feed.
+- **Why CrewLineup missed it:** it built `CharacterModel`s directly with `GameData` model names, bypassing `Ally.setup_ally`/`Actor.setup_actor`. The new test goes through the real battle spawn path.
+- **Full campaign rerun (`/tmp/campaign8.log`):** **PASS, 0 defeats** — all 12 territories in 370 s real at 2× speed, final level 16 (2188/2710 XP), 106 bagged items, ending card shown, zero script errors. Little Playground (the failing level in the broken build) passed first try in 32 s, including the new whole-school finale `campus_showdown` on the final Auditorium battle (28 s).
+
 ## How to run & test
 
 See `README.md` (run, controls, layout, test commands) and `docs/ASSET_PIPELINE.md` (how to rebuild/extend assets).

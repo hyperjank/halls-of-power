@@ -1,6 +1,6 @@
 # HALLS OF POWER
 
-A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.2.0** — see [What's new](.github/RELEASE_NOTES.md).
+A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.2.1** — see [What's new](.github/RELEASE_NOTES.md).
 
 You are the new kid at Pinecrest Middle School. You have no friends, no status, and a locker with a shelf — but you do have a meterstick. Fight through classrooms, hallways, the cafeteria, the gym, the library, the labs, the yard and the front office; collect loot, build a character, recruit classmates, defeat twelve named schoolyard bosses and take the whole campus one hallway at a time.
 
@@ -114,8 +114,9 @@ DISPLAY=:0 $GODOT --path . res://tests/CampaignTest.tscn
 # visual QA: every arena in turn (13 layouts + campus cutaway)
 DISPLAY=:0 $GODOT --path . res://tests/ArenaTour.tscn
 
-# companion models lineup + whole-campus finale autoplay
+# companion models lineup + in-battle crew model/group regression + finale autoplay
 DISPLAY=:0 $GODOT --path . res://tests/CrewLineup.tscn
+DISPLAY=:0 $GODOT --path . res://tests/CrewBattleTest.tscn
 DISPLAY=:0 $GODOT --path . res://tests/CampusBattleTest.tscn
 
 # guided screenshots via dev flags

@@ -45,7 +45,7 @@ func setup_ally(p_battle, p_index: int, pos: Vector3, p_crew: Dictionary = {}) -
 	var model_key: String = "ally"
 	if not p_crew.is_empty():
 		model_key = str(p_crew.get("model", "ally"))
-	setup_actor(model_key, "ally", scl, wkey, 0.4)
+	setup_actor("ally", model_key, scl, wkey, 0.4)
 	knock_resist = 0.25
 	invuln_after = 0.25
 	slot_angle = PI + (float(p_index) - 1.0) * 0.72
