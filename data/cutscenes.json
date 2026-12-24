@@ -111,5 +111,33 @@
       "text": "The paperwork is filed. The school is now technically a co-op.",
       "voice": "priscilla_1"
     }
+  ],
+  "boss_watch_captain": [
+    {
+      "speaker": "NEIGHBORHOOD WATCH CAPTAIN",
+      "text": "Curfew is nine o'clock. It is currently three-fifteen. I am writing you up for existing.",
+      "voice": "boss_watch_captain"
+    }
+  ],
+  "boss_food_truck_baron": [
+    {
+      "speaker": "FOOD TRUCK BARON",
+      "text": "You want the secret menu? Nobody gets the secret menu. I raised the prices while you were reading this.",
+      "voice": "boss_food_truck_baron"
+    }
+  ],
+  "boss_arcade_champ": [
+    {
+      "speaker": "ARCADE CHAMP",
+      "text": "Button mashing? Against ME? I have four hundred thousand tickets and absolutely nothing else.",
+      "voice": "boss_arcade_champ"
+    }
+  ],
+  "boss_hoa_president": [
+    {
+      "speaker": "HOA PRESIDENT",
+      "text": "Your lawn is uneven. Your coup is uneven. I am issuing a citation for both, effective immediately.",
+      "voice": "boss_hoa_president"
+    }
   ]
 }

@@ -2,6 +2,14 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.4.1 (native character voices, complete cutscene cast, punch-up extras)
+
+- **All 34 character/boss voice clips regenerated with Breeze native/designed voices** (Asher, Reeve, Deema, Alma, Neo, Jamie) — no personal/Zizek clone anywhere in the repo. Each speaker gets distinct pitch + FX (PA principal, manic Milo, crisp Priscilla, deadpan Dex, huge slow Tank, dreamy Sunny, camcorder Wren, sharp Marge, whispering Bookworm, warm Hilda, robotic Admin Admin, plus new Watch Captain/Food Truck Baron/Arcade Champ/HOA President and all 12 leaders' boss intros). `tools/gen_character_voices.py` is the repeatable pipeline; manifest marks every clip `native: true`.
+- **Cutscene cast complete:** added boss scenes for the four new After School leaders; every `voice` reference in `data/cutscenes.json` now resolves (`CutsceneTest: missing_voices=[]`, pages/advance/close verified). New cutscene lines include the Food Truck Baron's secret menu, Arcade Champ's 400k tickets, HOA citation and Watch Captain curfew.
+- **Punch-up extras implemented in-battle:** Late-Pass Leo arrives late at 18 s; Quiet Samantha `"..."` after 5 KOs; Riley Recorder shushes the boss fight; Timmy Two-Lunches heal-eats +12 HP when you drop below half health. Encounter `intro` text now surfaces as a `FIELD NOTE` quick-feed at battle start.
+- **Android:** versionCode 13 / version 2.4.1.
+- **Still open:** opening scene/ending cutscene hooks (data exists; opening still uses the old 3-page modal and ending plays the ending screen), Medal Gallery + map-node badges, branching route lanes, challenge doors/modifiers, settings/remapping/save slots, music variations, Windows CI, full all-route NG+ QA.
+
 ### What's new in v2.4.0 (combat/enemy depth, war 2.0 systems, authored Library & Campus, cutscenes, NG+ foundation)
 
 - **3 new enemy archetypes with distinct answers:**

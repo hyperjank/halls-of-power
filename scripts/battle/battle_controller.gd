@@ -87,6 +87,11 @@ var queue_serving: int = 0
 var war_gates: Array = []
 var _war_rally_used: bool = false
 var _phase2_done: Dictionary = {}
+var _extras_leo: bool = false
+var _extras_sam: bool = false
+var _extras_riley: bool = false
+var _extras_timmy: bool = false
+var _intro_surfaced: bool = false
 var _hitstop_restore: float = 1.0
 var _ending_started: bool = false
 var _intro_label: String = ""
@@ -1497,6 +1502,30 @@ func _crew_wave_tricks() -> void:
 
 
 func _tick_battle_gags(delta: float) -> void:
+	# Literal extras (punch-up leftovers): one-shot bits tied to what's actually happening.
+	if (state == "fighting" or state == "war") and hud != null:
+		if not _intro_surfaced:
+			_intro_surfaced = true
+			var intro_txt: String = str(encounter_data.get("intro", ""))
+			if intro_txt.length() > 90:
+				intro_txt = intro_txt.substr(0, 87) + "..."
+			if intro_txt != "":
+				hud.quick_feed("FIELD NOTE: " + intro_txt, Color(0.78, 0.86, 0.96))
+		if not _extras_leo and battle_time > 18.0:
+			_extras_leo = true
+			hud.quick_feed("LATE-PASS LEO: Sorry I'm late! Bus. Again. Don't ask.", Color(0.92, 0.86, 0.7))
+		if not _extras_sam and kills >= 5:
+			_extras_sam = true
+			hud.quick_feed("QUIET SAMANTHA: \"...\"  (she nods at the KO board)", Color(0.8, 0.8, 0.9))
+		if not _extras_riley and state == "fighting" and battle_time > 8.0 and is_instance_valid(leader_node) and not leader_node.dead:
+			_extras_riley = true
+			hud.quick_feed("RILEY RECORDER: SHHH! Camera rolling! Do you mind?", Color(0.86, 0.9, 0.98))
+		if not _extras_timmy and player != null and is_instance_valid(player) and not player.dead and float(player.hp) < float(player.max_hp) * 0.5:
+			_extras_timmy = true
+			player.hp = minf(float(player.max_hp), float(player.hp) + 12.0)
+			player._last_hp = float(player.hp)
+			Fx.text_popup(self, player.global_position + Vector3(0, 1.7, 0), "+12  TIM'S LUNCH", Color(0.72, 0.94, 0.62), 0.0042, 1.2, 0.25)
+			hud.quick_feed("TIMMY TWO-LUNCHES: *eats your lunch... then a second lunch* +12 HP", Color(0.72, 0.94, 0.62))
 	# The Bookworm's library: the whole game drops to a whisper while he's alive.
 	var whisper: bool = territory_id == "library" and leader_id == "the_bookworm" and is_instance_valid(leader_node) and not leader_node.dead
 	bookworm_whisper_active = whisper
