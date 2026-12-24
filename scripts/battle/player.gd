@@ -510,6 +510,14 @@ func _heelys_move(delta: float, move_dir: Vector3, speed: float) -> void:
 	move_and_slide()
 
 
+func take_damage(amount: float, from_pos: Vector3, knock_force: float = 0.0, opts: Dictionary = {}) -> float:
+	# War finale survival: with 100+ crowd units on the field, incoming chip damage is
+	# scaled so the New Kid can actually contest rings instead of evaporating in 40 s.
+	if battle != null and bool(battle.war_mode):
+		amount *= 0.62
+	return super.take_damage(amount, from_pos, knock_force, opts)
+
+
 func _check_perfect_dodge() -> void:
 	if perfect_cd > 0.0 or battle == null:
 		return
@@ -1000,6 +1008,21 @@ func _ai_think(delta: float) -> void:
 		_ai_strafe_sign = 1.0 if randf() < 0.5 else -1.0
 
 	var target = _nearest_enemy(999.0, false)
+	# War mode: autopilot focuses live enemy base captains so bases actually flip.
+	if battle != null and bool(battle.war_mode):
+		var best_cap = null
+		var best_cd: float = 1e9
+		for b in battle.war_bases:
+			var cap = b.get("captain_node")
+			if is_instance_valid(cap) and not cap.dead and str(b.owner) == "enemy" and not bool(b.is_hq):
+				var cd: float = global_position.distance_to(cap.global_position)
+				if cd < best_cd:
+					best_cd = cd
+					best_cap = cap
+		if best_cap != null:
+			target = best_cap
+		elif bool(battle.hq_unlocked) and is_instance_valid(battle.leader_node) and not battle.leader_node.dead:
+			target = battle.leader_node
 	# danger avoidance from leader telegraphs
 	var esc: Vector3 = battle.danger_escape_dir(global_position) if battle != null else Vector3.ZERO
 	if esc.length() > 0.01:

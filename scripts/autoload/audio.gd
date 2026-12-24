@@ -21,8 +21,8 @@ var music_a: AudioStreamPlayer
 var music_b: AudioStreamPlayer
 var _active_music: AudioStreamPlayer
 var current_music: String = ""
-var sfx_volume_db: float = -3.0
-var music_volume_db: float = -9.0
+var sfx_volume_db: float = -4.5
+var music_volume_db: float = -11.0
 var rng := RandomNumberGenerator.new()
 
 

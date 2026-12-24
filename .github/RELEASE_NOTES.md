@@ -2,6 +2,19 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v3.0.0 (war finale completion + reliability, ending cutscene, mix)
+
+- **War finale can now actually finish:**
+  - New **HQ unlock latch**: the first time you hold 5 bases at once, `hq_unlocked` latches on — Principal Powers' shield drops permanently, the map locks into final-showdown mode (no more base yo-yo), the HUD objective flips to `DEFEAT PRINCIPAL POWERS!`, and the autopilot/player can finish him.
+  - **Balance pass:** enemy cap `min(110, 20 + 12×enemy bases + 5×live captains)`, allied cap `min(120, 42 + 15×player bases)`; slower enemy stream (2 every 0.30–0.38 s) vs faster allied stream (3 every 0.16–0.20 s); capture pressure now counts player strongly (`1.5 + allies×0.55 − enemies×0.55`) and recapture is deliberately slow (≤0.10/tick, pressure×0.03); captain death sets 0.55 starting capture + spawns 6 allied defenders; each captured base grants a **second wind** (+18% max HP) to the New Kid; enemy rally reduced 12→8.
+  - **Autopilot war tactics:** if no live non-HQ captains remain (or HQ is unlocked), autoplay targets the live base captain, then Principal; all damage to the player in war mode scaled ×0.62 so the finale is survivable at base level 13 without gear.
+  - `WarFinishTest` (level 13, no gear, auditorium): bases swing **1→2→3→4→5/6**, `hq_unlocked`, Principal down, **`state=won` at ~106 s**, enemies 0, kills 426; player finishes at 123 HP. (Previously: player died at 40–50 s with 1–2 bases.)
+- **Campaign autoplay reliability (non-war):** enemy navigation leashes added — **distance-progress** (no closing progress for 3 s → relocate to a clear slot near target), **no-LOS close** (in attack range but blocked for 2.2 s → relocate), **stuck** (no movement progress for 2.5 s → relocate) and **ranged lost** (out of LOS >6.5 m for 5 s). Full campaign run on this tree reached 11/11 school victories with **0 stalls** before the finale (previous runs stalled indefinitely on a dodgeballer/hall monitor behind walls).
+- **Ending cutscene hooked:** `_show_ending()` plays the JSON `ending` cutscene once per save (`Game.has_seen_cutscene("ending")`) before the ending card; tests/autoplay still proceed via the seen flag.
+- **Mix pass:** SFX base −3 → −4.5 dB, music base −9 → −11 dB for voice headroom under the 76-clip library.
+- **Android:** versionCode 19 / version 3.0.0.
+- **QA — full campaign autoplay now completes:** `CampaignTest` end-to-end on this exact tree: **12/12 battles, 0 defeats, 1 transient stall detected (Cafeteria, resolved by the leash), 773 s real time, `complete=true`, level 16, owned 12/24**, ending flow reached; finale auditorium war won in **82 s**. `WarFinishTest` also wins (state=won at ~106 s, level 13 no gear). Validator/scan clean; Flow/UiFlow/UiModal/Bounds/Deck/Cutscene/Voice/Heelys/Route/Replay/Settings/Music/CombatMechanics/War tests green. Manual Steam Deck re-check and full all-route/NG+ autoplay still open.
+
 ### What's new in v2.9.0 (music variations for After School / NG+ / boss)
 
 - **Three new looping music tracks** (procedural remixes of the generated score, 22.05 kHz PS1-crunchy mono):

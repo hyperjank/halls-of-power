@@ -593,6 +593,13 @@ func _on_result_retreat() -> void:
 
 
 func _show_ending() -> void:
+	if ResourceLoader.exists("res://scripts/ui/cutscene_screen.gd") and not Game.has_seen_cutscene("ending"):
+		Game.mark_cutscene("ending")
+		var cs := CutsceneScreen.new()
+		ui_layer.add_child(cs)
+		cs.setup("ending")
+		cs.closed.connect(_show_ending)
+		return
 	get_tree().paused = true
 	screen = "ending"
 	current_overlay = ""

@@ -24,6 +24,12 @@ var arch_id: String = ""
 var admin_shield_t: float = 0.0
 var _grapple_hits: int = 0
 var _grapple_cd: float = 0.0
+var _lost_t: float = 0.0
+var _stuck_t: float = 0.0
+var _stuck_pos: Vector3 = Vector3.ZERO
+var _no_los_t: float = 0.0
+var _prog_t: float = 0.0
+var _last_tdist: float = 999.0
 var target = null
 var target_timer: float = 0.0
 var think_timer: float = 0.0
@@ -133,6 +139,57 @@ func _physics_process(delta: float) -> void:
 	if dead or battle == null:
 		return
 	tick_timers(delta)
+	# Close but no line of sight (wedged behind a counter/desk): relocate to an open slot
+	# around the target instead of banging on the furniture while autoplay can't hit us.
+	if state == "approach" and target != null and is_instance_valid(target) and not target.dead and battle != null:
+		var nld: float = global_position.distance_to(target.global_position)
+		if nld <= float(attack_range) + 2.6 and not _has_line_of_sight(target):
+			_no_los_t += delta
+			if _no_los_t > 2.2:
+				_no_los_t = 0.0
+				_relocate_near_target(target, 1.9)
+		else:
+			_no_los_t = 0.0
+	# Distance-progress leash: if an approaching enemy hasn't closed distance for 3 s,
+	# it is navigating against furniture/corners; hop it to a clear slot near its target.
+	if state == "approach" and target != null and is_instance_valid(target) and not target.dead and battle != null:
+		_prog_t += delta
+		if _prog_t >= 3.0:
+			_prog_t = 0.0
+			var td: float = global_position.distance_to(target.global_position)
+			if td > 4.5 and td > _last_tdist - 0.6:
+				_relocate_near_target(target, 2.7)
+			_last_tdist = minf(td, _last_tdist)
+			if td < 4.5:
+				_last_tdist = 999.0
+	# Stuck leash: an approaching enemy that hasn't made progress for 2.5 s (wedged on a
+	# corner/counter or behind a wall) repositions near its target instead of stalling.
+	_stuck_t += delta
+	if _stuck_t >= 2.5:
+		_stuck_t = 0.0
+		if state == "approach" and target != null and is_instance_valid(target) and not target.dead and battle != null:
+			var sdist: float = global_position.distance_to(target.global_position)
+			if sdist > 2.6 and global_position.distance_to(_stuck_pos) < 0.45:
+				var sdir: Vector3 = global_position - target.global_position
+				sdir.y = 0.0
+				if sdir.length() < 0.2:
+					sdir = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1))
+				_relocate_near_target(target, 2.6)
+		_stuck_pos = global_position
+	# Lost/out-of-LOS leash: ranged enemies that end up behind geometry relocate near
+	# their target instead of turning a fight into hide-and-seek (also unblocks autoplay).
+	if not is_leader and target != null and is_instance_valid(target) and not target.dead and battle != null:
+		var ldist: float = global_position.distance_to(target.global_position)
+		if ldist > 6.5 and not _has_line_of_sight(target):
+			_lost_t += delta
+			if _lost_t > (5.0 if role == "ranged" else 7.5):
+				_lost_t = 0.0
+				var off := Vector3(randf_range(-5.0, 5.0), 0.02, randf_range(-5.0, 5.0))
+				var np: Vector3 = battle._clamp_inside_arena(target.global_position + off)
+				global_position = Vector3(np.x, 0.02, np.z)
+				Fx.ring(battle, np + Vector3(0, 0.1, 0), 1.4, Color(1.0, 0.7, 0.4), 0.22, 0.2)
+		else:
+			_lost_t = 0.0
 	cooldown_t = maxf(0.0, cooldown_t - delta)
 	ability_cd_t = maxf(0.0, ability_cd_t - delta)
 	guard_broken_t = maxf(0.0, guard_broken_t - delta)
@@ -495,6 +552,19 @@ func _spawn_projectile(from_pos: Vector3, toward: Vector3, dmg: float, spd: floa
 	var bounces: int = 1 if (int(stats.get("level", 1)) >= 10 and not is_leader) else 0
 	p.setup(battle, from_pos, toward, spd, dmg, 2.8, "enemy", bounces)
 	Audio.sfx("throw", randf_range(0.92, 1.08), -6.0)
+
+
+func _relocate_near_target(tgt, radius: float) -> void:
+	if battle == null or tgt == null or not is_instance_valid(tgt):
+		return
+	var base_ang: float = randf_range(0.0, TAU)
+	for i in range(8):
+		var ang: float = base_ang + float(i) * TAU / 8.0
+		var cand: Vector3 = battle._clamp_inside_arena(tgt.global_position + Vector3(cos(ang), 0.0, sin(ang)) * radius)
+		global_position = Vector3(cand.x, 0.02, cand.z)
+		if _has_line_of_sight(tgt):
+			Fx.ring(battle, cand + Vector3(0, 0.1, 0), 1.2, Color(1.0, 0.72, 0.4), 0.2, 0.18)
+			return
 
 
 func _do_grapple() -> void:

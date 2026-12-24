@@ -91,6 +91,7 @@ var _admin_shield_t: float = 9.0
 var _hilda_wave_t: float = 5.0
 var queue_serving: int = 0
 var modifier: String = "none"
+var hq_unlocked: bool = false
 var war_gates: Array = []
 var _war_rally_used: bool = false
 var _phase2_done: Dictionary = {}
@@ -1206,6 +1207,7 @@ func _start_war() -> void:
 	war_ally_spawn_t = 0.2
 	war_momentum = 0.0
 	war_frontline_name = ""
+	hq_unlocked = false
 	wave_index = 0
 	wave_count = war_bases.size()
 	var ann: String = str(encounter_data.get("announcement", ""))
@@ -1321,21 +1323,21 @@ func _war_update(delta: float) -> void:
 	for b in war_bases:
 		if str(b.owner) == "enemy" and is_instance_valid(b.captain_node) and not b.captain_node.dead:
 			live_caps += 1
-	var e_cap: int = mini(185, 45 + 20 * eb + 8 * live_caps)
-	var a_cap: int = mini(105, 18 + 13 * pb0)
+	var e_cap: int = mini(110, 20 + 12 * eb + 5 * live_caps)
+	var a_cap: int = mini(120, 42 + 15 * pb0)
 	if war_spawn_t <= 0.0:
-		war_spawn_t = 0.15 if eb >= 3 else 0.23
+		war_spawn_t = 0.30 if eb >= 3 else 0.38
 		if enemy_grp.size() < e_cap:
 			var models: Array = ["hall_monitor", "hall_monitor", "hall_monitor", "bully", "dodgeballer", "prefect"]
-			for k in range(3):
+			for k in range(2):
 				if enemy_grp.size() + k >= e_cap:
 					break
 				var fromp: Vector3 = _random_owned_base("enemy")
 				_spawn_war_crowd("enemy", str(models[randi() % models.size()]), fromp)
 	if war_ally_spawn_t <= 0.0:
-		war_ally_spawn_t = 0.17 if pb0 >= 3 else 0.25
+		war_ally_spawn_t = 0.16 if pb0 >= 2 else 0.20
 		if ally_grp.size() < a_cap:
-			for k in range(2):
+			for k in range(3):
 				if ally_grp.size() + k >= a_cap:
 					break
 				_spawn_war_crowd("ally", "ally", _random_owned_base("player"))
@@ -1349,20 +1351,20 @@ func _war_update(delta: float) -> void:
 			var a_n: int = _count_near("ally", b.pos, float(b.radius))
 			var e_n: int = _count_near("enemy", b.pos, float(b.radius))
 			if b.owner == "enemy":
-				if is_instance_valid(b.captain_node) and not b.captain_node.dead:
+				if hq_unlocked or (is_instance_valid(b.captain_node) and not b.captain_node.dead):
 					continue
-				var pressure: float = (1.0 if p_in else 0.0) + a_n * 0.5 - e_n * 0.85
+				var pressure: float = (1.5 if p_in else 0.0) + a_n * 0.55 - e_n * 0.55
 				if pressure > 0.0:
-					b.capture_prog = float(b.capture_prog) + 0.2 * (0.28 + pressure * 0.18)
+					b.capture_prog = float(b.capture_prog) + 0.2 * (0.5 + pressure * 0.22)
 				else:
-					b.capture_prog = maxf(0.0, float(b.capture_prog) - 0.2 * 0.18)
+					b.capture_prog = maxf(0.0, float(b.capture_prog) - 0.2 * 0.06)
 				if float(b.capture_prog) >= 1.0:
 					_capture_base(b, "player")
 				_recolor_base(b)
-			elif str(b.owner) == "player" and not bool(b.get("home", false)):
-				var pressure2: float = e_n * 0.55 - (0.8 if p_in else 0.0) - a_n * 0.45
+			elif str(b.owner) == "player" and not bool(b.get("home", false)) and not hq_unlocked:
+				var pressure2: float = e_n * 0.55 - (1.2 if p_in else 0.0) - a_n * 0.5
 				if pressure2 > 0.0:
-					b.capture_prog = float(b.capture_prog) + 0.2 * (pressure2 * 0.22)
+					b.capture_prog = float(b.capture_prog) + 0.2 * minf(0.10, pressure2 * 0.03)
 				else:
 					b.capture_prog = maxf(0.0, float(b.capture_prog) - 0.2 * 0.25)
 				if float(b.capture_prog) >= 1.0:
@@ -1391,7 +1393,7 @@ func _war_update(delta: float) -> void:
 				hq = b.pos
 				if bool(b.get("is_hq", false)):
 					break
-		for k in range(12):
+		for k in range(8):
 			_spawn_war_crowd("enemy", ["bully", "prefect", "dodgeballer"][k % 3], hq)
 		hud.show_banner("ENEMY RALLY", "They are not going quietly — HOLD THE LINE!", 2.6, Color(1.0, 0.42, 0.34), false)
 		war_momentum = clampf(war_momentum - 0.12, -1.0, 1.0)
@@ -1410,10 +1412,15 @@ func _war_update(delta: float) -> void:
 	var pb: int = pb0
 	wave_index = pb
 	control_pct = clampf((war_momentum + 1.0) * 0.5, 0.0, 0.99)
-	# Principal is untouchable until the other bases are taken
+	# Principal is untouchable until the other bases are taken; holding 5 bases at once
+	# locks the map in "final showdown" mode so the finish can't yo-yo back out of reach.
 	if is_instance_valid(leader_node) and not leader_node.dead:
 		var need: int = war_bases.size() - 1
-		if pb < need:
+		if not hq_unlocked and pb >= need:
+			hq_unlocked = true
+			hud.show_banner("PRINCIPAL EXPOSED", "The school is yours to take — DEFEAT PRINCIPAL POWERS!", 2.8, Color(1.0, 0.86, 0.36), true)
+			Audio.sfx("ui_confirm", 1.15, -2.0)
+		if not hq_unlocked:
 			leader_node.invuln_t = maxf(leader_node.invuln_t, 0.25)
 		elif leader_node.invuln_t > 0.0 and leader_node.invuln_t < 0.3:
 			leader_node.invuln_t = 0.0
@@ -1428,6 +1435,10 @@ func _capture_base(b: Dictionary, new_owner: String) -> void:
 	var col: Color = Color(0.45, 0.75, 1.0) if new_owner == "player" else Color(1.0, 0.45, 0.4)
 	if new_owner == "player":
 		war_momentum = clampf(war_momentum + 0.32, -1.0, 1.0)
+		# Taking ground is a second wind: rally the New Kid and nearby allies.
+		if is_instance_valid(player) and not player.dead:
+			player.hp = minf(float(player.max_hp), float(player.hp) + float(player.max_hp) * 0.18)
+			Fx.text_popup(self, player.global_position + Vector3(0, 1.8, 0), "+SECOND WIND", Color(0.7, 0.96, 0.7), 0.004, 1.1, 0.22)
 		for gi in range(war_gates.size() - 1, -1, -1):
 			var g = war_gates[gi]
 			if str(g.base) != "" and str(g.base) != "all" and not war_bases.any(func(bb): return str(bb.name) == str(g.base) and str(bb.owner) == "player"):
@@ -1458,7 +1469,12 @@ func _on_war_captain_died(_e, base_idx: int) -> void:
 		return
 	var b: Dictionary = war_bases[base_idx]
 	b.captain_node = null
-	b.capture_prog = 0.0
+	b.capture_prog = 0.55
+	# Captain down: an allied squad rushes in to hold the ring so the capture
+	# actually swings instead of resetting while everyone chases the next crowd.
+	if str(b.owner) == "enemy" and not bool(b.is_hq):
+		for k in range(6):
+			_spawn_war_crowd("ally", "ally", b.pos)
 	kills += 3
 	var xr = Game.gain_xp(90.0)
 	xp_gained += int(xr.get("gained", 0))

@@ -318,7 +318,7 @@ func _draw_hud() -> void:
 				var chp: float = clampf(float(cap.hp) / maxf(1.0, float(cap.max_hp)), 0.0, 1.0)
 				canvas.draw_rect(Rect2(pip_x + bi * 15.0, pip_y + 9.0, 12.0 * chp, 2.0), Color(1.0, 0.9, 0.45), true)
 		_text(pip_x + bases.size() * 15.0 + 6.0, 42, "FRONT: %s   ARMY %d   KILLS %d" % [str(battle.get("war_frontline_name")).to_upper(), battle.enemies_alive(), battle.kills], 6, Color(0.82, 0.86, 0.92), f_px)
-		var obj2: String = "TAKE 5 BASES, THEN DEFEAT PRINCIPAL POWERS" if battle.wave_index < 5 else "DEFEAT PRINCIPAL POWERS!"
+		var obj2: String = "DEFEAT PRINCIPAL POWERS!" if bool(battle.hq_unlocked) else "TAKE 5 BASES, THEN DEFEAT PRINCIPAL POWERS"
 		_text(obj_x + 8, 54, "OBJECTIVE: " + obj2, 6, Color(1.0, 0.86, 0.4), f_px)
 	else:
 		_text(obj_x + 8, 43, "WAVE %d/%d   FOES %d   KILLS %d" % [battle.wave_index + 1 if battle.wave_index < battle.wave_count else battle.wave_count, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
