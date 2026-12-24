@@ -1,7 +1,8 @@
 shader_type spatial;
 // HALLS OF POWER - late-90s PS1-style surface shader.
-// Unshaded pass with hand-rolled vertex lighting, affine UV warping, clip-space
-// vertex snapping, 5-bit colour with 4x4 Bayer dithering and exponential-ish fog.
+// Unshaded pass with hand-rolled vertex lighting, optional affine UV warping (off by
+// default: perspective-correct UVs avoid swimming tiles), clip-space vertex snapping,
+// 5-bit colour with 4x4 Bayer dithering and exponential-ish fog.
 render_mode unshaded, cull_back, depth_draw_opaque;
 
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
@@ -12,8 +13,8 @@ uniform vec3 ambient_color : source_color = vec3(0.46, 0.50, 0.58);
 uniform vec3 fog_color : source_color = vec3(0.70, 0.84, 0.92);
 uniform float fog_start = 18.0;
 uniform float fog_end = 58.0;
-uniform float affine = 0.55;
-uniform float snap_grid = 120.0;
+uniform float affine = 0.0;
+uniform float snap_grid = 180.0;
 uniform float flash = 0.0;
 uniform vec3 tint : source_color = vec3(1.0, 1.0, 1.0);
 uniform float emission = 0.0;

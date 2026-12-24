@@ -5,7 +5,7 @@ extends RefCounted
 ## each location has a distinct floor-plan silhouette; all *content* (which territory uses
 ## which layout, waves, leaders) is data-driven in data/territories.json + encounters.json.
 
-const GLOW := {"emission": 0.55, "tex_mix": 0.9, "affine": 0.25}
+const GLOW := {"emission": 0.55, "tex_mix": 0.9, "affine": 0.0}
 const WARM := Color(1.0, 0.94, 0.82)
 const COOL := Color(0.86, 0.93, 1.0)
 const WOODC := Color(0.95, 0.86, 0.72)
@@ -15,11 +15,11 @@ const WAINSCOT := Color(0.56, 0.74, 0.86)
 
 const INTERIOR := {
 	"sun_dir": Vector3(0.34, 0.82, 0.46), "sun_color": Color(1.0, 0.9, 0.72), "ambient_color": Color(0.46, 0.48, 0.58),
-	"fog_color": Color(0.62, 0.72, 0.82), "fog_start": 15.0, "fog_end": 44.0, "affine": 0.6, "snap_grid": 120.0
+	"fog_color": Color(0.62, 0.72, 0.82), "fog_start": 15.0, "fog_end": 44.0, "affine": 0.0, "snap_grid": 180.0
 }
 const OUTDOOR := {
 	"sun_dir": Vector3(0.45, 0.8, 0.4), "sun_color": Color(1.0, 0.95, 0.8), "ambient_color": Color(0.54, 0.6, 0.72),
-	"fog_color": Color(0.72, 0.86, 0.95), "fog_start": 28.0, "fog_end": 100.0, "affine": 0.55, "snap_grid": 120.0
+	"fog_color": Color(0.72, 0.86, 0.95), "fog_start": 28.0, "fog_end": 100.0, "affine": 0.0, "snap_grid": 180.0
 }
 
 
@@ -275,6 +275,10 @@ static func _classroom_wing(c: Ctx) -> void:
 	# ---- hallway shell (x -10..10, z -2..3)
 	c.wall(-10.15, -2, -10.15, 3, 0, H, 0.3, WHITE)
 	c.wall(10.15, -2, 10.15, 3, 0, H, 0.3, WHITE)
+	# close the two seams where the wider hallway sticks out past the classroom's side walls
+	# (without these, x -10.15..-8.1 and 8.1..10.15 at z=-2 led out of bounds)
+	c.wall(-10.15, -2, -8.1, -2, 0, H, 0.26, WHITE)
+	c.wall(8.1, -2, 10.15, -2, 0, H, 0.26, WHITE)
 	# wall between hallway and lobby, opening x -2.4..2.4
 	c.wall(-10.15, 3, -2.4, 3, 0, H, 0.26, WHITE)
 	c.wall(2.4, 3, 10.15, 3, 0, H, 0.26, WHITE)

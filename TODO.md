@@ -56,6 +56,7 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 - [x] Base allies 2 (cap 5), Little Playground waves 2/3 softened, Captain Chad hp 220/dmg 14, XP curve 160 + 170·(L−1), loot chance ×~0.75.
 - [x] Admin reception-counter collision removed after a ranged enemy boxed itself into the U-shape.
 - [x] Ceiling-sky gap fixed in classroom_wing lobby and hallway atrium; all 12 arenas visually QA'd.
+- [x] Public-play regression fixes: sealed both hallway-end wall cracks in Room 1A (plus generic fall/out-of-bounds reset failsafe), disabled affine UV warping (floors no longer swim), softened vertex snapping, added `tests/BoundsTest.tscn` (PASS).
 - [x] Result screen compaction (buttons no longer clipped); first-chapter false overlay removed.
 - [x] Deterministic asset rebuild verified: `tools/build_assets.sh` exit 0 and every asset hash unchanged.
 - [x] `README.md`, `DEVELOPMENT.md`, `TODO.md`, `docs/ARCHITECTURE.md`, `docs/ASSET_PIPELINE.md`, `run.sh`, `tools/build_assets.sh`, `.gitignore`, `.gdignore` files.

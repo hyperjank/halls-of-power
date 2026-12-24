@@ -214,6 +214,15 @@ func _physics_process(delta: float) -> void:
 	battle_time += delta
 	elapsed += delta
 	_update_camera_shake(delta)
+	# safety net: if the player somehow falls out of the world or leaves the arena, put them back
+	if player != null and is_instance_valid(player) and not player.dead:
+		var pp: Vector3 = player.global_position
+		if pp.y < -3.0 or not arena_bounds.grow(1.5).has_point(Vector2(pp.x, pp.z)):
+			var ps: Vector3 = arena_info.get("player_spawn", Vector3.ZERO)
+			player.global_position = Vector3(ps.x, 0.06, ps.z)
+			player.velocity = Vector3.ZERO
+			if hud != null:
+				hud.show_banner("WATCH YOUR STEP", "Back on your feet — stay inside the school", 1.8, Color(0.55, 0.9, 1.0))
 	# zones & combo expiry
 	if not danger_zones.is_empty():
 		var kept: Array = []

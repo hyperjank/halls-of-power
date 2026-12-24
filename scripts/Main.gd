@@ -190,7 +190,7 @@ func _build_title_diorama() -> Node3D:
 	glow.add_box(Vector3(13.7, 2.7, -3.6), Vector3(1.9, 1.8, 0.1), Color(0.78, 0.92, 1.0), 1.0)
 	# door on the far left as a bright rectangle
 	glow.add_box(Vector3(1.1, 1.15, -3.6), Vector3(1.3, 2.3, 0.1), Color(1.0, 0.86, 0.55), 1.0)
-	w.add_child(glow.commit("window_pane", {"emission": 0.55, "affine": 0.3}))
+	w.add_child(glow.commit("window_pane", {"emission": 0.55, "affine": 0.0}))
 	var trim := GeoBuilder.new()
 	var fc := Color(0.95, 0.94, 0.9)
 	for wx in [11.4, 13.7]:

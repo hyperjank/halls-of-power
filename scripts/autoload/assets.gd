@@ -32,8 +32,8 @@ const DEFAULTS := {
 	"fog_color": Color(0.70, 0.84, 0.92),
 	"fog_start": 20.0,
 	"fog_end": 64.0,
-	"affine": 0.55,
-	"snap_grid": 120.0,
+	"affine": 0.0,
+	"snap_grid": 180.0,
 	"quantize_levels": 28.0,
 	"dither_strength": 0.85
 }
