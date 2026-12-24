@@ -75,7 +75,7 @@ static func label_wrapped(text: String, size: int = 9, color: Color = MUTED, fon
 static func button(text: String, accent: Color = GOLD, filled: bool = false, min_size: Vector2 = Vector2(0, 24), font_size: int = 11) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size = min_size
 	b.add_theme_font_override("font", Assets.font("ui_bold"))
@@ -96,7 +96,7 @@ static func button(text: String, accent: Color = GOLD, filled: bool = false, min
 		b.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
 	b.add_theme_color_override("font_disabled_color", Color(0.42, 0.47, 0.58, 1.0))
 	b.add_theme_stylebox_override("disabled", sb(Color(0.07, 0.09, 0.14, 0.9), Color(0.22, 0.26, 0.36, 0.9), 1, 4))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("focus", sb(Color(0.18, 0.22, 0.32, 0.98), Color(1.0, 0.92, 0.55, 1.0), 2, 4))
 	b.mouse_entered.connect(func(): if not b.disabled: Audio.play_ui_hover())
 	b.pressed.connect(func(): Audio.play_ui_click())
 	return b

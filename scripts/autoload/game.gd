@@ -27,6 +27,59 @@ var last_save_ok: bool = false
 func _ready() -> void:
 	if state.is_empty():
 		state = _default_state()
+	_install_gamepad_bindings()
+
+
+func _bind_joy_button(action: String, button: int) -> void:
+	if not InputMap.has_action(action):
+		return
+	for e in InputMap.action_get_events(action):
+		if e is InputEventJoypadButton and int(e.button_index) == button:
+			return
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = button
+	ev.device = -1
+	InputMap.action_add_event(action, ev)
+
+
+func _bind_joy_axis(action: String, axis: int, value: float) -> void:
+	if not InputMap.has_action(action):
+		return
+	for e in InputMap.action_get_events(action):
+		if e is InputEventJoypadMotion and int(e.axis) == axis and absf(float(e.axis_value) - value) < 0.01:
+			return
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = axis
+	ev.axis_value = value
+	ev.device = -1
+	InputMap.action_add_event(action, ev)
+
+
+func _install_gamepad_bindings() -> void:
+	# Steam Deck / Xbox-style layout. Keyboard + mouse bindings stay untouched.
+	_bind_joy_button("attack", JOY_BUTTON_A)
+	_bind_joy_button("heavy_attack", JOY_BUTTON_X)
+	_bind_joy_button("special_attack", JOY_BUTTON_Y)
+	_bind_joy_button("dash", JOY_BUTTON_B)
+	_bind_joy_button("heal", JOY_BUTTON_LEFT_SHOULDER)
+	_bind_joy_button("interact", JOY_BUTTON_RIGHT_SHOULDER)
+	_bind_joy_button("pause_menu", JOY_BUTTON_START)
+	_bind_joy_button("inventory", JOY_BUTTON_BACK)
+	_bind_joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
+	_bind_joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
+	_bind_joy_axis("move_forward", JOY_AXIS_LEFT_Y, -1.0)
+	_bind_joy_axis("move_back", JOY_AXIS_LEFT_Y, 1.0)
+	# menu navigation (Godot's built-in ui_* actions)
+	_bind_joy_button("ui_accept", JOY_BUTTON_A)
+	_bind_joy_button("ui_cancel", JOY_BUTTON_B)
+	_bind_joy_button("ui_up", JOY_BUTTON_DPAD_UP)
+	_bind_joy_button("ui_down", JOY_BUTTON_DPAD_DOWN)
+	_bind_joy_button("ui_left", JOY_BUTTON_DPAD_LEFT)
+	_bind_joy_button("ui_right", JOY_BUTTON_DPAD_RIGHT)
+	_bind_joy_axis("ui_up", JOY_AXIS_LEFT_Y, -1.0)
+	_bind_joy_axis("ui_down", JOY_AXIS_LEFT_Y, 1.0)
+	_bind_joy_axis("ui_left", JOY_AXIS_LEFT_X, -1.0)
+	_bind_joy_axis("ui_right", JOY_AXIS_LEFT_X, 1.0)
 
 
 func _default_state() -> Dictionary:

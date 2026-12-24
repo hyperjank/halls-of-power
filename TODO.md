@@ -65,6 +65,8 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 
 ## Done (verified)
 
+- [x] **v1.4.1 Steam Deck:** native gamepad bindings (A/X/Y/B, LB/RB, start/back, left stick, right-stick camera, D-pad/left-stick UI focus + A/B); UIKit buttons focusable with focus ring + auto-focus first button; auto-fullscreen on Steam Deck / `--fullscreen` / F11 / Alt+Enter; launcher passes `--fullscreen`; `DeckTest` PASS.
+
 - [x] **v1.4.0 scale/depth/integrity:** `tools/validate_content.py` CI gate (all model/prop/texture/audio/trait/layout/encounter refs resolve); horde growth + 64-cap streaming spawns + scatter (finale 131 kills, ~60 active peak, 121 s game/59 s real at 2×); campus_showdown scaled 1.4×; weapon traits on all 12 bases + Bleed/Slow/Exposed enemy statuses with UI trait display; `CombatMechanicsTest` status checks PASS.
 
 - [x] **v1.3.0 combat character & rebalance:** poise thresholds so light jabs can't cancel windups; max 3 melee attack tokens; Prefect frontal guard (22%, heavy/3-chip break) with HUD pip; leader enrage at 22% HP; bouncy non-leader dodgeballs from level 10; HUD `!` windup markers; player scaling/damage/special/HP/heal reduced and enemy quadratic HP/damage scaling raised; Prefect waves capped with monitor reinforcements; mid-boss HP/damage eased after tuning; `CombatMechanicsTest` PASS; full `CampaignTest` `/tmp/campaign17.log` 12/12, 0 defeats, 411 s at 2×, zero errors (battles 23–46 s).

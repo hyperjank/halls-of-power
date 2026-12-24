@@ -200,6 +200,14 @@ if [ ! -f "$HOP_DIR/$BIN" ]; then
   fail "No game installed and the update could not be downloaded. Connect to the internet and try again."
 fi
 chmod +x "$HOP_DIR/$BIN" 2>/dev/null || true
+# Steam Deck / SteamOS runs a 1280x800 panel: launch fullscreen automatically.
+if [ "${SteamDeck:-0}" = "1" ] || [ "${HOP_FULLSCREEN:-0}" = "1" ] || \
+   grep -qiE 'jupiter|galileo|steam deck' /sys/class/dmi/id/product_name /sys/class/dmi/id/board_name 2>/dev/null; then
+  case " ${PLAY_ARGS[*]-} " in
+    *" --fullscreen "*) ;;
+    *) PLAY_ARGS+=("--fullscreen") ;;
+  esac
+fi
 say "Launching HALLS OF POWER ${installed_version:-unknown}…"
 log "exec $HOP_DIR/$BIN ${PLAY_ARGS[*]:-}"
 cd "$HOP_DIR" || fail "cannot cd to $HOP_DIR"

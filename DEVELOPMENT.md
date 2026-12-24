@@ -183,6 +183,17 @@ Playtest feedback: "player character is OP and combat needs more character."
 - **CI validator fix:** `validate_content.py` now only checks `.godot/imported` remap destinations when `.godot/imported` exists (CI runs the gate before the first import; `.import` files and paths are still checked).
 - **Deliberately left for the next depth pass:** campus-wide upgrades shop (6 paid school upgrades), new support/AoE enemy archetypes, crew bonds, destructible props/side objectives, navmesh routing for stairwells/upper floors. The scale, build-depth and integrity pillars are in; these are the next "neat experiment → people's game" investments.
 
+## v1.4.1 Steam Deck controls & fullscreen hotfix
+
+Playtest feedback on Steam Deck: no controls, no fullscreen.
+
+- **Gamepad bindings** (`Game._install_gamepad_bindings` in the autoload): adds JOY_BUTTON A/X/Y/B to `attack`/`heavy_attack`/`special_attack`/`dash`, LEFT_SHOULDER → `heal`, RIGHT_SHOULDER → `interact`, START → `pause_menu`, BACK → `inventory`; left stick axes to `move_left/right/forward/back`; D-pad + left stick to `ui_up/down/left/right`, A/B to `ui_accept/ui_cancel`. Existing keyboard/mouse bindings are untouched.
+- **Camera:** `Player._physics_process` now polls the active joypad's right stick (`JOY_AXIS_RIGHT_X/Y`, deadzone 0.18) to orbit/pitch the camera while not on autopilot; `Player._unhandled_input` still handles mouse.
+- **Menus:** `UIKit.button` previously set `focus_mode = FOCUS_NONE` with an empty focus style — that was the root reason menus were unreachable from a controller. Now `FOCUS_ALL` with a gold 2 px focus style. `Main._process` auto-focuses the first visible enabled button on the active UI root whenever `_last_input_gamepad` is true and focus is empty; `_active_ui_root()` covers title, strategy, result, ending, inventory, crew and pause. `Main._input` detects gamepad vs key/mouse input; START toggles pause; B closes inventory/crew/pause; BACK opens inventory in strategy/battle.
+- **Fullscreen:** `Main._parse_args` accepts `--fullscreen`; `_is_steam_deck()` checks `SteamDeck`/`STEAM_DECK` env and DMI `product_name`/`board_name`/`sys_vendor` for `jupiter|galileo|steam deck|valve`; `_ready` calls `_apply_fullscreen()` with `DisplayServer.WINDOW_MODE_FULLSCREEN` when detected / forced / `HOP_FULLSCREEN=1`; F11 and Alt+Enter call `_toggle_fullscreen()`. `HOP_Launcher.sh` appends `--fullscreen` on Deck/DMI. Project stretch is 640×360 `viewport` with aspect `keep`, so 1280×800 letterboxes cleanly.
+- **Verification (`tests/DeckTest.tscn`):** `DECK bindings attack_A=true heavy_X=true special_Y=true dash_B=true heal_LB=true interact_RB=true move_axis=true ui_accept_A=true`; `DECK title_focus=true text='NEW CAMPAIGN'`; fullscreen toggle `before=0 after=3 changed=true` then restored. `HOP_DISPLAY fullscreen=1 mode=3` logged on `--fullscreen` via DeckTest. Launcher `bash -n` passes. No exhaustive gameplay runs (per Bob's direction).
+- **README/launcher:** Steam Input instruction added (set layout to Gamepad), F11/Alt+Enter fullscreen, gamepad mapping row in controls table.
+
 ## How to run & test
 
 See `README.md` (run, controls, layout, test commands) and `docs/ASSET_PIPELINE.md` (how to rebuild/extend assets).

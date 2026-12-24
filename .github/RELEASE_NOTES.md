@@ -2,6 +2,14 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's fixed in v1.4.1 (Steam Deck controls + fullscreen)
+
+- **Gamepad controls (Steam Deck / Xbox layout):** left stick moves relative to the camera, right stick orbits/pitches the camera; **A** light attack, **X** heavy, **Y** Hall Storm, **B** dash, **LB** snack, **RB** interact/collect, **Start** pause, **Back/View** gear. Bindings are installed at startup on top of the existing keyboard + mouse map, so both work at once.
+- **Menus are gamepad-navigable:** all UIKit buttons now accept focus with a visible gold focus ring; D-pad or left stick moves between buttons, **A** activates, **B** closes Inventory / Crew / Pause, **Start** resumes from pause or opens it in battle. When a gamepad is connected (or the first pad input arrives) the first button on the active screen is focused automatically — Title starts focused on **NEW CAMPAIGN** / **CONTINUE**.
+- **Fullscreen on Steam Deck:** the game auto-detects Steam Deck hardware (`SteamDeck` env / DMI `Jupiter`/`Galileo`/`Valve`) and starts fullscreen at 1280×800 (640×360 viewport letterboxed with aspect kept). `HOP_Launcher.sh` also passes `--fullscreen` on Deck. Manual toggle: **F11** or **Alt+Enter** at any time; force with `--fullscreen` or `HOP_FULLSCREEN=1` on any Linux box.
+- **Steam Input note:** when adding the launcher as a Non-Steam Game, set the controller layout to **Gamepad** (Steam button → Controller Settings → Layout) so the native gamepad map receives stick/button input; or keep the default trackpad-mouse layout and play keyboard/mouse-style.
+- **Verified:** `tests/DeckTest.tscn` — all gamepad bindings present (`attack=A`, `heavy=X`, `special=Y`, `dash=B`, `heal=LB`, `interact=RB`, `move_axis=true`, `ui_accept=A`), title autofocus `NEW CAMPAIGN`, fullscreen toggle `0 → 3` and restored. Launcher passes `bash -n` and the release artifacts rebuild on CI.
+
 ### What's new in v1.4.0 (Steam Deck, auto-updating launcher, scale, weapon depth)
 
 - **Steam Deck / Linux build:** new Godot 4.8 Linux x86_64 export preset (`HALLS_OF_POWER.x86_64`, single-file embedded PCK) built automatically in the same CI job. Release asset: **`HALLS_OF_POWER_linux.zip`** (75 MB). Runs on SteamOS Desktop Mode (GL Compatibility renderer, 1280×720 window inside the Deck's 1280×800 screen). Keyboard + mouse are the native controls; on Deck use the built-in trackpads/touchscreen or a Bluetooth keyboard/mouse, and add the launcher as a Non-Steam Game for Gaming Mode.

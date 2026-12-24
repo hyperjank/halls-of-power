@@ -39,11 +39,18 @@ var dev_screen: String = ""
 var dev_autostart: bool = false
 var dev_shot_name: String = ""
 var dev_shot_delay: float = 1.8
+var _force_fullscreen: bool = false
+var _last_input_gamepad: bool = false
+var _gamepad_focus_t: float = 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_parse_args()
+	_last_input_gamepad = Input.get_connected_joypads().size() > 0
+	if _force_fullscreen or _is_steam_deck() or OS.get_environment("HOP_FULLSCREEN") == "1":
+		_force_fullscreen = true
+		call_deferred("_apply_fullscreen")
 	_build_world()
 	_build_ui()
 	show_title()
@@ -79,6 +86,68 @@ func _parse_args() -> void:
 			dev_shot_name = a.split("=", true, 1)[1]
 		elif a.begins_with("--dev-delay="):
 			dev_shot_delay = float(a.split("=", true, 1)[1])
+		elif a == "--fullscreen":
+			_force_fullscreen = true
+
+
+func _is_steam_deck() -> bool:
+	if OS.get_environment("SteamDeck") == "1" or OS.get_environment("STEAM_DECK") == "1":
+		return true
+	for path in ["/sys/class/dmi/id/product_name", "/sys/class/dmi/id/board_name", "/sys/class/dmi/id/sys_vendor"]:
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f != null:
+			var txt: String = f.get_as_text().strip_edges().to_lower()
+			f.close()
+			if txt.find("jupiter") >= 0 or txt.find("galileo") >= 0 or txt.find("steam deck") >= 0 or txt.find("valve") >= 0:
+				return true
+	return false
+
+
+func _apply_fullscreen() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	print("HOP_DISPLAY fullscreen=1 mode=", DisplayServer.window_get_mode(), " size=", DisplayServer.window_get_size())
+
+
+func _toggle_fullscreen() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	print("HOP_DISPLAY fullscreen=", 1 if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else 0, " size=", DisplayServer.window_get_size())
+
+
+func _active_ui_root() -> Control:
+	if current_overlay == "inventory":
+		return inventory_ui
+	if current_overlay == "crew":
+		return crew_ui
+	if current_overlay == "pause":
+		return pause_menu
+	if current_overlay == "result":
+		return result_screen
+	if screen == "ending":
+		return ending_screen
+	if screen == "title":
+		return title_screen
+	if screen == "strategy":
+		return strategy_screen
+	return null
+
+
+func _focus_first_button(node: Node) -> bool:
+	if node == null or not is_instance_valid(node):
+		return false
+	if node is Control and not (node as Control).is_visible_in_tree():
+		return false
+	for c in node.get_children():
+		if c is BaseButton:
+			var b: BaseButton = c as BaseButton
+			if b.is_visible_in_tree() and not b.disabled and b.focus_mode != Control.FOCUS_NONE:
+				b.grab_focus()
+				return true
+		if _focus_first_button(c):
+			return true
+	return false
 
 
 func _build_world() -> void:
@@ -615,6 +684,30 @@ func _force_close_overlays() -> void:
 
 # ------------------------------------------------------------------ input & frame loop
 func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		_last_input_gamepad = true
+	elif event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion:
+		_last_input_gamepad = false
+	# fullscreen toggle: F11 or Alt+Enter
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_F11 or (event.alt_pressed and (event.keycode == KEY_ENTER or event.physical_keycode == KEY_ENTER)):
+			_toggle_fullscreen()
+			get_viewport().set_input_as_handled()
+			return
+	# gamepad: Start toggles pause, B closes the active menu overlay
+	if event is InputEventJoypadButton and event.pressed and not event.echo:
+		if event.button_index == JOY_BUTTON_START:
+			_handle_escape_key()
+			get_viewport().set_input_as_handled()
+			return
+		if event.button_index == JOY_BUTTON_B and current_overlay in ["inventory", "crew", "pause"]:
+			_handle_escape_key()
+			get_viewport().set_input_as_handled()
+			return
+		if event.button_index == JOY_BUTTON_BACK and current_overlay == "" and (screen == "strategy" or screen == "battle"):
+			_handle_inventory_key()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.is_action_pressed("inventory"):
 			_handle_inventory_key()
@@ -679,6 +772,14 @@ func _process(delta: float) -> void:
 			if fmod(_title_anim_t, 2.8) < delta * 1.5:
 				_title_combo = (_title_combo + 1) % 3
 				title_player.play_attack(_title_combo, 0.55)
+	if _last_input_gamepad:
+		_gamepad_focus_t -= delta
+		var fo: Control = get_viewport().gui_get_focus_owner()
+		if _gamepad_focus_t <= 0.0 and (fo == null or not is_instance_valid(fo) or not fo.is_visible_in_tree()):
+			_gamepad_focus_t = 0.15
+			var root: Control = _active_ui_root()
+			if root != null:
+				_focus_first_button(root)
 
 
 func save_manual_screenshot() -> void:

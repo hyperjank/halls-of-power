@@ -117,6 +117,12 @@ func _update_camera(_delta: float) -> void:
 	cam_arm.spring_length = cam_dist
 
 
+func _active_joypad() -> int:
+	for id in Input.get_connected_joypads():
+		return int(id)
+	return -1
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if dead or battle == null or not battle.allow_player_camera():
 		return
@@ -162,6 +168,17 @@ func _physics_process(delta: float) -> void:
 	# HYPE slowly regenerates; hits and kills refill it much faster.
 	if atk_state != Atk.SPECIAL:
 		hype = minf(float(stats.hype_max), hype + float(stats.hype_regen) * 0.55 * delta)
+
+	# gamepad camera: right stick orbits, with a small deadzone
+	if not autoplay:
+		var joy_id: int = _active_joypad()
+		if joy_id >= 0:
+			var jx: float = Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_X)
+			var jy: float = Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_Y)
+			if absf(jx) > 0.18:
+				cam_yaw -= jx * 2.7 * delta
+			if absf(jy) > 0.18:
+				cam_pitch = clampf(cam_pitch + jy * 1.7 * delta, 0.06, 0.62)
 
 	# ---- gather inputs
 	var move_dir := Vector3.ZERO
