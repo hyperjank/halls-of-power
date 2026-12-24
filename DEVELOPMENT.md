@@ -148,6 +148,26 @@ Second round of friend feedback and what changed:
 - **Why CrewLineup missed it:** it built `CharacterModel`s directly with `GameData` model names, bypassing `Ally.setup_ally`/`Actor.setup_actor`. The new test goes through the real battle spawn path.
 - **Full campaign rerun (`/tmp/campaign8.log`):** **PASS, 0 defeats** — all 12 territories in 370 s real at 2× speed, final level 16 (2188/2710 XP), 106 bagged items, ending card shown, zero script errors. Little Playground (the failing level in the broken build) passed first try in 32 s, including the new whole-school finale `campus_showdown` on the final Auditorium battle (28 s).
 
+## v1.3.0 combat character & rebalance
+
+Playtest feedback: "player character is OP and combat needs more character."
+
+**Systems added**
+- **Poise instead of hit-stun lock:** light jabs now pass 0.06 stun; enemy interrupt thresholds are 0.18 (monitor), 0.22 (elite), 0.24 (bruiser), 0.40 (leader). The third light passes 0.22, heavy 0.45, Hall Storm 0.26. Previously light jabs (0.16) beat the 0.11/0.22 thresholds, so every windup was cancelled by mashing light attack. Now combo finishers stagger monitors only, heavies/specials crack Bully/Prefect poise, and only a heavy interrupts a leader windup.
+- **Attack tokens:** `BattleController.request_attack_token` grants at most 3 melee windups at once; enemies release on recover/cancel/death/ability start and invalid spots are purged. Ranged and leader abilities still act independently.
+- **Prefect guard:** `role == elite` blocks frontal hits for 22% with no stagger while `guard_broken_t <= 0`; `guard_break >= 0.3` opens it for 2.8 s, and blocked hits add 0.12 `guard_chip` (decays 0.10/s) so 3 sustained hits also break it. Popups `GUARD`/`GUARD BREAK!`; HUD blue pip; autopilot uses heavy on guarding elites.
+- **Leader enrage:** below 22% HP leaders gain +10% speed, cooldown ×0.85, ability_cd ×0.80, windup ×0.94, with roar, rings, `ENRAGED!` popup and HUD feed line. Summon at half HP unchanged.
+- **Bouncing dodgeballs:** from level 10, non-leader dodgeballers' projectiles reflect once off world geometry (`bounces_left`); leader volleys stay direct.
+- **HUD alerts:** full-HP enemies are not skipped when winding up; yellow `!` above winding enemies and a blue pip for guarded Prefects.
+- **Autopilot:** heals earlier (58%/72%), dashes out at <42% HP with ≥2 nearby, and treats guarding elites as heavy-attack targets.
+
+**Balance tuning trail**
+- Initial v1.3 (linear scaling hp 0.35/lvl, damage 0.20/lvl; max HP 60+10+6; special 75/0.68; heal 30%) failed early: 3 straight Little Playground defeats, then a Library fail (4 Prefects + guard + bouncy balls).
+- Final shape: enemy HP `base × (1 + 0.20x + 0.012x²)`, damage `base × (1 + 0.12x + 0.007x²)`; player max HP `70 + 11.5x + 7·grit`, might coefficient 0.048, light 0.95/1.02/1.28, heavy 1.95, Hall Storm 0.82×3 for 60 HYPE, snack 35%, HYPE 3.4/hit & 7.2/kill. Prefect counts capped at 3 per wave (2 on boss waves) from Library on with extra Hall Monitors keeping the headcount; `captain_chad` 190 HP / 12 dmg / 3.3 speed / 6.8 cd; `lunch_lady_hilda` 310 HP / 16 dmg / 6.4 ability cd; `admin_admin` 430/18/6.0; `doctor_detention` 450/19/6.0; `dean_discipline` 540/21/5.8; `vice_principal_vex` 600/22/5.4; `principal_powers` 760/23/5.0. Bounce threshold moved 7→10 so Library/Computer Lab are fair.
+- **Final campaign (`/tmp/campaign17.log`):** 12/12, **0 defeats**, 411 s real at 2×, final level 16 (1289/2710 XP), 105 items, ending shown, zero script errors. Battle times: rm101 22 s, east_hall 18 s, little_yard 23 s, cafeteria 30 s, art_room 40 s, gym 39 s, library 34 s, computer_lab 30 s, science_lab 37 s, big_yard 40 s, admin 35 s, auditorium 46 s — previous v1.2.1 run averaged ~30 s with light-stun-lock; now mid/late fights run 34–46 s and demand heavies, guard breaks, dodge/telegraph avoidance. Several intermediate tuning runs (`campaign10–16`) failed at little_yard/library/computer_lab before this shape converged.
+- **Tests:** `tests/CombatMechanicsTest.tscn` PASS — tokens `[true,true,true]` + 4th blocked + release; guard `blocked_dmg=22.0 blocked_no_stun=true heavy_dmg=100.0 guard_broken_t=2.80`; guard chip opens on hit 3; monitor light keeps windup, heavy interrupts; leader special keeps windup, heavy interrupts; enrage `speed 3.0→3.3, ability_cd 6.0→4.8`; bounce alive with 1 bounce used. `FeatureTest` PASS. `BattleTest` on Room 1A captured fresh `combat_v13_boss.png` showing the boss enrage callout and windup marker.
+- **Noted:** autopilot still clears 12/12 with zero defeats after tuning; if a skilled human still finds it easy, the next data-side lever is raising the damage coefficient or `MAX_MELEE_ATTACKERS` rather than adding more stun-lock.
+
 ## How to run & test
 
 See `README.md` (run, controls, layout, test commands) and `docs/ASSET_PIPELINE.md` (how to rebuild/extend assets).

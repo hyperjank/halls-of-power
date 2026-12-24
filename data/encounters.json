@@ -135,7 +135,7 @@
           },
           {
             "arch": "dodgeballer",
-            "count": 2
+            "count": 1
           }
         ],
         "leader": "captain_chad",
@@ -317,7 +317,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 4
+            "count": 3
           },
           {
             "arch": "dodgeballer",
@@ -326,6 +326,10 @@
           {
             "arch": "bully",
             "count": 1
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
           }
         ]
       },
@@ -334,7 +338,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 4
+            "count": 3
           },
           {
             "arch": "dodgeballer",
@@ -342,6 +346,10 @@
           },
           {
             "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
             "count": 2
           }
         ]
@@ -351,11 +359,15 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 3
+            "count": 2
           },
           {
             "arch": "dodgeballer",
             "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
           }
         ],
         "leader": "the_bookworm",
@@ -373,7 +385,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 4
+            "count": 3
           },
           {
             "arch": "dodgeballer",
@@ -382,6 +394,10 @@
           {
             "arch": "bully",
             "count": 1
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
           }
         ]
       },
@@ -390,7 +406,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 5
+            "count": 3
           },
           {
             "arch": "bully",
@@ -399,6 +415,10 @@
           {
             "arch": "dodgeballer",
             "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
           }
         ]
       },
@@ -407,11 +427,15 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 3
+            "count": 2
           },
           {
             "arch": "dodgeballer",
             "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
           }
         ],
         "leader": "admin_admin",
@@ -429,7 +453,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 4
+            "count": 3
           },
           {
             "arch": "dodgeballer",
@@ -438,6 +462,10 @@
           {
             "arch": "bully",
             "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
           }
         ]
       },
@@ -446,7 +474,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 5
+            "count": 3
           },
           {
             "arch": "bully",
@@ -454,6 +482,10 @@
           },
           {
             "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
             "count": 4
           }
         ]
@@ -463,7 +495,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 3
+            "count": 2
           },
           {
             "arch": "dodgeballer",
@@ -471,6 +503,10 @@
           },
           {
             "arch": "bully",
+            "count": 2
+          },
+          {
+            "arch": "hall_monitor",
             "count": 2
           }
         ],
@@ -489,11 +525,11 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 5
+            "count": 3
           },
           {
             "arch": "hall_monitor",
-            "count": 5
+            "count": 9
           },
           {
             "arch": "dodgeballer",
@@ -506,7 +542,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 5
+            "count": 3
           },
           {
             "arch": "bully",
@@ -514,6 +550,10 @@
           },
           {
             "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
             "count": 4
           }
         ]
@@ -523,11 +563,15 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 4
+            "count": 2
           },
           {
             "arch": "bully",
             "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
           }
         ],
         "leader": "vice_principal_vex",
@@ -545,7 +589,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 5
+            "count": 3
           },
           {
             "arch": "dodgeballer",
@@ -554,6 +598,10 @@
           {
             "arch": "bully",
             "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
           }
         ]
       },
@@ -562,7 +610,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 5
+            "count": 3
           },
           {
             "arch": "bully",
@@ -570,6 +618,10 @@
           },
           {
             "arch": "dodgeballer",
+            "count": 4
+          },
+          {
+            "arch": "hall_monitor",
             "count": 4
           }
         ]
@@ -579,11 +631,15 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 3
+            "count": 2
           },
           {
             "arch": "dodgeballer",
             "count": 3
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 2
           }
         ],
         "leader": "dean_discipline",
@@ -601,7 +657,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 5
+            "count": 3
           },
           {
             "arch": "dodgeballer",
@@ -610,6 +666,10 @@
           {
             "arch": "bully",
             "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
           }
         ]
       },
@@ -618,7 +678,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 5
+            "count": 3
           },
           {
             "arch": "bully",
@@ -630,7 +690,7 @@
           },
           {
             "arch": "hall_monitor",
-            "count": 4
+            "count": 8
           }
         ]
       },
@@ -639,7 +699,7 @@
         "spawns": [
           {
             "arch": "prefect",
-            "count": 4
+            "count": 2
           },
           {
             "arch": "bully",
@@ -648,6 +708,10 @@
           {
             "arch": "dodgeballer",
             "count": 2
+          },
+          {
+            "arch": "hall_monitor",
+            "count": 4
           }
         ],
         "leader": "principal_powers",

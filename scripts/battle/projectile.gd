@@ -10,10 +10,12 @@ var life: float = 3.0
 var team: String = "enemy"
 var hit_radius: float = 0.55
 var visual: Node3D
+var bounces_left: int = 0
 
 
-func setup(p_battle, start_pos: Vector3, target_pos: Vector3, speed: float, p_damage: float, p_life: float = 3.0, p_team: String = "enemy") -> void:
+func setup(p_battle, start_pos: Vector3, target_pos: Vector3, speed: float, p_damage: float, p_life: float = 3.0, p_team: String = "enemy", p_bounces: int = 0) -> void:
 	battle = p_battle
+	bounces_left = p_bounces
 	team = p_team
 	damage = p_damage
 	life = p_life
@@ -46,6 +48,13 @@ func _physics_process(delta: float) -> void:
 		if not hit.is_empty():
 			Fx.hit(battle, hit.get("position", prev), Color(1.0, 0.6, 0.42), false)
 			Audio.sfx("bounce", 1.0 + randf_range(-0.1, 0.1), -6.0)
+			if bounces_left > 0:
+				bounces_left -= 1
+				var nrm: Vector3 = hit.get("normal", Vector3.UP)
+				vel = vel.bounce(nrm) * 0.94
+				global_position = Vector3(hit.get("position", prev)) + nrm * 0.14
+				life = maxf(life, 1.1)
+				return
 			queue_free()
 			return
 	global_position = prev + step

@@ -1,6 +1,6 @@
 # HALLS OF POWER
 
-A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.2.1** — see [What's new](.github/RELEASE_NOTES.md).
+A late-1990s PlayStation-styled 3D action RPG / campus-conquest game built with **Godot 4.8** (GL Compatibility renderer). Current release: **v1.3.0** — see [What's new](.github/RELEASE_NOTES.md).
 
 You are the new kid at Pinecrest Middle School. You have no friends, no status, and a locker with a shelf — but you do have a meterstick. Fight through classrooms, hallways, the cafeteria, the gym, the library, the labs, the yard and the front office; collect loot, build a character, recruit classmates, defeat twelve named schoolyard bosses and take the whole campus one hallway at a time.
 
@@ -36,10 +36,10 @@ The build is produced by `.github/workflows/macos-release.yml` on every `v*` tag
 | `WASD` | Move (camera-relative) |
 | Mouse | Orbit camera; wheel zooms |
 | `LMB` | Light attack — chain three swings |
-| `RMB` | Heavy 360° crowd-breaker (staggers enemies) |
-| `Q` | **HALL STORM** special — costs HYPE (default 50) |
+| `RMB` | Heavy 360° crowd-breaker — staggers elites/bruisers and interrupts leader windups |
+| `Q` | **HALL STORM** special — costs HYPE (default 60; breaks Prefect guards) |
 | `Space` | Dash with brief invulnerability |
-| `R` | Eat a snack — heals 36% max HP (1 per battle, +1 with cafeteria) |
+| `R` | Eat a snack — heals 35% max HP (1 per battle, +1 with cafeteria) |
 | `E` | Pick up nearby loot (walk over items/money to auto-collect) |
 | `Tab` / `I` | Gear, backpack, training and attribute points (pauses a battle) |
 | `C` | The Crew — companions, perks, gifted gear and active roster |
@@ -52,12 +52,13 @@ Campaign map: click a territory node to inspect it, double-click or press **DEPL
 
 - **Tactical combat (Dynasty Warriors-flavoured):** third-person camera, three-hit light combo, 360° heavy attack, HYPE special, dash, hitstop, knockback, hit flashes, combo counter, crowd-control and wave-based fights against up to ~20 active enemies per wave.
 - **Whole-school finale:** the Auditorium territory is a 57 × 42 m connected campus — courtyard + exterior stairwell, locker hallway, classroom/arts wing, gymnasium + aux gym, stage auditorium and cafeteria — with zone floors, roofs, banners, props and 23 spawn points.
-- **Enemies & leaders:** four archetypes — Hall Monitor (melee), Playground Bully (slow bruiser), Dodgeball Sniper (kiting ranged) and Honor Prefect (elite double-striker) — plus twelve named leaders with telegraphed **ground slam**, **charge lane** and **dodgeball volley** abilities and half-health reinforcements.
+- **Combat poise & pacing:** light jabs no longer interrupt enemy windups — the combo finisher staggers Hall Monitors, heavies/specials crack Bully/Prefect poise, and only a heavy interrupts a leader's windup. At most three melee enemies commit to a windup at once (others circle), HUD `!` markers warn of incoming swings, and Prefects carry a blue guard pip. Player numbers were pulled down across HP, weapon scaling, combo/heavy damage, Hall Storm (cost 60, 3×0.82) and snack healing (35%); enemy HP/damage scaling was raised to compensate.
+- **Enemies & leaders:** four archetypes — Hall Monitor (melee), Playground Bully (slow bruiser), Dodgeball Sniper (kiting ranged; from level 10 its throws bounce once off walls) and Honor Prefect (elite double-striker that **guards frontal light attacks** for 22% damage — a heavy/Hall Storm, three sustained blocked hits, or a flank breaks the guard) — plus twelve named leaders with telegraphed **ground slam**, **charge lane** and **dodgeball volley** abilities, half-health reinforcements and a **22%-HP enrage phase** (faster, shorter cooldowns).
 - **The Crew:** six named classmates — each with a unique character model, personality, quote, passive squad perk and a giftable gear slot. Open **THE CREW** from the campaign sidebar or with `C`; activate up to five, and extra squad slots fill with walk-ons. Companions follow you, fight, go down briefly and get back up. New classmates unlock by capturing Little Playground, the Gym, the Art Room and the Computer Lab.
 - **Progression (Diablo/Borderlands-flavoured):** levels, four allocatable attributes, 32 equipment bases across four slots (12 weapon models), five rarities, fifteen affixes, rarity/affix name generation, item power comparison, loot beams, money, a scaling Mystery Locker and a legendary Golden Hall Pass.
 - **Inventory & economy tools:** **EQUIP BEST** (one click upgrades every slot to your strongest piece), **SELL JUNK** (clears every spare weaker than what you wear, keeping real sidegrades and upgrades), **TRAIN +1** (spend lunch money to permanently add 8% to every stat on an item, five times) and a scrollable item inspector so long names and perk lists never push buttons off-screen.
 - **Strategic campaign (Total War-lite):** twelve territories across four chapters, four factions, an illustrated campus map with adjacency + requirement gating, per-territory rewards and permanent bonuses that change tactical stats (more snacks, allies, XP, loot luck, special power, move speed, crit, armor and more).
-- **Presentation:** all-procedural PS1 look — low-poly vertex-coloured character kits assembled and animated procedurally, a custom unshaded shader with hand-rolled vertex lighting, perspective-correct UVs (affine swimming disabled after playtest feedback), softened clip-space vertex snapping, mip-mapped nearest sampling, a gentle saturation/contrast grade, 5-bit Bayer-dithered colour and distance fog, 64px tiling textures, a 512×256 painted sky, twelve hand-built arena layouts (scaled up 1.35–1.75× for a stronger sense of place), upright swing sets, raised ground overlays to stop z-fighting, and a full custom-drawn UI.
+- **Presentation:** all-procedural PS1 look — low-poly vertex-coloured character kits assembled and animated procedurally, a custom unshaded shader with hand-rolled vertex lighting, perspective-correct UVs (affine swimming disabled after playtest feedback), softened clip-space vertex snapping, mip-mapped nearest sampling, a gentle saturation/contrast grade, 5-bit Bayer-dithered colour and distance fog, 64px tiling textures, a 512×256 painted sky, thirteen hand-built arena layouts (the finale is a full 57×42 m school campus), upright swing sets, raised ground overlays to stop z-fighting, and a full custom-drawn UI.
 - **Save/load:** one JSON campaign slot (`user://save_campaign.json`) auto-saved on campaign creation, territory capture, equipment changes, victory and defeat.
 
 ## Repository layout

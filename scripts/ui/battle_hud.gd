@@ -193,7 +193,9 @@ func _draw_hud() -> void:
 				continue
 			var ehp: float = float(e.hp)
 			var emax: float = maxf(1.0, float(e.max_hp))
-			if ehp >= emax - 0.5:
+			var winding: bool = str(e.get("state")) in ["windup", "ability_windup"]
+			var guarding: bool = str(e.get("role")) == "elite" and float(e.get("guard_broken_t")) <= 0.0
+			if ehp >= emax - 0.5 and not winding and not guarding:
 				continue
 			var anchor: Vector3 = e.global_position + Vector3(0, 2.08 * float(e.model_scale), 0)
 			if cam.is_position_behind(anchor):
@@ -212,6 +214,11 @@ func _draw_hud() -> void:
 			canvas.draw_rect(Rect2(sp.x - bw * 0.5, sp.y - bh - 1.0, bw * clampf(ehp / emax, 0.0, 1.0), bh), Color(1.0, 0.72, 0.28) if is_boss else Color(0.94, 0.3, 0.25))
 			if is_boss:
 				canvas.draw_rect(Rect2(sp.x - bw * 0.5, sp.y - bh - 1.0, bw, 1), Color(1.0, 0.92, 0.65, 0.75))
+			if guarding:
+				canvas.draw_rect(Rect2(sp.x - bw * 0.5 - 4.0, sp.y - bh - 2.0, 2.0, bh + 2.0), Color(0.55, 0.8, 1.0, 0.95))
+			if winding:
+				canvas.draw_rect(Rect2(sp.x - 2.0, sp.y - bh - 14.0, 4.0, 7.0), Color(1.0, 0.86, 0.3, 0.95))
+				canvas.draw_rect(Rect2(sp.x - 2.0, sp.y - bh - 6.0, 4.0, 2.0), Color(1.0, 0.86, 0.3, 0.95))
 
 	# ---------------- player panel
 	_panel(8, 8, 206, 92)

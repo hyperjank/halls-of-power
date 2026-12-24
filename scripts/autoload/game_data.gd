@@ -140,8 +140,9 @@ func scaled_enemy(base_def: Dictionary, level: int, is_leader: bool = false) -> 
 	var d: Dictionary = base_def.duplicate(true)
 	d["base_hp"] = float(d.get("hp", 40))
 	d["base_damage"] = float(d.get("damage", 8))
-	d["hp"] = roundf(float(d["base_hp"]) * (1.0 + 0.215 * (level - 1)))
-	d["damage"] = roundf(float(d["base_damage"]) * (1.0 + 0.125 * (level - 1)))
+	var steps: float = float(level - 1)
+	d["hp"] = roundf(float(d["base_hp"]) * (1.0 + 0.20 * steps + 0.012 * steps * steps))
+	d["damage"] = roundf(float(d["base_damage"]) * (1.0 + 0.12 * steps + 0.007 * steps * steps))
 	# Kill XP is deliberately tuned down: territory rewards + gear multipliers carry the curve.
 	d["xp"] = int(round(float(d.get("xp", 10)) * 0.5 * (1.0 + 0.12 * (level - 1))))
 	var money = d.get("money", [1, 3])

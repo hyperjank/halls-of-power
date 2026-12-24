@@ -5,15 +5,15 @@ extends Actor
 ## an optional autopilot used for automated playtests and demo capture.
 
 const LIGHT_DUR := [0.33, 0.33, 0.43]
-const LIGHT_MULT := [1.0, 1.06, 1.32]
+const LIGHT_MULT := [0.95, 1.02, 1.28]
 const LIGHT_KNOCK := [1.0, 1.1, 1.75]
 const LIGHT_ARC_BONUS := [0.0, 6.0, 26.0]
 const LIGHT_REACH_BONUS := [0.0, 0.05, 0.18]
-const HEAVY_MULT := 2.05
+const HEAVY_MULT := 1.95
 const SPECIAL_DUR := 1.15
 const SPECIAL_PULSE_TIMES := [0.18, 0.52, 0.86]
 const SPECIAL_RADIUS := 4.4
-const SPECIAL_PULSE_MULT := 0.92
+const SPECIAL_PULSE_MULT := 0.82
 
 enum Atk { NONE, LIGHT, HEAVY, SPECIAL }
 
@@ -311,7 +311,7 @@ func _try_snack() -> void:
 		if battle.hud != null:
 			battle.hud.game_message("OUT OF SNACKS!  (Cafeteria gives +1 per battle)")
 		return
-	var amount: float = minf(max_hp - hp, max_hp * 0.36)
+	var amount: float = minf(max_hp - hp, max_hp * 0.35)
 	snacks_left -= 1
 	heal_cd = 1.0
 	hp += amount
@@ -424,14 +424,15 @@ func _execute_melee_hit() -> void:
 	atk_hit_done = true
 	if atk_state == Atk.LIGHT:
 		var idx: int = atk_style
+		var light_stun: float = 0.06 if idx < 2 else 0.22
 		var hits: int = _melee_hit(float(stats.reach) + float(LIGHT_REACH_BONUS[idx]), float(stats.arc) + float(LIGHT_ARC_BONUS[idx]),
-			float(LIGHT_MULT[idx]), float(LIGHT_KNOCK[idx]), false)
+			float(LIGHT_MULT[idx]), float(LIGHT_KNOCK[idx]), false, light_stun)
 		if hits > 0:
 			Fx.slash(battle, global_position, float(stats.reach) + 0.3, Color(1.0, 0.86, 0.42) if idx < 2 else Color(1.0, 0.62, 0.25), idx == 2)
 			if idx == 2:
 				battle.add_shake(0.28)
 	elif atk_state == Atk.HEAVY:
-		var hits2: int = _melee_hit(float(stats.reach) + 0.85, 360.0, HEAVY_MULT, 2.35, true)
+		var hits2: int = _melee_hit(float(stats.reach) + 0.85, 360.0, HEAVY_MULT, 2.35, true, 0.45)
 		Fx.slash(battle, global_position, float(stats.reach) + 1.1, Color(1.0, 0.55, 0.22), true)
 		Fx.ring(battle, global_position, float(stats.reach) + 1.2, Color(1.0, 0.8, 0.4), 0.34, 0.25)
 		battle.add_shake(0.55)
@@ -440,7 +441,7 @@ func _execute_melee_hit() -> void:
 			battle.request_hitstop(0.065)
 
 
-func _melee_hit(reach: float, arc_deg: float, mult: float, knock_mult: float, heavy: bool) -> int:
+func _melee_hit(reach: float, arc_deg: float, mult: float, knock_mult: float, heavy: bool, stun_amt: float = 0.06) -> int:
 	var hits: int = 0
 	var origin: Vector3 = global_position
 	var f: Vector3 = forward()
@@ -461,7 +462,7 @@ func _melee_hit(reach: float, arc_deg: float, mult: float, knock_mult: float, he
 				continue
 		if space != null and not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, e.chest_pos(), 1)).is_empty():
 			continue  # walls block melee
-		hits += _hit_enemy(e, mult, knock_mult, heavy, 0.45 if heavy else 0.16, 0.35 if heavy else 0.0)
+		hits += _hit_enemy(e, mult, knock_mult, heavy, stun_amt, 0.35 if heavy else 0.0)
 	return hits
 
 
@@ -479,7 +480,7 @@ func _special_pulse() -> void:
 			continue
 		if space != null and not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, e.chest_pos(), 1)).is_empty():
 			continue
-		hits += _hit_enemy(e, SPECIAL_PULSE_MULT * float(stats.special_power), 1.15, true, 0.3, 0.12, true)
+		hits += _hit_enemy(e, SPECIAL_PULSE_MULT * float(stats.special_power), 1.15, true, 0.26, 0.35, true)
 	Fx.ring(battle, global_position, SPECIAL_RADIUS, Color(1.0, 0.82, 0.35), 0.42, 0.3)
 	Fx.ring(battle, global_position, SPECIAL_RADIUS * 0.72, Color(0.65, 0.95, 1.0), 0.36, 0.35)
 	battle.add_shake(0.36)
@@ -513,9 +514,9 @@ func _hit_enemy(e, mult: float, knock_mult: float, big: bool, stun: float, guard
 	if was_alive and e.dead:
 		Audio.sfx("enemy_down" if not e.get("is_leader") else "leader_down", randf_range(0.95, 1.05), -3.0)
 		if not from_special:
-			hype = minf(float(stats.hype_max), hype + 8.0 * float(stats.hype_gain))
+			hype = minf(float(stats.hype_max), hype + 7.2 * float(stats.hype_gain))
 	if not from_special:
-		hype = minf(float(stats.hype_max), hype + 4.0 * float(stats.hype_gain))
+		hype = minf(float(stats.hype_max), hype + 3.4 * float(stats.hype_gain))
 	var ls: float = float(stats.lifesteal)
 	if ls > 0.0 and not dead:
 		hp = minf(max_hp, hp + dealt * ls)
@@ -587,9 +588,10 @@ func _ai_think(delta: float) -> void:
 			near_count += 1
 	var cost: float = float(stats.special_cost)
 	var target_is_leader: bool = bool(target.get("is_leader"))
+	var target_guarding: bool = str(target.get("role")) == "elite" and float(target.get("guard_broken_t")) <= 0.0
 
 	# healing
-	if heal_cd <= 0.0 and snacks_left > 0 and hp < max_hp * (0.52 if near_count < 3 else 0.68):
+	if heal_cd <= 0.0 and snacks_left > 0 and hp < max_hp * (0.58 if near_count < 3 else 0.72):
 		_ai_heal = true
 
 	# autopilot only: route through the two doorways of the classroom_wing layout
@@ -599,7 +601,7 @@ func _ai_think(delta: float) -> void:
 		return
 
 	# dash out when badly swarmed
-	if dash_cd <= 0.0 and dash_t <= 0.0 and hp < max_hp * 0.4 and near_count >= 3 and _ai_dash_cd <= 0.0:
+	if dash_cd <= 0.0 and dash_t <= 0.0 and hp < max_hp * 0.42 and near_count >= 2 and _ai_dash_cd <= 0.0:
 		_ai_dash = true
 		_ai_dash_cd = 1.2
 		_ai_move = (-dir + dir.cross(Vector3.UP) * _ai_strafe_sign).normalized()
@@ -611,7 +613,7 @@ func _ai_think(delta: float) -> void:
 
 	# heavy attack to break clumps
 	if dist <= reach + 0.5 and _ai_heavy_cd <= 0.0 and atk_state == Atk.NONE:
-		if near_count >= 2 or target_is_leader:
+		if near_count >= 2 or target_is_leader or target_guarding:
 			_ai_heavy = true
 			_ai_heavy_cd = 2.6
 

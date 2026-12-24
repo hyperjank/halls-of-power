@@ -61,6 +61,8 @@ var _spawn_counter: int = 0
 
 var arena_info: Dictionary = {}
 var arena_bounds: Rect2 = Rect2(-10, -10, 20, 20)
+var attack_tokens: Dictionary = {}      # enemy instance id -> true (melee attacker slots)
+const MAX_MELEE_ATTACKERS := 3
 var arena_params: Dictionary = {}
 var player: Player
 var allies: Array = []
@@ -151,6 +153,26 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	wave_timer = 2.1
 	wave_index = -1
 	control_pct = 0.0
+
+
+func request_attack_token(e) -> bool:
+	# At most two melee enemies wind up at once, so fights read as duels instead of a blender.
+	var id: int = e.get_instance_id()
+	if attack_tokens.has(id):
+		return true
+	for k in attack_tokens.keys():
+		var other = instance_from_id(int(k))
+		if other == null or not is_instance_valid(other) or other.get("dead") == true:
+			attack_tokens.erase(k)
+	if attack_tokens.size() >= MAX_MELEE_ATTACKERS:
+		return false
+	attack_tokens[id] = true
+	return true
+
+
+func release_attack_token(e) -> void:
+	if e != null and is_instance_valid(e):
+		attack_tokens.erase(e.get_instance_id())
 
 
 func helper_ally_pos(pspawn: Vector3, ally_spawns: Array, i: int) -> Vector3:

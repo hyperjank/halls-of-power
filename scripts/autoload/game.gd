@@ -409,8 +409,8 @@ func get_stats() -> Dictionary:
 	var weapon := get_equipped("weapon")
 	var wst: Dictionary = weapon.get("stats", {})
 	var wbase: Dictionary = GameData.base(str(weapon.get("base", "")))
-	var damage_mult := 1.0 + 0.055 * might + float(gear["damage_pct"]) + float(bon["damage_pct"])
-	var max_hp := 70.0 + 12.0 * float(lvl - 1) + 7.0 * grit + float(gear["max_hp"]) + float(bon["max_hp"])
+	var damage_mult := 1.0 + 0.048 * might + float(gear["damage_pct"]) + float(bon["damage_pct"])
+	var max_hp := 70.0 + 11.5 * float(lvl - 1) + 7.0 * grit + float(gear["max_hp"]) + float(bon["max_hp"])
 	var crit := clampf(0.04 + 0.012 * focus + float(gear["crit"]) + float(bon["crit"]), 0.0, 0.75)
 	var move_speed := 5.4 + 0.07 * speed + float(gear["move_speed"]) + float(bon["move_speed"])
 	var attack_speed := 1.0 + 0.02 * speed + float(gear["attack_speed"]) + float(bon["attack_speed"])
@@ -447,7 +447,7 @@ func get_stats() -> Dictionary:
 		"damage_reduction": reduction,
 		"lifesteal": float(gear["lifesteal"]) + float(bon["lifesteal"]),
 		"hype_max": 100.0,
-		"special_cost": roundf(50.0 * (1.0 - special_cost_mod)),
+		"special_cost": roundf(60.0 * (1.0 - special_cost_mod)),
 		"special_cost_mod": special_cost_mod,
 		"special_power": 1.0 + float(gear["special_power"]) + float(bon["special_power"]),
 		"hype_gain": 1.0 + 0.025 * focus + float(gear["hype_gain"]) + float(bon["hype_gain"]),

@@ -59,6 +59,9 @@ var charge_hit: Dictionary = {}
 var volley_arch: String = "dodgeballer"
 var summon_threshold: float = -1.0
 var summoned: bool = false
+var enraged: bool = false
+var guard_broken_t: float = 0.0
+var guard_chip: float = 0.0
 var telegraph_node: Node3D = null
 var telegraph_extra: Dictionary = {}
 var dust_t: float = 0.0
@@ -116,6 +119,8 @@ func _physics_process(delta: float) -> void:
 	tick_timers(delta)
 	cooldown_t = maxf(0.0, cooldown_t - delta)
 	ability_cd_t = maxf(0.0, ability_cd_t - delta)
+	guard_broken_t = maxf(0.0, guard_broken_t - delta)
+	guard_chip = maxf(0.0, guard_chip - 0.10 * delta)
 	target_timer -= delta
 	strafe_t -= delta
 	if strafe_t <= 0.0:
@@ -131,8 +136,16 @@ func _physics_process(delta: float) -> void:
 		think_timer = 0.13 + randf() * 0.07
 		_think()
 
-	# heavy crowd-control can interrupt normal enemies; leaders need a harder hit
-	var interrupt_threshold: float = 0.22 if is_leader else 0.11
+	# Poise: light jabs (0.06) no longer cancel windups. Combo finishers (0.22) stagger
+	# hall monitors; heavies (0.45) and specials (0.26) crack elites/bruisers; only a heavy
+	# interrupts a leader's windup.
+	var interrupt_threshold: float = 0.18
+	if role == "elite":
+		interrupt_threshold = 0.22
+	elif role == "bruiser":
+		interrupt_threshold = 0.24
+	if is_leader:
+		interrupt_threshold = 0.40
 	if stun_t > interrupt_threshold and (state == "windup" or state == "ability_windup"):
 		_cancel_attack_and_telegraph()
 		state = "approach"
@@ -297,7 +310,7 @@ func _think() -> void:
 		if dist <= attack_range + 0.4 and _has_line_of_sight(target):
 			_start_ranged_attack()
 	else:
-		if dist <= attack_range + 0.32 and _has_line_of_sight(target):
+		if dist <= attack_range + 0.32 and _has_line_of_sight(target) and battle.request_attack_token(self):
 			_start_melee_attack()
 
 
@@ -369,6 +382,7 @@ func _end_recover() -> void:
 		state = "approach"
 		state_t = 0.0
 		double_pending = false
+		battle.release_attack_token(self)
 
 
 func _deal_to_target(raw: float, knock: float, stun: float) -> void:
@@ -394,7 +408,8 @@ func _start_ranged_attack() -> void:
 func _spawn_projectile(from_pos: Vector3, toward: Vector3, dmg: float, spd: float) -> void:
 	var p := DodgeballProjectile.new()
 	battle.add_child(p)
-	p.setup(battle, from_pos, toward, spd, dmg, 2.8, "enemy")
+	var bounces: int = 1 if (int(stats.get("level", 1)) >= 10 and not is_leader) else 0
+	p.setup(battle, from_pos, toward, spd, dmg, 2.8, "enemy", bounces)
 	Audio.sfx("throw", randf_range(0.92, 1.08), -6.0)
 
 
@@ -412,6 +427,8 @@ func _fire_at_target() -> void:
 
 # ------------------------------------------------------------------ leader abilities
 func _start_ability() -> void:
+	if battle != null:
+		battle.release_attack_token(self)
 	active_ability = str(abilities[ability_index % abilities.size()])
 	ability_index += 1
 	ability_cd_t = ability_cd * randf_range(0.88, 1.12)
@@ -550,10 +567,61 @@ func _end_charge() -> void:
 
 # ------------------------------------------------------------------ damage / death
 func take_damage(amount: float, from_pos: Vector3, knock_force: float = 0.0, opts: Dictionary = {}) -> float:
+	if dead:
+		return 0.0
+	# Honor Prefects (elite) read the room: frontal light hits bounce off their guard for 22%
+	# damage with no stagger. A heavy / special guard-break (>= 0.3) or a flank opens them up.
+	if role == "elite" and guard_broken_t <= 0.0 and stun_t <= 0.04:
+		var att: Vector3 = from_pos - global_position
+		att.y = 0.0
+		if att.length() > 0.05 and forward().dot(att.normalized()) > 0.35:
+			var gb: float = float(opts.get("guard_break", 0.0))
+			if gb < 0.3:
+				var o2: Dictionary = opts.duplicate()
+				o2["stun"] = 0.0
+				o2["guard_break"] = 0.0
+				var blocked: float = super.take_damage(amount * 0.22, from_pos, knock_force * 0.15, o2)
+				if blocked > 0.0 and not dead and battle != null:
+					model.flash(0.28, 0.06)
+					Audio.sfx("hit_heavy", 0.62, -6.0)
+					guard_chip += 0.12
+					if guard_chip >= 0.36:
+						guard_chip = 0.0
+						guard_broken_t = 2.8
+						Fx.text_popup(battle, head_pos() + Vector3(0, 0.42, 0), "GUARD BREAK!", Color(1.0, 0.82, 0.35), 0.0045, 0.95, 0.3)
+						Fx.ring(battle, global_position, 1.9, Color(1.0, 0.78, 0.35), 0.32, 0.15)
+						Audio.sfx("crit", 0.9, -3.0)
+					else:
+						Fx.text_popup(battle, head_pos() + Vector3(0, 0.36, 0), "GUARD", Color(0.72, 0.86, 1.0), 0.0040, 0.6, 0.25)
+				return blocked
+			guard_chip = 0.0
+			guard_broken_t = 2.8
+			if battle != null:
+				Fx.text_popup(battle, head_pos() + Vector3(0, 0.42, 0), "GUARD BREAK!", Color(1.0, 0.82, 0.35), 0.0045, 0.95, 0.3)
+				Fx.ring(battle, global_position, 1.9, Color(1.0, 0.78, 0.35), 0.32, 0.15)
+				Audio.sfx("crit", 0.9, -3.0)
 	var dealt: float = super.take_damage(amount, from_pos, knock_force, opts)
-	if dealt > 0.0 and not dead and not summoned and summon_threshold > 0.0 and hp <= max_hp * summon_threshold:
-		_do_summon()
+	if dealt > 0.0 and not dead:
+		if not summoned and summon_threshold > 0.0 and hp <= max_hp * summon_threshold:
+			_do_summon()
+		if is_leader and not enraged and hp <= max_hp * 0.22:
+			_start_enrage()
 	return dealt
+
+
+func _start_enrage() -> void:
+	enraged = true
+	speed *= 1.10
+	cooldown *= 0.85
+	ability_cd *= 0.80
+	windup *= 0.94
+	ability_cd_t = minf(ability_cd_t, 2.2)
+	Audio.sfx("roar", 1.05, -2.0)
+	Fx.ring(battle, global_position, 4.8, Color(1.0, 0.32, 0.22), 0.75, 0.18)
+	Fx.ring(battle, global_position, 3.2, Color(1.0, 0.7, 0.3), 0.6, 0.12)
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.62, 0), "ENRAGED!", Color(1.0, 0.42, 0.28), 0.005, 1.15, 0.45)
+	if battle != null and battle.hud != null:
+		battle.hud.quick_feed("%s is ENRAGED — faster abilities, no mercy!" % str(stats.get("name", "The boss")), Color(1.0, 0.55, 0.42))
 
 
 func _do_summon() -> void:
@@ -567,6 +635,7 @@ func _do_summon() -> void:
 
 func _cancel_attack_and_telegraph() -> void:
 	model.cancel_attack()
+	battle.release_attack_token(self)
 	_cleanup_telegraph()
 	if state == "ability_windup" or state == "charging":
 		battle.remove_zones_from(self)
@@ -583,6 +652,8 @@ func _cleanup_telegraph() -> void:
 func on_death(from_pos: Vector3, opts: Dictionary) -> void:
 	if dead:
 		return
+	if battle != null:
+		battle.release_attack_token(self)
 	_cleanup_telegraph()
 	battle.remove_zones_from(self)
 	model.set_spin(false)

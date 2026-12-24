@@ -161,15 +161,15 @@
       "epithet": "Monarch of the Monkey Bars",
       "model": "leader_playground",
       "scale": 1.2,
-      "hp": 220,
-      "damage": 14,
-      "speed": 3.45,
+      "hp": 190,
+      "damage": 12,
+      "speed": 3.3,
       "radius": 0.58,
       "attack_range": 2.6,
       "attack_arc": 95,
       "windup": 0.46,
       "recover": 0.58,
-      "cooldown": 1.1,
+      "cooldown": 1.2,
       "knock_resist": 0.82,
       "xp": 190,
       "money": [
@@ -179,7 +179,7 @@
       "abilities": [
         "charge"
       ],
-      "ability_cd": 5.6,
+      "ability_cd": 6.8,
       "summon": null,
       "summon_arch": "hall_monitor",
       "quote": "These monkey bars? I own them. Also the slide. Also your lunch."
@@ -189,8 +189,8 @@
       "epithet": "Armed With a Ladle",
       "model": "bully",
       "scale": 1.38,
-      "hp": 330,
-      "damage": 18,
+      "hp": 310,
+      "damage": 16,
       "speed": 2.7,
       "radius": 0.64,
       "attack_range": 2.8,
@@ -207,7 +207,7 @@
       "abilities": [
         "slam"
       ],
-      "ability_cd": 5.8,
+      "ability_cd": 6.4,
       "summon": null,
       "summon_arch": "bully",
       "quote": "Seconds? You'll get seconds of my LADLE!"
@@ -303,8 +303,8 @@
       "epithet": "Has Your Password",
       "model": "leader_council",
       "scale": 1.22,
-      "hp": 470,
-      "damage": 20,
+      "hp": 430,
+      "damage": 18,
       "speed": 3.2,
       "radius": 0.58,
       "attack_range": 2.7,
@@ -322,7 +322,7 @@
         "slam",
         "volley"
       ],
-      "ability_cd": 5.2,
+      "ability_cd": 6.0,
       "volley_arch": "dodgeballer",
       "summon": null,
       "summon_arch": "prefect",
@@ -333,8 +333,8 @@
       "epithet": "Hypothesizes Your Defeat",
       "model": "leader_council",
       "scale": 1.2,
-      "hp": 500,
-      "damage": 21,
+      "hp": 450,
+      "damage": 19,
       "speed": 3.25,
       "radius": 0.58,
       "attack_range": 2.7,
@@ -352,7 +352,7 @@
         "slam",
         "charge"
       ],
-      "ability_cd": 5.4,
+      "ability_cd": 6.0,
       "summon": null,
       "summon_arch": "prefect",
       "quote": "My hypothesis: you will be spending the rest of the term in detention. Let's test it."
@@ -362,8 +362,8 @@
       "epithet": "Assistant to the Assistant Principal",
       "model": "leader_principal",
       "scale": 1.22,
-      "hp": 580,
-      "damage": 22,
+      "hp": 540,
+      "damage": 21,
       "speed": 3.3,
       "radius": 0.6,
       "attack_range": 2.8,
@@ -381,7 +381,7 @@
         "slam",
         "charge"
       ],
-      "ability_cd": 5.2,
+      "ability_cd": 5.8,
       "summon": 0.5,
       "summon_arch": "prefect",
       "quote": "I have a form for this. It's called a suspension."
@@ -391,8 +391,8 @@
       "epithet": "Groundskeeper of Consequences",
       "model": "leader_principal",
       "scale": 1.24,
-      "hp": 640,
-      "damage": 23,
+      "hp": 600,
+      "damage": 22,
       "speed": 3.35,
       "radius": 0.6,
       "attack_range": 2.85,
@@ -410,7 +410,7 @@
         "charge",
         "slam"
       ],
-      "ability_cd": 4.8,
+      "ability_cd": 5.4,
       "summon": 0.5,
       "summon_arch": "prefect",
       "quote": "The yard is closed. Permanently. Because of you."
@@ -420,8 +420,8 @@
       "epithet": "Supreme Leader of Pinecrest Middle School",
       "model": "leader_principal",
       "scale": 1.34,
-      "hp": 820,
-      "damage": 25,
+      "hp": 760,
+      "damage": 23,
       "speed": 3.4,
       "radius": 0.66,
       "attack_range": 3.0,
@@ -440,7 +440,7 @@
         "volley",
         "charge"
       ],
-      "ability_cd": 4.4,
+      "ability_cd": 5.0,
       "volley_arch": "dodgeballer",
       "summon": 0.5,
       "summon_arch": "prefect",

@@ -56,6 +56,8 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 
 ## Done (verified)
 
+- [x] **v1.3.0 combat character & rebalance:** poise thresholds so light jabs can't cancel windups; max 3 melee attack tokens; Prefect frontal guard (22%, heavy/3-chip break) with HUD pip; leader enrage at 22% HP; bouncy non-leader dodgeballs from level 10; HUD `!` windup markers; player scaling/damage/special/HP/heal reduced and enemy quadratic HP/damage scaling raised; Prefect waves capped with monitor reinforcements; mid-boss HP/damage eased after tuning; `CombatMechanicsTest` PASS; full `CampaignTest` `/tmp/campaign17.log` 12/12, 0 defeats, 411 s at 2×, zero errors (battles 23–46 s).
+
 - [x] **v1.2.1 hotfix:** fixed swapped `setup_actor(team, model, …)` arguments in `Ally.setup_ally` — active crew now spawn with unique models, join the `"allies"` group (so enemies target them and the radar shows them). New `tests/CrewBattleTest.tscn`: `models_ok=true team_ok=true group_ok=true enemy_target_is_ally=true`; lineup screenshot `crew_battle_lineup.png`.
 
 - [x] **v1.2.0 round:** wrapped `VS EQUIPPED`/`POWER` lines in Inventory detail (long-name regression screenshot); six unique companion kits + `CrewLineup`; three new weapon models/bases (12 weapons / 32 bases, all GLBs present); new 57×42 m `campus_showdown` whole-school finale layout (courtyard, stairwell, hallway, classroom/arts, gym+aux, auditorium, cafeteria) assigned to Auditorium; `CampusBattleTest` victory 45.1 s game/40 kills/zero errors; HUD HALL STORM caption shortened.
