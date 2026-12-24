@@ -201,6 +201,16 @@ Playtest feedback on Steam Deck: no controls, no fullscreen.
 - **Launcher (v1.4.2):** prints `Launcher 1.4.2`; always appends `--fullscreen` unless `--windowed`; API fallback follows `releases/latest` redirect and uses `releases/latest/download/HALLS_OF_POWER_linux.zip` if the GitHub API fails/rate-limits. `bash -n` clean.
 - **Testing:** `DeckTest` re-run after changes (bindings, title focus, fullscreen toggle, now version read from project). Per Bob's direction no exhaustive campaign runs; the launcher update path is the delivery test.
 
+## v1.5.0 — inventory character preview, crew voices, announcements, ground flicker
+
+- **Playground flicker:** camera `near/far` 0.08/220 → 0.24/190; playground/schoolyard overlay heights raised (lawn 0.010→0.012, asphalt 0.022→0.026, paint/hopscotch 0.026–0.028→0.030–0.032) while remaining below the 0.065 FX plane. `GroundHeights` passes all: playground asphalt top `0.0528 m`, lawn `0.0192`, schoolyard asphalt `0.0544`, gym floor `0.0280`, library `0.0124`; FX line 0.065.
+- **Inventory 3D preview:** `InventoryUI._build_char_preview()` creates a `SubViewportContainer` + own-world `SubViewport` (180×70), Camera3D at (0,1.02,-4.5) fov 32, and a `CharacterModel("player")`; mid column now has preview above EQUIPPED/BACKPACK (scroll min 72). `_process` slowly rotates the model; `_refresh_char_preview` shows the equipped weapon or the selected bag weapon (`TRYING // …`/`WEARING // …`), truncated caption. Verified in `ui_inventory_long.png`: preview renders, layout fits.
+- **Crew barks:** `crew.json` now carries `lines` per companion (`wave` ×3, `ko` ×2, `revive`, `bench`, `gift` with `{item}`); `Game.crew_moment_line(id, moment, vars)` cycles without immediate repeats. `BattleController._next_wave` plays a rotating companion's wave line from wave 2 on via `hud.quick_feed`; `on_ally_down` uses the companion's KO line plus `(back in Ns)`; `CrewUI` bench/gift notices use the lines. `Ally.crew_id` carries identity.
+- **Announcements:** 12 `announcement` strings in `encounters.json`; wave 0 replaces the generic taunt with `PRINCIPAL POWERS, LOUDSPEAKER: "…"` plus `ui_confirm` bell chime in `_next_wave`.
+- **Enemy offenses:** `offenses` arrays in `enemies.json` for hall_monitor/bully/dodgeballer/prefect and three leaders; `Enemy._deal_to_target` pops one next to player damage every 2.4–3.6 s (`offense_cd`).
+- **Officer Marge quirk:** `_end_charge` sets recover 3.0 s and pops `TICKET: RUNNING IN HALLWAY` + ring + scribble click for `officer_marge`.
+- **Story/voice opinion (asked in chat):** do story as in-engine PS1-style stills/dialogue + text announcements first (cheap, moddable, ships now as announcements/barks); add recorded TTS voice clips later for a narrator/principal and one signature line per companion once scripts are locked. Full cinematic cutscenes with voice asset pipelines are a separate pass; permanent-record screen and signature sidekick moves are next.
+
 ## How to run & test
 
 See `README.md` (run, controls, layout, test commands) and `docs/ASSET_PIPELINE.md` (how to rebuild/extend assets).

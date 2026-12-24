@@ -69,6 +69,7 @@ var slow_t: float = 0.0
 var slow_amt: float = 0.0
 var vuln_t: float = 0.0
 var vuln_amt: float = 0.0
+var offense_cd: float = 0.0
 var telegraph_node: Node3D = null
 var telegraph_extra: Dictionary = {}
 var dust_t: float = 0.0
@@ -129,6 +130,7 @@ func _physics_process(delta: float) -> void:
 	guard_broken_t = maxf(0.0, guard_broken_t - delta)
 	guard_chip = maxf(0.0, guard_chip - 0.10 * delta)
 	slow_t = maxf(0.0, slow_t - delta)
+	offense_cd = maxf(0.0, offense_cd - delta)
 	vuln_t = maxf(0.0, vuln_t - delta)
 	if slow_t <= 0.0:
 		slow_amt = 0.0
@@ -444,6 +446,11 @@ func _deal_to_target(raw: float, knock: float, stun: float) -> void:
 	if dealt > 0.0:
 		Fx.hit(battle, target.chest_pos(), Color(1.0, 0.5, 0.38), is_leader or role == "bruiser")
 		Fx.damage_number(battle, target.head_pos() + Vector3(0, 0.1, 0), int(round(dealt)), Color(1.0, 0.5, 0.42))
+		if target.is_in_group("player") and offense_cd <= 0.0:
+			var offs: Array = stats.get("offenses", [])
+			if not offs.is_empty():
+				offense_cd = 2.4 + randf() * 1.2
+				Fx.text_popup(battle, target.head_pos() + Vector3(randf_range(-0.15, 0.15), 0.5, 0), str(offs[randi() % offs.size()]), Color(0.98, 0.84, 0.52), 0.0032, 1.0, 0.3)
 
 
 # ------------------------------------------------------------------ ranged
@@ -615,6 +622,12 @@ func _end_charge() -> void:
 	state_dur = 0.5
 	model.cancel_attack()
 	Fx.ring(battle, global_position, 2.0, Color(0.9, 0.8, 0.65), 0.3, 0.3)
+	# Officer Marge: "Walk. Don't run." — after every charge she stops to write herself a ticket.
+	if leader_id == "officer_marge":
+		state_dur = 3.0
+		Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "TICKET: RUNNING IN HALLWAY", Color(1.0, 0.88, 0.55), 0.0042, 2.4, 0.25)
+		Fx.ring(battle, global_position, 1.5, Color(1.0, 0.86, 0.5), 0.45, 0.2)
+		Audio.sfx("ui_click", 0.85, -3.0)
 
 
 # ------------------------------------------------------------------ damage / death

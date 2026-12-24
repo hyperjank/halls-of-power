@@ -65,6 +65,8 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 
 ## Done (verified)
 
+- [x] **v1.5.0:** playground ground flicker depth fix (cam near .24/far 190 + wider overlay gaps, GroundHeights pass); live 3D character/weapon preview in inventory; rotating crew barks (wave/KO/bench/gift) with multi-line data; 12 Principal Powers loudspeaker announcements; enemy offense pop-ups; Officer Marge ticket-writing recovery.
+
 - [x] **v1.4.2:** title bottom-left shows real `V1.4.2 // LINUX` and window title carries version; fullscreen auto-detect includes 1280×800 screen + borderless fallback when Gamescope refuses exclusive mode; launcher prints its version, always passes `--fullscreen` on Linux (unless `--windowed`), and has a direct-download fallback if the GitHub API is unavailable.
 
 - [x] **v1.4.1 Steam Deck:** native gamepad bindings (A/X/Y/B, LB/RB, start/back, left stick, right-stick camera, D-pad/left-stick UI focus + A/B); UIKit buttons focusable with focus ring + auto-focus first button; auto-fullscreen on Steam Deck / `--fullscreen` / F11 / Alt+Enter; launcher passes `--fullscreen`; `DeckTest` PASS.

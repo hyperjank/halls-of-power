@@ -41,7 +41,8 @@
         "leader": "deputy_kevin",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "A new student joined us today. Please do not learn their name."
   },
   "east_hall": {
     "music": "battle",
@@ -89,7 +90,8 @@
         "leader": "officer_marge",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "The east hallway is for authorized walking only. Whoever is breathing that loud, stop it."
   },
   "little_yard": {
     "music": "battle",
@@ -141,7 +143,8 @@
         "leader": "captain_chad",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "Recess is cancelled. Someone has taken my good whistle. Return it. It knows what it did."
   },
   "cafeteria": {
     "music": "battle",
@@ -193,7 +196,8 @@
         "leader": "lunch_lady_hilda",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "There is no second lunch. There has never been a second lunch. Stop asking."
   },
   "art_room": {
     "music": "battle",
@@ -249,7 +253,8 @@
         "leader": "paint_pete",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "Paint on the newsprint, not on the principal. That portrait makes me look surprised."
   },
   "gym": {
     "music": "battle",
@@ -305,7 +310,8 @@
         "leader": "coach_brenda",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "The gym is closed for repairs. I don't know why. I'm not the one who lost."
   },
   "library": {
     "music": "battle",
@@ -373,7 +379,8 @@
         "leader": "the_bookworm",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "Shhh! This is a library. If I hear one more sword made of ruler, I will call a parent."
   },
   "computer_lab": {
     "music": "battle",
@@ -441,7 +448,8 @@
         "leader": "admin_admin",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "Whoever has the bells, please give back the bells. This is not a drill. It is a noise."
   },
   "science_lab": {
     "music": "battle",
@@ -513,7 +521,8 @@
         "leader": "doctor_detention",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "The lab is off-limits. The experiment is called: students doing whatever they want."
   },
   "big_yard": {
     "music": "battle",
@@ -577,7 +586,8 @@
         "leader": "vice_principal_vex",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "This is your principal speaking. I am not under my desk. There is no desk."
   },
   "admin": {
     "music": "battle",
@@ -645,7 +655,8 @@
         "leader": "dean_discipline",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "Please take a number. The number is 12. You are all number 12."
   },
   "auditorium": {
     "music": "boss",
@@ -717,6 +728,7 @@
         "leader": "principal_powers",
         "boss": true
       }
-    ]
+    ],
+    "announcement": "Let's discuss your permanent record. I have it right here. It is getting heavier."
   }
 }

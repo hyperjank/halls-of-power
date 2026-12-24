@@ -30,6 +30,9 @@ var footer_note: Label
 var money_label: Label
 var _selected_id: String = ""
 var _scroll_memory: int = 0
+var _char_viewport: SubViewport
+var _char_model: CharacterModel
+var _char_caption: Label
 
 
 func _ready() -> void:
@@ -114,8 +117,11 @@ func _build() -> void:
 	mid_panel.add_theme_stylebox_override("panel", UIKit.sb(Color(0.065, 0.095, 0.16, 0.95), Color(0.28, 0.36, 0.52, 0.7), 1, 6))
 	mid_panel.custom_minimum_size.x = COL_M
 	cols.add_child(mid_panel)
+	var mid_vbox := UIKit.vbox(2)
+	mid_panel.add_child(mid_vbox)
+	mid_vbox.add_child(_build_char_preview())
 	col_mid = UIKit.vbox(3)
-	mid_panel.add_child(col_mid)
+	mid_vbox.add_child(col_mid)
 	# right column
 	var right_panel := PanelContainer.new()
 	right_panel.add_theme_stylebox_override("panel", UIKit.sb(Color(0.075, 0.105, 0.18, 0.95), Color(0.95, 0.78, 0.36, 0.65), 1, 6))
@@ -127,6 +133,61 @@ func _build() -> void:
 	# footer
 	footer_note = UIKit.label("Click an item to inspect  •  EQUIP BEST upgrades every slot  •  SELL JUNK clears spare gear  •  TRAIN +1 costs lunch money  •  TAB closes", 7, UIKit.MUTED, "ui")
 	root.add_child(footer_note)
+
+
+func _build_char_preview() -> Control:
+	var pv := PanelContainer.new()
+	pv.custom_minimum_size = Vector2(COL_M - 16, 78)
+	pv.add_theme_stylebox_override("panel", UIKit.sb(Color(0.035, 0.055, 0.10, 0.97), Color(0.95, 0.78, 0.36, 0.6), 1, 4))
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(COL_M - 22, 70)
+	holder.clip_contents = true
+	pv.add_child(holder)
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	svc.position = Vector2.ZERO
+	svc.size = Vector2(COL_M - 22, 70)
+	holder.resized.connect(func(): svc.size = holder.size)
+	holder.add_child(svc)
+	var sv := SubViewport.new()
+	sv.own_world_3d = true
+	sv.transparent_bg = true
+	sv.size = Vector2i(180, 70)
+	sv.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	svc.add_child(sv)
+	_char_viewport = sv
+	var cam := Camera3D.new()
+	cam.fov = 32.0
+	cam.near = 0.1
+	cam.far = 12.0
+	sv.add_child(cam)
+	cam.look_at_from_position(Vector3(0.0, 1.02, -4.5), Vector3(0.0, 0.98, 0.0), Vector3.UP)
+	cam.current = true
+	_char_model = CharacterModel.new()
+	sv.add_child(_char_model)
+	_char_model.setup("player", 1.0, str(Game.get_stats().get("weapon_model", "meterstick")))
+	_char_caption = UIKit.label("LIVE LOADOUT", 6, Color(1.0, 0.93, 0.72), "pixel_bold")
+	_char_caption.position = Vector2(4, 2)
+	holder.add_child(_char_caption)
+	return pv
+
+
+func _refresh_char_preview() -> void:
+	if _char_model == null:
+		return
+	var wmodel: String = str(Game.get_stats().get("weapon_model", "meterstick"))
+	var label: String = "WEARING // " + str(Game.get_stats().get("weapon_name", "Bare Hands"))
+	var it: Dictionary = Game.get_item(_selected_id)
+	if not it.is_empty() and str(it.get("slot", "")) == "weapon":
+		var wb: Dictionary = GameData.base(str(it.get("base", "")))
+		var mdl: String = str(wb.get("model", ""))
+		if mdl != "":
+			wmodel = mdl
+			label = "TRYING // " + str(GameData.display_name(it))
+	_char_model.set_weapon(wmodel)
+	if _char_caption != null:
+		_char_caption.text = label.substr(0, 36).to_upper()
 
 
 func open() -> void:
@@ -146,6 +207,12 @@ func refresh() -> void:
 	_refresh_left()
 	_refresh_mid()
 	_refresh_right()
+	_refresh_char_preview()
+
+
+func _process(delta: float) -> void:
+	if visible and _char_model != null and is_instance_valid(_char_model):
+		_char_model.rotation.y = fmod(_char_model.rotation.y + delta * 0.45, TAU)
 
 
 func _set_notice(text: String) -> void:
@@ -279,7 +346,7 @@ func _refresh_mid() -> void:
 	h.add_child(UIKit.label("▲ upgrade", 7, UIKit.GREEN, "pixel_bold"))
 	inv_scroll = ScrollContainer.new()
 	inv_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inv_scroll.custom_minimum_size = Vector2(COL_M - 22, 120)
+	inv_scroll.custom_minimum_size = Vector2(COL_M - 22, 72)
 	inv_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	inv_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	col_mid.add_child(inv_scroll)

@@ -260,7 +260,11 @@ func _refresh_detail() -> void:
 		if Game.set_companion_active(cid, not active):
 			Game.save_game()
 			Audio.sfx("ui_confirm", 1.0, -3.0)
-			_set_notice("%s is now %s." % [str(c.get("name", "Classmate")), "ACTIVE" if not active else "BENCHED"])
+			if active:
+				var bl: String = Game.crew_moment_line(cid, "bench")
+				_set_notice(bl if bl != "" else "%s is now BENCHED." % str(c.get("name", "Classmate")))
+			else:
+				_set_notice("%s is now ACTIVE." % str(c.get("name", "Classmate")))
 			refresh()
 		else:
 			_set_notice("Crew is full (%d active) — bench someone first." % Game.CREW_CAP if not active else "At least one classmate has to stay in the squad.")
@@ -280,7 +284,8 @@ func _refresh_detail() -> void:
 			Game.save_game()
 			Audio.sfx("ui_confirm", 1.0, -3.0)
 			var nm2: String = GameData.display_name(res.get("item", {}))
-			_set_notice("Gifted %s to %s%s." % [nm2, str(c.get("name", "them")), (" (old gear returned)" if not res.get("old", {}).is_empty() else "")])
+			var gl: String = Game.crew_moment_line(cid, "gift", {"item": nm2})
+			_set_notice(gl if gl != "" else "Gifted %s to %s%s." % [nm2, str(c.get("name", "them")), (" (old gear returned)" if not res.get("old", {}).is_empty() else "")])
 			refresh()
 	)
 	row.add_child(gift)

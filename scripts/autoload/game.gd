@@ -621,6 +621,22 @@ func sell_item(item_id: String) -> bool:
 # ------------------------------------------------------------------ crew / companions
 const CREW_CAP := 5
 
+var _crew_line_turns: Dictionary = {}
+
+func crew_moment_line(id: String, moment: String, vars: Dictionary = {}) -> String:
+	var c: Dictionary = GameData.companion(id)
+	var lines: Array = c.get("lines", {}).get(moment, [])
+	if lines.is_empty():
+		return ""
+	var key: String = id + ":" + moment
+	var idx: int = int(_crew_line_turns.get(key, randi() % lines.size()))
+	_crew_line_turns[key] = int((idx + 1) % lines.size())
+	var txt: String = str(lines[idx % lines.size()])
+	for k in vars.keys():
+		txt = txt.replace("{" + str(k) + "}", str(vars[k]))
+	return txt
+
+
 func companion_unlocked(id: String) -> bool:
 	var c: Dictionary = GameData.companion(id)
 	if c.is_empty():

@@ -11,7 +11,27 @@
       "perk_key": "hype_gain",
       "perk_value": 0.12,
       "perk_text": "+12% HYPE gain",
-      "model": "ally_milo"
+      "model": "ally_milo",
+      "lines": {
+        "wave": [
+          "Milo: Welcome back to the school! I'm Milo and I'm calling this one!",
+          "Milo: The crowd goes wild! ...There are nine people here. The crowd of NINE goes wild!",
+          "Milo: He's winding up! He's winding up! Somebody stop him \u2014 or don't, great content!"
+        ],
+        "ko": [
+          "Milo is DOWN! A tragic loss! He was so handsome!",
+          "Milo: That's it, that's the show! Tell my story!"
+        ],
+        "revive": [
+          "Milo is BACK! The crowd of nine goes WILD!"
+        ],
+        "bench": [
+          "Milo: Fine. This is my bench period. I'll be narrating from here."
+        ],
+        "gift": [
+          "Milo: IT'S A {item}! EVERYBODY LOOK AT MY {item}!"
+        ]
+      }
     },
     {
       "id": "priscilla",
@@ -24,7 +44,27 @@
       "perk_key": "xp_bonus",
       "perk_value": 0.1,
       "perk_text": "+10% XP from every fight",
-      "model": "ally_priscilla"
+      "model": "ally_priscilla",
+      "lines": {
+        "wave": [
+          "Priscilla: I'd like to remind everyone this is a coup, and I filed the paperwork.",
+          "Priscilla: Form 12-B, Permission to Have a Recess Incident. Sign here. And here.",
+          "Priscilla: Please stop swinging until I've initialed the bruise."
+        ],
+        "ko": [
+          "Priscilla: I am filing a complaint. It is about being unconscious.",
+          "Priscilla: This KO has not been notarized!"
+        ],
+        "revive": [
+          "Priscilla: I'm back. I've also filed a complaint. It has a cover page."
+        ],
+        "bench": [
+          "Priscilla: Benched? I'll need that in writing. I'll draft it myself."
+        ],
+        "gift": [
+          "Priscilla: A {item}. I have logged this under 'bribes received.' Thank you."
+        ]
+      }
     },
     {
       "id": "dex",
@@ -37,7 +77,27 @@
       "perk_key": "damage_pct",
       "perk_value": 0.07,
       "perk_text": "+7% damage",
-      "model": "ally_dex"
+      "model": "ally_dex",
+      "lines": {
+        "wave": [
+          "Dex: Page forty-one. Cut in front of me at the water fountain. Twice.",
+          "Dex: I've brought three binders. One is just for Kevins.",
+          "Dex: You're in the binder now. Everyone's in the binder."
+        ],
+        "ko": [
+          "Dex: Knocked out... that's going in the binder. Under 'unfair.'",
+          "Dex: I'm down. Mark it page... page..."
+        ],
+        "revive": [
+          "Dex: I'm up. I've turned to a new tab."
+        ],
+        "bench": [
+          "Dex: Benched. That's fine. I'll just write your name down."
+        ],
+        "gift": [
+          "Dex: A {item}. That's... actually not in the binder. I'm adding a 'nice' tab."
+        ]
+      }
     },
     {
       "id": "tank",
@@ -50,7 +110,27 @@
       "perk_key": "max_hp",
       "perk_value": 18.0,
       "perk_text": "+18 max HP",
-      "model": "ally_tank"
+      "model": "ally_tank",
+      "lines": {
+        "wave": [
+          "Tank: Hi! Sorry in advance.",
+          "Tank: Have you tried forgiving one of them?",
+          "Tank: Let's have a good clean game, everyone! Sorry!"
+        ],
+        "ko": [
+          "Tank: Sorry, everyone... I'm gonna need a minute...",
+          "Tank: Ow. That's fair. I probably deserved that."
+        ],
+        "revive": [
+          "Tank: I'm okay! Thank you for waiting."
+        ],
+        "bench": [
+          "Tank: Benched? That's fair. I'll sit here. Quietly."
+        ],
+        "gift": [
+          "Tank: Oh, a {item}! For me? I'm gonna cry. Sorry."
+        ]
+      }
     },
     {
       "id": "sunny",
@@ -63,7 +143,27 @@
       "perk_key": "crit",
       "perk_value": 0.04,
       "perk_text": "+4% critical chance",
-      "model": "ally_sunny"
+      "model": "ally_sunny",
+      "lines": {
+        "wave": [
+          "Sunny: There. Now he has a past.",
+          "Sunny: Everyone's a portrait if you look long enough.",
+          "Sunny: You hit him so beautifully. I'm sketching that."
+        ],
+        "ko": [
+          "Sunny: I've been framed... badly...",
+          "Sunny: Knocked out. On purpose. For art."
+        ],
+        "revive": [
+          "Sunny: I'm up. My mustache is still on."
+        ],
+        "bench": [
+          "Sunny: Fine. This is my bench period."
+        ],
+        "gift": [
+          "Sunny: A {item}! I'm putting it in the still life."
+        ]
+      }
     },
     {
       "id": "wren",
@@ -76,7 +176,27 @@
       "perk_key": "loot_luck",
       "perk_value": 0.15,
       "perk_text": "+15% loot luck",
-      "model": "ally_wren"
+      "model": "ally_wren",
+      "lines": {
+        "wave": [
+          "Wren: I'm taping over the school play, but I'm getting this.",
+          "Wren: I'll have the footage up by\u2014 oh, everyone's already here.",
+          "Wren: Roll it back. Let's see that again."
+        ],
+        "ko": [
+          "Wren: Cut! ...Actually, this is great footage of me down.",
+          "Wren: I'm out! I'll edit this part later!"
+        ],
+        "revive": [
+          "Wren: Back online. Where's the camera?"
+        ],
+        "bench": [
+          "Wren: Benched. I'll be in the AV room, borrowing the bell remote."
+        ],
+        "gift": [
+          "Wren: A {item}. I'll log it in the AV inventory."
+        ]
+      }
     }
   ]
 }

@@ -22,7 +22,14 @@
       ],
       "loot_chance": 0.14,
       "poise": 0,
-      "desc": "Middle-management energy with a laminated badge."
+      "desc": "Middle-management energy with a laminated badge.",
+      "offenses": [
+        "LOITERING",
+        "LOITERING TOO FAST",
+        "VISIBLE SOCKS",
+        "WRONG HALLWAY",
+        "BREATHING IN HALLWAY"
+      ]
     },
     "bully": {
       "name": "Playground Bully",
@@ -46,7 +53,13 @@
       ],
       "loot_chance": 0.22,
       "poise": 2,
-      "desc": "Slow, heavy, and absolutely convinced he is the main character."
+      "desc": "Slow, heavy, and absolutely convinced he is the main character.",
+      "offenses": [
+        "ROUGHHOUSING",
+        "UNSPORTSMANLIKE RECESS",
+        "NOODLE ARMS",
+        "TOO BIG FOR THIS HALLWAY"
+      ]
     },
     "dodgeballer": {
       "name": "Dodgeball Sniper",
@@ -71,7 +84,13 @@
       ],
       "loot_chance": 0.16,
       "projectile_speed": 15.0,
-      "desc": "Throws dodgeballs from a safe distance. Boo this student."
+      "desc": "Throws dodgeballs from a safe distance. Boo this student.",
+      "offenses": [
+        "THROWING INSIDE",
+        "NO BALL IN CLASS",
+        "UNLICENSED SPORT",
+        "PROJECTILE MISCONDUCT"
+      ]
     },
     "prefect": {
       "name": "Honor Prefect",
@@ -96,7 +115,13 @@
       "loot_chance": 0.32,
       "poise": 1,
       "double_strike": true,
-      "desc": "Elite hall law. Writes you up while you are still standing."
+      "desc": "Elite hall law. Writes you up while you are still standing.",
+      "offenses": [
+        "RULE 14-P",
+        "AUTHORITY EXCEEDED",
+        "BADGE TOO SHINY",
+        "UNPERMITTED CONDUCT"
+      ]
     }
   },
   "leaders": {
@@ -154,7 +179,12 @@
       "ability_cd": 5.5,
       "summon": null,
       "summon_arch": "hall_monitor",
-      "quote": "Walk. Don't run. Actually, run. It makes the report funnier."
+      "quote": "Walk. Don't run. Actually, run. It makes the report funnier.",
+      "offenses": [
+        "RUNNING",
+        "RUNNING AGAIN",
+        "FAILURE TO WALK"
+      ]
     },
     "captain_chad": {
       "name": "Captain Chad",
@@ -182,7 +212,12 @@
       "ability_cd": 6.8,
       "summon": null,
       "summon_arch": "hall_monitor",
-      "quote": "These monkey bars? I own them. Also the slide. Also your lunch."
+      "quote": "These monkey bars? I own them. Also the slide. Also your lunch.",
+      "offenses": [
+        "CAPTAINING WITHOUT A PERMIT",
+        "TOO MUCH GEL",
+        "UNREGISTERED CHARISMA"
+      ]
     },
     "lunch_lady_hilda": {
       "name": "Lunch Lady Hilda",
@@ -210,7 +245,12 @@
       "ability_cd": 6.4,
       "summon": null,
       "summon_arch": "bully",
-      "quote": "Seconds? You'll get seconds of my LADLE!"
+      "quote": "Seconds? You'll get seconds of my LADLE!",
+      "offenses": [
+        "LADLING WITHOUT A LICENSE",
+        "SECOND HELPINGS",
+        "GRAVY ON THE FLOOR"
+      ]
     },
     "coach_brenda": {
       "name": "Bike Rack Brenda",

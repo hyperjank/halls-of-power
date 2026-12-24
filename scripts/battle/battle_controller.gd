@@ -67,6 +67,7 @@ const MAX_ACTIVE_ENEMIES := 64          # crowd cap; excess wave spawns stream i
 const HORDE_GROWTH := 0.30              # hall-monitor headcount growth per territory level
 var pending_spawns: Array = []          # [{arch, count}] queued for the current wave
 var pending_spawn_t: float = 0.0
+var active_crew: Array = []
 var arena_params: Dictionary = {}
 var player: Player
 var allies: Array = []
@@ -123,7 +124,7 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	var stats: Dictionary = player.stats
 	var ally_count: int = int(stats.get("allies", 1))
 	var ally_spawns: Array = arena_info.get("ally_spawns", [])
-	var active_crew: Array = Game.active_companions()
+	active_crew = Game.active_companions()
 	for i in range(ally_count):
 		var a := Ally.new()
 		add_child(a)
@@ -433,7 +434,19 @@ func _next_wave() -> void:
 		Audio.sfx("roar", 0.82, -5.0)
 	else:
 		var taunt: String = str(WAVE_TAUNTS[(wave_index + level * 3 + int(territory_id.hash()) % 5) % WAVE_TAUNTS.size()])
+		if wave_index == 0:
+			var ann: String = str(encounter_data.get("announcement", ""))
+			if ann != "":
+				taunt = "PRINCIPAL POWERS, LOUDSPEAKER: \"%s\"" % ann
+				Audio.sfx("ui_confirm", 0.82, -4.0)
 		hud.show_banner(banner_text, taunt, 2.1, Color(1.0, 0.84, 0.4), boss_wave)
+	# crew barks on later waves (rotating through active classmates)
+	if wave_index >= 1 and hud != null and not active_crew.is_empty():
+		var ci: int = (wave_index - 1) % active_crew.size()
+		var comp: Dictionary = active_crew[ci]
+		var line: String = Game.crew_moment_line(str(comp.get("id", "")), "wave")
+		if line != "":
+			hud.quick_feed(line, Color(0.92, 0.94, 0.78))
 
 
 func _spawn_group(arch: String, count: int) -> void:
@@ -711,7 +724,12 @@ func on_money_collected(amount: int, _pos: Vector3, _auto: bool) -> void:
 
 func on_ally_down(a) -> void:
 	if hud != null:
-		hud.quick_feed("%s is down!  Back up in %d seconds." % [str(a.ally_name), int(Ally.DOWN_TIME)], Color(0.62, 0.88, 1.0))
+		var cid: String = str(a.get("crew_id"))
+		var line: String = Game.crew_moment_line(cid, "ko") if cid != "" else ""
+		if line != "":
+			hud.quick_feed("%s  (back in %ds)" % [line, int(Ally.DOWN_TIME)], Color(0.72, 0.9, 1.0))
+		else:
+			hud.quick_feed("%s is down!  Back up in %d seconds." % [str(a.ally_name), int(Ally.DOWN_TIME)], Color(0.62, 0.88, 1.0))
 	Audio.sfx("enemy_down", 1.05, -9.0)
 
 

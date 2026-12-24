@@ -2,6 +2,17 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v1.5.0 (inventory character preview, living crew, school announcements, ground flicker)
+
+- **Inventory now has an actual character graphic:** the Gear screen's middle column renders a live 3D **New Kid loadout preview** (rotating, holding your equipped weapon). Click any weapon in the bag and the preview shows the New Kid *trying it on* with a `TRYING // <name>` caption; otherwise it shows `WEARING // <equipped>`. No more stat-sheet-only inventory.
+- **Playground ground-tile flicker fixed at the depth-buffer level:** camera near/far changed from 0.08/220 to **0.24/190** (roughly 3× better depth precision at arena distances) and playground/schoolyard overlay gaps were widened while staying under the 6.5 cm ground-FX plane (lawn 1.9 cm, asphalt 3.5–4.2 cm, paint ≤5.4 cm; `GroundHeights` passes all layouts).
+- **Crew has voices now (battle barks, not just one line):** each of the six classmates has multiple `wave`, `ko`, `revive`, `bench` and `gift` lines in `data/crew.json`. A rotating active companion calls the next wave; getting knocked out uses a character-specific last word instead of a tooltip; benching and gifting show their reaction in the Crew panel. Examples: Milo's "Milo is DOWN! A tragic loss! He was so handsome!", Priscilla's "Form 12-B, Permission to Have a Recess Incident. Sign here. And here.", Dex's "I've brought three binders. One is just for Kevins."
+- **Principal Powers on the loudspeaker:** every territory's first wave now opens with a morning-announcement line from Principal Powers (with a bell chime) that escalates from "Please do not learn their name" to "Whoever has the bells, please give back the bells" and "Let's discuss your permanent record." (12 announcements in `data/encounters.json`).
+- **Enemies write you up:** Hall Monitors, Bullies, Dodgeballers and Prefects pop up a petty offense beside the damage when they hit you — `LOITERING`, `LOITERING TOO FAST`, `VISIBLE SOCKS`, `THROWS INSIDE`, `RULE 14-P`, etc.
+- **Officer Marge takes her own line literally:** after every charge she now stops for **3 seconds to write herself a ticket** (`TICKET: RUNNING IN HALLWAY`) — your opening.
+- **Crew models already distinct since v1.2.1** (six unique kits); the preview and unique ally models are both visible in fights.
+- **Not yet (next story pass):** full cutscenes and generated voice files, the TV-cart/mustache/binder sidekick signature moves, and the permanent-record screen; this release lays the announcement/crew-bark foundation. (Permanent-record log exists in Game; surfacing it + a short in-engine opening cutscene + recorded announcer/crew voice clips is the planned next step.)
+
 ### What's fixed in v1.4.2 (version label + fullscreen reliability)
 
 - **The bottom-left of the title screen finally shows the real version and platform** (e.g. `V1.4.2 // LINUX`), read from project settings instead of a hardcoded `V1.0`, and the window title is `HALLS OF POWER v1.4.2`. That `1.0` was a stale label on every build — it did not mean the old version was running, but now you can tell at a glance.

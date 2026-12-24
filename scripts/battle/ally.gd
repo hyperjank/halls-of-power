@@ -8,6 +8,7 @@ const DOWN_TIME := 9.0
 
 var index: int = 0
 var ally_name: String = "Sidekick"
+var crew_id: String = ""
 var damage: float = 11.0
 var speed: float = 4.2
 var target: Actor = null
@@ -35,6 +36,7 @@ func setup_ally(p_battle, p_index: int, pos: Vector3, p_crew: Dictionary = {}) -
 	damage = float(ad.get("damage", 11)) + 2.3 * float(lvl - 1)
 	if not p_crew.is_empty():
 		ally_name = str(p_crew.get("name", ally_name))
+		crew_id = str(p_crew.get("id", ""))
 		var cb: Dictionary = Game.companion_combat_bonus(str(p_crew.get("id", "")))
 		max_hp = round(max_hp * float(cb.get("hp_mult", 1.0)))
 		damage *= float(cb.get("damage_mult", 1.0))
