@@ -58,7 +58,7 @@ func _build() -> void:
 	_blob.mesh = quad
 	_blob.material_override = Assets.fx_material("fx_blob", false, false)
 	_blob.rotation.x = -PI / 2
-	_blob.position.y = 0.022
+	_blob.position.y = 0.058
 	_blob.scale = Vector3.ONE * model_scale
 	_blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_blob)

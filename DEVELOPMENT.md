@@ -121,6 +121,13 @@ See `TODO.md` for the prioritized list. Highest priority after the ending rerun:
 - `tests/BoundsTest.tscn`: still **PASS** (Room 1A is the only unscaled layout, so seam coordinates are unchanged).
 - Manual visual checks: weapon now points outward/forward in `battle_rm101_clash.png`; long-item and crew screens show no clipped buttons; `ui_title.png` recaptured clean (no save).
 
+## v1.1.1 hotfix verification
+
+- **Ground heights:** outdoor asphalt/lawn overlays had been raised 7–17 cm and then uniformly scaled 1.6×, putting the park asphalt ~22 cm and lawn ~11 cm above the y=0 collider plane; gym centre-court paint (up to ~8 cm), library wood strips, art splats and the auditorium runner had the same problem at smaller scale, hiding `Fx.telegraph_ring` (y=0.075) and `Fx.telegraph_line` (y=0.065). All overlays were brought down to a 1–5 cm band: playground/schoolyard lawn 0.010, asphalt 0.022, markings/hopscotch/keys ~0.026–0.030 (×1.6 → 1.6 cm lawn, 3.5 cm asphalt, ≤4.8 cm paint); gym paint 0.006–0.013 (×1.75 → ≤2.8 cm); art splats 0.007–0.008; library strips 0.004/0.008; auditorium runner 0.004/0.008. Character blob shadow raised 0.022 → 0.058 so it stays above the paint; mip-mapped sampling remains for distant stability.
+- **New regression test `tests/GroundHeights.tscn`:** `playground/floor_asphalt top=0.0464 m`, `playground/floor_grass 0.0160`, `schoolyard/floor_asphalt 0.0480`, `gym/floor_wood 0.0280`, `library/floor_wood 0.0124` — all below the 0.065 line-FX plane; `GROUND_DONE all_ok=true`.
+- **TRAIN float stats:** added `"hype_regen"` to `float_keys` in `Game.upgrade_item`. `FeatureTest` now upgrades a probe item carrying every fractional stat: `hype_regen=0.054`, `lifesteal=0.0216`, `guard_break=0.054`, `all_positive=true`; the normal TRAIN case rose 305.7 → 349.0 power for $311.
+- `tests/ArenaTour.tscn`: 12/12 arenas saved after the height changes; playground and gym visually checked (swing sets upright, lawn clean, court paint sitting just above the parquet).
+
 ## How to run & test
 
 See `README.md` (run, controls, layout, test commands) and `docs/ASSET_PIPELINE.md` (how to rebuild/extend assets).

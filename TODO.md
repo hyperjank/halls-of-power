@@ -49,6 +49,8 @@ Prioritized backlog. Check items off as they are verified in real runs, not when
 
 ## Done (verified)
 
+- [x] **v1.1.1 hotfix:** outdoor/gym/other ground overlays reduced to a 1–5 cm band after scaling so feet sit on the floor and boss telegraphs/blobs show above it (regression: `GroundHeights`, `all_ok=true`); `hype_regen` added to float upgrade keys so TRAIN no longer zeroes it (regression: `FeatureTest` probe, 0.05 → 0.054).
+
 - [x] **v1.1 playtest round:** bigger scaled arenas; grass z-fight + mipmap shimmer fixes; upright swing sets; weapon aimed outward; scrollable inventory detail + EQUIP BEST + SELL JUNK + TRAIN upgrade + cash display; wrap-safe locker popup; six-companion Crew system (`data/crew.json`, `CrewUI`, perks, gifts, quotes, activation cap 5, `C` hotkey, sidebar button); ally line-of-sight against walls; shader colour grade and richer grass. Verified by `FeatureTest`, `UiFlowTest`, `ArenaTour`, `BoundsTest`, and full `CampaignTest` `/tmp/campaign7.log` (12/12, 1 defeat/retry, 384 s at 2×, level 16, zero script errors).
 
 - [x] Full 12-territory campaign cleared by autopilot **0 defeats** after the 2-ally / Little Playground / XP-curve tune (302 s real at 2×, final level 16; `/tmp/campaign4.log`); first post-balance run had 1 defeat and uncovered the early-game spike.

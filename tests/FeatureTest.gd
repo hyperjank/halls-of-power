@@ -27,6 +27,23 @@ func _run() -> void:
 	for tid in ["little_yard", "gym", "art_room", "computer_lab"]:
 		Game.capture_territory(tid)
 	Game.gain_money(900)
+	# --- regression: TRAIN must keep small float stats (hype_regen etc.) as floats
+	var probe := {"id": "probe_floats", "slot": "charm", "name": "Fraction Probe", "rarity": "common", "level": 1, "value": 10, "stats": {
+		"hype_regen": 0.05, "lifesteal": 0.02, "crit": 0.02, "guard_break": 0.05, "attack_rate": 0.8, "reach": 2.5,
+		"knock": 3.2, "move_speed": 0.1, "damage_pct": 0.04, "attack_speed": 0.05, "special_power": 0.08,
+		"special_cost": 0.05, "loot_luck": 0.03, "xp_bonus": 0.03, "damage": 10}}
+	Game.add_item(probe, false)
+	var probe_ok: bool = Game.upgrade_item("probe_floats")
+	var ps: Dictionary = Game.get_item("probe_floats").get("stats", {})
+	var probe_float_ok := true
+	for fk in ["hype_regen", "lifesteal", "crit", "guard_break", "attack_rate", "reach", "knock", "move_speed", "damage_pct", "attack_speed", "special_power", "special_cost", "loot_luck", "xp_bonus"]:
+		if float(ps.get(fk, 0.0)) > 0.009:
+			pass
+		elif float(ps.get(fk, 0.0)) <= 0.0:
+			probe_float_ok = false
+	# guard_break/special_cost etc. are all well above zero; hype_regen was the one rounded to 0 before
+	print("FEATURE upgrade_floats ok=", probe_ok, " hype_regen=", ps.get("hype_regen", 0.0), " lifesteal=", ps.get("lifesteal", 0.0), " guard_break=", ps.get("guard_break", 0.0), " all_positive=", probe_float_ok)
+	Game.sell_item("probe_floats")
 	# one big flashy weapon with a long name + four extra spares to sell
 	var strong: Dictionary = GameData.roll_item(9, {"base_id": "hallpass", "slot": "weapon", "rarity": "legendary"})
 	if strong.is_empty():

@@ -748,7 +748,7 @@ func upgrade_item(item_id: String) -> bool:
 	p["money"] = int(p["money"]) - cost
 	# Each level adds 8% to every stat on the item, so upgrades stay relevant at any tier.
 	var st: Dictionary = it.get("stats", {})
-	var float_keys := ["crit", "damage_pct", "attack_rate", "attack_speed", "move_speed", "lifesteal", "hype_gain", "special_power", "special_cost", "loot_luck", "xp_bonus", "reach", "knock", "guard_break"]
+	var float_keys := ["crit", "damage_pct", "attack_rate", "attack_speed", "move_speed", "lifesteal", "hype_gain", "hype_regen", "special_power", "special_cost", "loot_luck", "xp_bonus", "reach", "knock", "guard_break"]
 	for k in st.keys():
 		var v: float = float(st[k]) * 1.08
 		if k in float_keys:
