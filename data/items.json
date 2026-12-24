@@ -513,6 +513,23 @@
       },
       "flavor": "It binds forty pages at a time. Nobody has asked how many bones.",
       "trait": "vuln"
+    },
+    {
+      "id": "deep_dish_tray",
+      "slot": "weapon",
+      "name": "Deep-Dish Lunch Tray",
+      "model": "lunch_tray",
+      "tier": 3,
+      "req": 5,
+      "stats": {
+        "damage": 24,
+        "attack_rate": 0.86,
+        "reach": 2.6,
+        "arc": 130,
+        "knock": 7.5
+      },
+      "flavor": "Heavier than it looks. Mostly because of the tray.",
+      "trait": "slammer"
     }
   ],
   "affixes": {

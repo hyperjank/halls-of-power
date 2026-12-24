@@ -2,6 +2,23 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v1.9.0 (Heelys animation + feel, real humanoid ragdolls, dodgeable shots, new depth, remapped pad)
+
+- **Heelys are now actually rollerblading, not ice:**
+  - The New Kid has a **distinct Heelys riding stance** — crouched forward lean, scissored feet, arms out for balance, subtle wobble — plus **glowing cyan wheels** under both shoes that spin with speed. No more run cycle while rolling.
+  - **Feel:** quick push-off (21 m/s² accel, faster reverse carve at 34), 1.46× top speed, normal turning, and real braking (9.5 decel — stopped from 8.2 m/s to 2.35 in 0.6 s instead of gliding forever). Jumping while rolling gets a slightly higher pop.
+  - **Heelys dash = tackle:** dashing while Heelys are on damages and staggers every enemy you hit through (once per dash). `MovementTest` snapshot verified the stance; heelys speed 8.21, glide 2.35.
+- **Real humanoid ragdolls:** deaths now launch a 5–7-piece articulated-looking ragdoll (head sphere, torso, legs, arm(s), weapon for captains/bruisers) with rigid-body physics, spin, bounce, 3–4 s life and auto-cleanup; `RagdollTest` reports 5 pieces for a regular and screenshots confirm chunks visible tumbling. Old 2-cube debris retired.
+- **Enemy projectiles are no longer 100% hits:** aim now has distance-scaled lateral/vertical spread (0.35–1.3 m), randomized lead, volley balls get ±2.8° jitter and scatter; hit radius cut from 0.55 to 0.34 — sidestep, jump, or dash through dodgeballs.
+- **Gameplay depth:**
+  - **Ground slam:** press Heavy (RMB / X) while airborne to drop fast and smash a 3.2 m AoE with stun + knockback, ring/burst/shake and +12 HYPE.
+  - **Slammer weapon trait** (+35% heavy/air-slam damage, +0.7 m slam radius) and new weapon base **Deep-Dish Lunch Tray** (lunch_tray model, tier 3) using it.
+  - **New enemy archetype: Pep Squad Captain** (`cheer_captain`) — support cheerleader who pulses a 5.6 m `HYPE UP!` heal (+12% HP to nearby enemies) every 7 s; added to Gym, Cafeteria, Big Yard and Auditorium waves.
+  - **Crew banter** between waves (Priscilla/Dex "Kevins", Milo/Priscilla crowd of nine, Tank/Dex binder forgiveness, Wren/vent, Sunny/Tank card).
+  - **Voiced boss intros:** 7 new non-Zizek Breeze clips play over boss banners — Marge, Hilda, Bookworm, Admin Admin, Chad, Coach Brenda and Principal Powers ("Let's discuss your PERMANENT RECORD").
+- **Controller remap (as requested):** **A = jump**, **RT = basic/light attack**, X heavy, Y Hall Storm, B dash, **LT = sprint**, **L3 = Heelys**, LB snack, RB interact, Start pause, Back gear; left stick move, right stick camera; D-pad/left stick + A/B in menus. Keyboard unchanged: Space jump, Shift sprint, C dash, V Heelys, LMB/RMB attack, Q Storm, R snack, E interact, Tab gear. HUD/title/README updated; `DeckTest` verifies all new bindings.
+- **Android:** versionCode 6 / version 1.9.0, same signing key and GitHub auto-update.
+
 ### What's fixed in v1.8.2 (HUD control hint)
 
 - Bottom-of-screen battle hint now matches the new movement kit: `SPACE JUMP · SHIFT SPRINT · C DASH · V HEELYS · LMB/RMB ATTACK · Q STORM · R SNACK · E PICKUP · TAB GEAR`.

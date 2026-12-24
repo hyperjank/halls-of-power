@@ -56,6 +56,8 @@ var air_dash_available: bool = true
 var sprinting: bool = false
 var heelys_on: bool = false
 var input_swapped_t: float = 0.0
+var air_slam_active: bool = false
+var _tackle_hits: Dictionary = {}
 var heal_cd: float = 0.0
 var snacks_left: int = 1
 var hype: float = 0.0
@@ -248,9 +250,19 @@ func _physics_process(delta: float) -> void:
 	mantle_cd = maxf(0.0, mantle_cd - delta)
 	if in_heelys:
 		heelys_on = not heelys_on
+		if model != null:
+			model.set_heelys(heelys_on)
 		if battle != null and battle.hud != null:
 			battle.hud.quick_feed("HEELYS %s" % ("ON — lean into it!" if heelys_on else "OFF"), Color(0.65, 0.92, 1.0))
 		Audio.sfx("ui_confirm" if heelys_on else "ui_back", 1.1 if heelys_on else 0.9, -7.0)
+	if air_slam_active:
+		if is_on_floor():
+			_execute_air_slam()
+		else:
+			velocity.y = -16.0
+	if in_heavy and not is_on_floor() and atk_state == Atk.NONE and not air_slam_active and stun_t <= 0.0:
+		_start_air_slam()
+		in_heavy = false
 	if in_jump:
 		jump_buffer_t = 0.15
 	if is_on_floor():
@@ -279,7 +291,7 @@ func _physics_process(delta: float) -> void:
 			Fx.ring(battle, global_position + Vector3(0, 0.9, 0), 1.1, Color(0.8, 0.95, 1.0), 0.22, 0.22)
 			Audio.sfx("dash", 1.15, -5.0)
 		elif is_on_floor() or coyote_t > 0.0:
-			velocity.y = 9.0
+			velocity.y = 9.4 if heelys_on else 9.0
 			coyote_t = 0.0
 			jump_buffer_t = 0.0
 			Fx.burst(battle, global_position + Vector3(0, 0.05, 0), Color(0.9, 0.88, 0.78), 3, 0.8, 0.2, "fx_glow", 0.24)
@@ -323,6 +335,8 @@ func _physics_process(delta: float) -> void:
 		move_actor(delta, dash_dir * 17.5, 90.0)
 		set_facing_dir(dash_dir, delta, 25.0)
 		model.set_locomotion(1.2)
+		if heelys_on:
+			_heelys_tackle_hits()
 		dash_fx_t -= delta
 		if dash_fx_t <= 0.0:
 			dash_fx_t = 0.05
@@ -393,13 +407,17 @@ func _physics_process(delta: float) -> void:
 		desired = Vector3.ZERO
 	else:
 		if heelys_on and is_on_floor() and atk_state == Atk.NONE:
-			# Heelys: low-friction rolling — fast top speed, lazy acceleration, long glide
+			# Heelys: rollerblade feel — quick push-off + crisp carve, modest coast, never "ice"
+			var cur_h: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
 			if move_dir.length() > 0.05:
-				desired = move_dir * speed * 1.5
-				set_facing_dir(move_dir, delta, 9.0)
-				move_actor(delta, desired, 6.5)
+				desired = move_dir * speed * 1.46
+				var dot: float = cur_h.normalized().dot(move_dir.normalized()) if cur_h.length() > 0.2 else 1.0
+				var acc: float = 21.0 if dot > -0.25 else 34.0
+				set_facing_dir(move_dir, delta, 12.5)
+				move_actor(delta, desired, acc)
 			else:
-				move_actor(delta, Vector3.ZERO, 3.2)
+				# heels brake rather than glide forever
+				move_actor(delta, Vector3.ZERO, 9.5)
 		else:
 			desired = move_dir * speed * speed_mult
 			if atk_state == Atk.NONE and move_dir.length() > 0.05:
@@ -413,7 +431,54 @@ func _physics_process(delta: float) -> void:
 		cam_yaw = lerp_angle(cam_yaw, rotation.y, clampf(delta * 2.2, 0.0, 1.0))
 
 
+func _start_air_slam() -> void:
+	air_slam_active = true
+	velocity.y = -16.0
+	model.play_attack(3, 0.4)
+	Fx.ring(battle, global_position + Vector3(0, 0.15, 0), 1.3, Color(0.95, 0.85, 0.55), 0.24, 0.25)
+	Audio.sfx("swing_heavy", 1.05, -4.0)
+
+
+func _execute_air_slam() -> void:
+	air_slam_active = false
+	var wtrait: String = str(stats.get("weapon_trait", "none"))
+	var mult: float = 1.90 if wtrait == "slammer" else 1.65
+	var radius: float = 3.9 if wtrait == "slammer" else 3.2
+	var dmg: float = float(stats.weapon_damage) * mult
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var dxz: float = Vector2(e.global_position.x - global_position.x, e.global_position.z - global_position.z).length()
+		if dxz <= radius and absf(e.global_position.y - global_position.y) <= 2.6:
+			e.take_damage(dmg, global_position, 8.0, {"stun": 0.45, "knock_scale": 1.15})
+			Fx.hit(battle, e.chest_pos(), Color(1.0, 0.82, 0.45), true)
+	Fx.ring(battle, global_position + Vector3(0, 0.12, 0), radius, Color(1.0, 0.86, 0.5), 0.4, 0.3)
+	Fx.burst(battle, global_position + Vector3(0, 0.2, 0), Color(0.95, 0.9, 0.75), 10, 1.8, 0.25, "fx_glow", 0.32)
+	battle.add_shake(0.34)
+	Audio.sfx("slam", 0.95, -1.0)
+	hype = minf(float(stats.hype_max), hype + 12.0)
+	model.cancel_attack()
+	model.play_attack(3, 0.22)
+
+
+func _heelys_tackle_hits() -> void:
+	var dmg: float = float(stats.weapon_damage) * 0.75
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var id: int = e.get_instance_id()
+		if _tackle_hits.has(id):
+			continue
+		var dxz: float = Vector2(e.global_position.x - global_position.x, e.global_position.z - global_position.z).length()
+		if dxz <= 1.6 and absf(e.global_position.y - global_position.y) <= 2.2:
+			_tackle_hits[id] = true
+			e.take_damage(dmg, global_position, 6.5, {"stun": 0.3})
+			Fx.hit(battle, e.chest_pos(), Color(0.65, 0.95, 1.0), false)
+			Audio.sfx("hit_light", 1.15, -6.0)
+
+
 func _start_dash(move_dir: Vector3) -> void:
+	_tackle_hits.clear()
 	dash_dir = move_dir.normalized() if move_dir.length() > 0.1 else forward()
 	dash_t = 0.19
 	dash_cd = 0.78
@@ -560,7 +625,10 @@ func _execute_melee_hit() -> void:
 			if idx == 2:
 				battle.add_shake(0.28)
 	elif atk_state == Atk.HEAVY:
-		var hits2: int = _melee_hit(float(stats.reach) + 0.85, 360.0, HEAVY_MULT, 2.35, true, 0.45)
+		var wt: String = str(stats.get("weapon_trait", "none"))
+		var hmult: float = HEAVY_MULT * (1.35 if wt == "slammer" else 1.0)
+		var hreach: float = 0.85 + (0.35 if wt == "slammer" else 0.0)
+		var hits2: int = _melee_hit(float(stats.reach) + hreach, 360.0, hmult, 2.35, true, 0.45)
 		Fx.slash(battle, global_position, float(stats.reach) + 1.1, Color(1.0, 0.55, 0.22), true)
 		Fx.ring(battle, global_position, float(stats.reach) + 1.2, Color(1.0, 0.8, 0.4), 0.34, 0.25)
 		battle.add_shake(0.55)

@@ -8,7 +8,7 @@ var vel: Vector3 = Vector3.ZERO
 var damage: float = 8.0
 var life: float = 3.0
 var team: String = "enemy"
-var hit_radius: float = 0.55
+var hit_radius: float = 0.34
 var visual: Node3D
 var bounces_left: int = 0
 

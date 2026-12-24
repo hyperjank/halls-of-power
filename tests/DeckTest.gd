@@ -18,10 +18,13 @@ func _wait(sec: float) -> void:
 
 func _run() -> void:
 	await _wait(0.5)
-	print("DECK bindings attack_A=", _has_joy_button("attack", JOY_BUTTON_A),
+	print("DECK bindings jump_A=", _has_joy_button("jump", JOY_BUTTON_A),
+		" attack_RT=", _has_joy_axis("attack", JOY_AXIS_TRIGGER_RIGHT),
 		" heavy_X=", _has_joy_button("heavy_attack", JOY_BUTTON_X),
 		" special_Y=", _has_joy_button("special_attack", JOY_BUTTON_Y),
 		" dash_B=", _has_joy_button("dash", JOY_BUTTON_B),
+		" sprint_LT=", _has_joy_axis("sprint", JOY_AXIS_TRIGGER_LEFT),
+		" heelys_L3=", _has_joy_button("heelys", JOY_BUTTON_LEFT_STICK),
 		" heal_LB=", _has_joy_button("heal", JOY_BUTTON_LEFT_SHOULDER),
 		" interact_RB=", _has_joy_button("interact", JOY_BUTTON_RIGHT_SHOULDER),
 		" move_axis=", _has_joy_axis("move_left", JOY_AXIS_LEFT_X),

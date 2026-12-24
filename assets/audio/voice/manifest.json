@@ -48,5 +48,40 @@
     "file": "marge_wave.wav",
     "speaker": "Officer Marge",
     "text": "Walk. Do not run. ...Oh. Running. During hall duty. Ticket."
+  },
+  "boss_officer_marge": {
+    "file": "boss_officer_marge.wav",
+    "speaker": "Officer Marge",
+    "text": "Walk. Don't run. Actually, run. It makes the report funnier."
+  },
+  "boss_lunch_lady_hilda": {
+    "file": "boss_lunch_lady_hilda.wav",
+    "speaker": "Lunch Lady Hilda",
+    "text": "Seconds? You'll get seconds of my ladle!"
+  },
+  "boss_the_bookworm": {
+    "file": "boss_the_bookworm.wav",
+    "speaker": "The Bookworm",
+    "text": "Shhh! This is a library. Your defeat will be whispered."
+  },
+  "boss_admin_admin": {
+    "file": "boss_admin_admin.wav",
+    "speaker": "Admin Admin",
+    "text": "Your account has been locked due to suspicious awesomeness."
+  },
+  "boss_captain_chad": {
+    "file": "boss_captain_chad.wav",
+    "speaker": "Captain Chad",
+    "text": "These monkey bars? I own them. Also the slide. Also your lunch."
+  },
+  "boss_coach_brenda": {
+    "file": "boss_coach_brenda.wav",
+    "speaker": "Bike Rack Brenda",
+    "text": "You want my bike rack? You'll have to go through the whole recess first!"
+  },
+  "boss_principal_powers": {
+    "file": "boss_principal_powers.wav",
+    "speaker": "Principal Powers",
+    "text": "So. You finally made it to the principals office. Let's discuss your permanent record."
   }
 }

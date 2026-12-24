@@ -90,6 +90,7 @@ var _principal_record_t: float = 8.0
 var _tank_voiced: bool = false
 var _admin_swap_t: float = 7.0
 var _admin_pa_announced: bool = false
+var _banter_done: bool = false
 # ---- whole-school war mode (base capture / armies / crowd units)
 var war_mode: bool = false
 var war_bases: Array = []
@@ -466,6 +467,9 @@ func _next_wave() -> void:
 		Audio.play_music("boss", 0.6)
 		Audio.sfx("roar", 0.82, -5.0)
 		var lidb: String = str(w.get("leader", leader_id))
+		var bvid: String = "boss_" + lidb
+		if Audio.has_voice(bvid):
+			Audio.voice(bvid)
 		if lidb == "lunch_lady_hilda" and _crew_active("tank") and hud != null:
 			hud.quick_feed("TANK: \"Ma'am, that is not a ladle.\"", Color(0.95, 0.9, 0.72))
 		if lidb == "the_bookworm" and hud != null:
@@ -494,6 +498,9 @@ func _next_wave() -> void:
 			if Audio.has_voice(vclip):
 				Audio.voice(vclip)
 	_crew_wave_tricks()
+	if not _banter_done and wave_index >= 1 and active_crew.size() >= 2 and hud != null:
+		_banter_done = true
+		_crew_banter()
 	if hud != null and wave_index >= 1:
 		for a in allies:
 			if not is_instance_valid(a) or a.get("dead") == true:
@@ -1319,3 +1326,25 @@ func _tick_battle_gags(delta: float) -> void:
 			if line.length() > 58:
 				line = line.substr(0, 55) + "..."
 			hud.quick_feed("PRINCIPAL POWERS: \"Your permanent record says: %s\"" % line, Color(1.0, 0.8, 0.45))
+
+
+func _crew_banter() -> void:
+	var have: Array = []
+	for c in active_crew:
+		have.append(str(c.get("id", "")))
+	var exchanges: Array = [
+		{"a": "priscilla", "b": "dex", "la": "PRISCILLA: How many names are in that binder?", "lb": "DEX: This one's just Kevins."},
+		{"a": "milo", "b": "priscilla", "la": "MILO: The crowd goes wild!", "lb": "PRISCILLA: There are nine people here, Milo. MILO: The crowd of NINE goes wild!"},
+		{"a": "tank", "b": "dex", "la": "TANK: Have you tried forgiving one of them?", "lb": "DEX: I'm putting you in the binder. TANK: That's fair."},
+		{"a": "priscilla", "b": "wren", "la": "PRISCILLA: Is that vent approved?", "lb": "WREN: Which vent? PRISCILLA: The one you're in."},
+		{"a": "sunny", "b": "tank", "la": "SUNNY: You hit him so beautifully.", "lb": "TANK: I sent his mom a card."},
+	]
+	var pool: Array = []
+	for ex in exchanges:
+		if str(ex.a) in have and str(ex.b) in have:
+			pool.append(ex)
+	if pool.is_empty():
+		return
+	var pick: Dictionary = pool[randi() % pool.size()]
+	hud.quick_feed(str(pick.la), Color(0.92, 0.94, 0.82))
+	hud.quick_feed(str(pick.lb), Color(0.82, 0.92, 0.98))

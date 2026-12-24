@@ -35,6 +35,8 @@ var _dead_dir: float = 1.0
 var _flash: float = 0.0
 var _flash_t: float = 0.0
 var _idle_offset: float = 0.0
+var _heely_mode: bool = false
+var _heely_wheels: Array = []
 
 var _head_mat: Material
 var _blob: MeshInstance3D
@@ -152,6 +154,33 @@ func set_weapon(key: String) -> void:
 
 
 # ------------------------------------------------------------------ animation triggers
+func set_heelys(on: bool) -> void:
+	_heely_mode = on
+	if _heely_wheels.is_empty() and piv.has("foot_l") and piv.has("foot_r"):
+		var wmat := StandardMaterial3D.new()
+		wmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		wmat.albedo_color = Color(0.35, 0.88, 1.0)
+		for side in ["l", "r"]:
+			var foot: Node3D = piv["foot_" + side]
+			for zoff in [-0.02, 0.075]:
+				var w := MeshInstance3D.new()
+				var cm := CylinderMesh.new()
+				cm.top_radius = 0.062
+				cm.bottom_radius = 0.062
+				cm.height = 0.052
+				cm.radial_segments = 8
+				cm.rings = 1
+				w.mesh = cm
+				w.material_override = wmat
+				w.rotation.z = PI * 0.5
+				w.position = Vector3(0.0, -0.075, zoff)
+				foot.add_child(w)
+				_heely_wheels.append(w)
+	for w in _heely_wheels:
+		if is_instance_valid(w):
+			w.visible = on
+
+
 func set_locomotion(amount: float) -> void:
 	_locomotion = clampf(amount, 0.0, 1.5)
 
@@ -223,6 +252,10 @@ func _process(delta: float) -> void:
 		if _flash_t <= 0.0 and not _dead:
 			mat.set_shader_parameter("flash", 0.0)
 
+	if not _dead and _heely_mode:
+		for w in _heely_wheels:
+			if is_instance_valid(w) and w.visible:
+				w.rotate_object_local(Vector3.UP, -delta * (4.0 + _locomotion * 14.0))
 	if _dead:
 		_dead_t += delta
 		var k: float = clampf(_dead_t / 0.38, 0.0, 1.0)
@@ -295,6 +328,23 @@ func _process(delta: float) -> void:
 	el_r.rotation = Vector3(0.72 + maxf(0.0, -sw) * 0.14 * run_w, -0.06, 0.0)
 	wr_r.rotation = Vector3(-0.05, 0.0, -0.05)
 
+	# heelys riding stance: crouched forward lean, scissored feet, arms out for balance
+	if _heely_mode and not _attacking and not _spin:
+		var roll: float = clampf(move_speed, 0.0, 1.4)
+		var wob: float = sin(_anim_time * 6.5)
+		hips.position.y = 0.875 + absf(wob) * 0.014 * roll
+		torso.rotation = Vector3(0.30 + 0.12 * roll, wob * 0.07 * roll, 0.07)
+		head.rotation = Vector3(-0.24 - 0.04 * roll, -wob * 0.07 * roll, 0.0)
+		leg_l.rotation = Vector3(0.30, 0.0, -0.11)
+		leg_r.rotation = Vector3(-0.34, 0.0, 0.11)
+		knee_l.rotation = Vector3(-0.48 - 0.20 * roll, 0.0, 0.0)
+		knee_r.rotation = Vector3(-0.60 + 0.18 * roll, 0.0, 0.0)
+		foot_l.rotation = Vector3(0.06, 0.0, 0.0)
+		foot_r.rotation = Vector3(0.06, 0.0, 0.0)
+		sh_l.rotation = Vector3(-0.20 + wob * 0.12 * roll, 0.10, -0.82)
+		el_l.rotation = Vector3(0.42, 0.0, 0.0)
+		sh_r.rotation = Vector3(0.02 - wob * 0.08 * roll, -0.10, 0.78)
+		el_r.rotation = Vector3(0.56, 0.0, 0.0)
 	# hit flinch overlay
 	if _flinch_t > 0.0:
 		_flinch_t -= delta

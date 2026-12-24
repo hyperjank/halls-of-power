@@ -172,12 +172,12 @@ func _build_help() -> void:
 	left.add_child(UIKit.label("CONTROLS  //  HALLWAY COMBAT", 9, UIKit.TEAL, "pixel_bold"))
 	for line in [
 		"WASD  move     MOUSE  camera     WHEEL  zoom",
-		"SPACE  jump / double jump / wall jump / auto-mantle",
-		"SHIFT  sprint     C  dash (one air dash per jump too)",
-		"V  toggle HEELYS (roll fast, glide, lazy turns)",
-		"LMB  light combo (chain 3 swings)",
-		"RMB  heavy crowd-breaker (wide 360° hit)",
-		"Q  HALL STORM special — spends 60 HYPE",
+		"SPACE / A  jump / double jump / wall jump / auto-mantle",
+		"SHIFT / LT  sprint     C / B  dash     RT  basic attack     X  heavy",
+		"V  HEELYS (roll stance + wheels; C dash = tackle)",
+		"LMB / RT  light combo (chain 3 swings)",
+		"RMB / X  heavy (in the air: ground SLAM!)",
+		"Y / Q  HALL STORM special — spends 60 HYPE",
 		"R  eat a snack     E  pick up nearby loot",
 		"TAB / I  gear, loot & permanent record     ESC  pause"
 	]:

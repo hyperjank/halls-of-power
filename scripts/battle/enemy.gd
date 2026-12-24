@@ -70,6 +70,7 @@ var slow_amt: float = 0.0
 var vuln_t: float = 0.0
 var vuln_amt: float = 0.0
 var offense_cd: float = 0.0
+var _support_t: float = 2.5
 var telegraph_node: Node3D = null
 var telegraph_extra: Dictionary = {}
 var dust_t: float = 0.0
@@ -131,6 +132,10 @@ func _physics_process(delta: float) -> void:
 	guard_chip = maxf(0.0, guard_chip - 0.10 * delta)
 	slow_t = maxf(0.0, slow_t - delta)
 	offense_cd = maxf(0.0, offense_cd - delta)
+	_support_t -= delta
+	if role == "support" and _support_t <= 0.0 and not dead:
+		_support_t = 7.0
+		_do_cheer()
 	vuln_t = maxf(0.0, vuln_t - delta)
 	if slow_t <= 0.0:
 		slow_amt = 0.0
@@ -464,6 +469,19 @@ func _start_ranged_attack() -> void:
 	Audio.sfx("swing_light", 1.2, -10.0)
 
 
+func _do_cheer() -> void:
+	if battle == null:
+		return
+	Fx.ring(battle, global_position, 4.6, Color(1.0, 0.8, 0.42), 0.4, 0.28)
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.5, 0), "HYPE UP!", Color(1.0, 0.86, 0.45), 0.0042, 1.6, 0.25)
+	Audio.sfx("ui_confirm", 0.9, -5.0)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e == self or e.dead:
+			continue
+		if e.global_position.distance_to(global_position) <= 5.6:
+			e.hp = minf(float(e.max_hp), float(e.hp) + float(e.max_hp) * 0.12)
+
+
 func _spawn_projectile(from_pos: Vector3, toward: Vector3, dmg: float, spd: float) -> void:
 	var p := DodgeballProjectile.new()
 	battle.add_child(p)
@@ -476,7 +494,11 @@ func _fire_at_target() -> void:
 	if target == null or not is_instance_valid(target) or target.dead:
 		return
 	var from_pos: Vector3 = chest_pos() + forward() * 0.7
-	var aim: Vector3 = target.chest_pos() + Vector3(target.velocity.x, 0, target.velocity.z) * 0.22
+	var to_t: Vector3 = target.chest_pos() - from_pos
+	var dist: float = to_t.length()
+	var spread: float = clampf(dist * 0.06, 0.35, 1.30)
+	var aim: Vector3 = target.chest_pos() + Vector3(target.velocity.x, 0, target.velocity.z) * randf_range(0.03, 0.24)
+	aim += Vector3(randf_range(-spread, spread), randf_range(-0.10, 0.22), randf_range(-spread, spread))
 	_spawn_projectile(from_pos, aim, float(stats.get("damage", 8)) * 0.95, projectile_speed)
 	state = "recover"
 	state_t = 0.0
@@ -582,10 +604,11 @@ func _do_volley() -> void:
 	var count: int = 5
 	var dmg: float = float(stats.get("damage", 10)) * 0.72
 	for i in range(count):
-		var ang: float = deg_to_rad(-36.0 + i * 18.0)
+		var ang: float = deg_to_rad(-36.0 + i * 18.0 + randf_range(-2.8, 2.8))
 		var d: Vector3 = base_dir.rotated(Vector3.UP, ang)
 		var aim: Vector3 = chest_pos() + d * 9.0
-		aim.y = 1.05
+		aim.y = 1.05 + randf_range(-0.14, 0.14)
+		aim += d.cross(Vector3.UP) * randf_range(-0.7, 0.7)
 		_spawn_projectile(chest_pos() + d * 0.7, aim, dmg, 12.5)
 	Fx.burst(battle, chest_pos(), Color(1.0, 0.7, 0.4), 8, 1.6, 0.28, "fx_spark", 0.4)
 	battle.add_shake(0.2)
@@ -735,7 +758,7 @@ func on_death(from_pos: Vector3, opts: Dictionary) -> void:
 	rdir.y = 0.0
 	if rdir.length() > 0.01:
 		rdir = rdir.normalized()
-	Ragdoll.spawn(battle, global_position + Vector3(0, 0.95, 0), rcol, rdir * 3.6 + Vector3(0, 2.2, 0), is_leader or role == "bruiser")
+	Ragdoll.spawn(battle, global_position + Vector3(0, 0.95, 0), rcol, rdir * 2.0 + Vector3(0, 1.4, 0), is_leader or role == "bruiser")
 	super.on_death(from_pos, opts)
 	if model != null:
 		model.visible = false

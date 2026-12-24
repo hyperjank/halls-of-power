@@ -35,7 +35,10 @@ func _run() -> void:
 	await _tap("heelys")
 	var heel: bool = p.heelys_on
 	Input.action_press("move_forward")
-	await _wait(1.0)
+	await _wait(0.5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://screenshots/movement_heelys.png"))
+	await _wait(0.5)
 	var hspeed: float = Vector2(p.velocity.x, p.velocity.z).length()
 	Input.action_release("move_forward")
 	await _wait(0.6)

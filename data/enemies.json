@@ -122,6 +122,36 @@
         "BADGE TOO SHINY",
         "UNPERMITTED CONDUCT"
       ]
+    },
+    "cheer_captain": {
+      "name": "Pep Squad Captain",
+      "model": "ally",
+      "scale": 1.0,
+      "role": "support",
+      "hp": 72,
+      "damage": 8,
+      "speed": 3.05,
+      "radius": 0.42,
+      "attack_range": 2.0,
+      "attack_arc": 75,
+      "windup": 0.42,
+      "recover": 0.55,
+      "cooldown": 1.05,
+      "knock_resist": 0.0,
+      "xp": 18,
+      "money": [
+        4,
+        8
+      ],
+      "loot_chance": 0.2,
+      "poise": 0,
+      "desc": "Morale is a weapon. She brought extra.",
+      "offenses": [
+        "PEP RALLY WITHOUT A PERMIT",
+        "EXCESSIVE ENTHUSIASM",
+        "TOO LOUD IN HALLWAY",
+        "POMS OUT OF UNIFORM"
+      ]
     }
   },
   "leaders": {

@@ -438,7 +438,7 @@ func _draw_hud() -> void:
 		_text(W * 0.5, 308, ptxt, 8, pcol, f_pxb, 1)
 
 	# ---------------- hint line
-	_text(10, 348, "WASD MOVE  SPACE JUMP  SHIFT SPRINT  C DASH  V HEELYS  LMB/RMB ATTACK  Q STORM  R SNACK  E PICKUP  TAB GEAR", 6, Color(0.9, 0.92, 0.96, 0.6), f_px)
+	_text(10, 348, "WASD MOVE  SPACE/A JUMP  SHIFT/LT SPRINT  C/B DASH  V/L3 HEELYS  LMB/RT LIGHT  RMB/X HEAVY(AIR=SLAM)  Q/Y STORM", 6, Color(0.9, 0.92, 0.96, 0.6), f_px)
 
 	# ---------------- wave-clear / intro help (bottom-right)
 	if battle.autoplay:

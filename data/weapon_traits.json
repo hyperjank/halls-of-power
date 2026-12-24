@@ -46,5 +46,9 @@
   "vuln": {
     "name": "ARMOR BREAK",
     "desc": "Hits Expose enemies: +20% damage taken for 4 s."
+  },
+  "slammer": {
+    "name": "SLAMMER",
+    "desc": "+35% heavy and air-slam damage; air slams hit 0.7 m wider."
   }
 }

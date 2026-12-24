@@ -191,6 +191,10 @@
           {
             "arch": "dodgeballer",
             "count": 2
+          },
+          {
+            "arch": "cheer_captain",
+            "count": 1
           }
         ],
         "leader": "lunch_lady_hilda",
@@ -305,6 +309,10 @@
           {
             "arch": "bully",
             "count": 2
+          },
+          {
+            "arch": "cheer_captain",
+            "count": 1
           }
         ],
         "leader": "coach_brenda",
@@ -581,6 +589,10 @@
           {
             "arch": "hall_monitor",
             "count": 4
+          },
+          {
+            "arch": "cheer_captain",
+            "count": 1
           }
         ],
         "leader": "vice_principal_vex",
@@ -723,6 +735,10 @@
           {
             "arch": "hall_monitor",
             "count": 4
+          },
+          {
+            "arch": "cheer_captain",
+            "count": 1
           }
         ],
         "leader": "principal_powers",
