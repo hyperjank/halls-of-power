@@ -194,6 +194,7 @@ func _build_ui() -> void:
 	title_screen.continue_game_requested.connect(continue_campaign)
 	title_screen.ng_plus_requested.connect(_on_ng_plus_requested)
 	title_screen.medals_requested.connect(_open_medal_gallery)
+	title_screen.settings_requested.connect(_open_settings)
 	title_screen.quit_requested.connect(func(): get_tree().quit())
 
 	strategy_screen = StrategyScreen.new()
@@ -387,6 +388,24 @@ func show_title() -> void:
 func start_new_campaign() -> void:
 	Game.new_game()
 	_enter_campaign(true, "")
+
+
+func _open_settings() -> void:
+	if current_overlay != "":
+		return
+	current_overlay = "settings"
+	var scr := SettingsScreen.new()
+	ui_layer.add_child(scr)
+	scr.closed.connect(func():
+		current_overlay = ""
+		title_screen.refresh()
+	)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if screen in ["strategy", "battle", "result"] and not Game.state.is_empty():
+			Game.save_game()
 
 
 func _open_medal_gallery() -> void:

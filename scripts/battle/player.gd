@@ -115,7 +115,7 @@ func _build_camera() -> void:
 	camera_rig.top_level = true
 	battle.add_child(camera_rig)
 	cam_arm = SpringArm3D.new()
-	cam_arm.spring_length = cam_dist
+	cam_arm.spring_length = cam_dist * (float(Settings.camera_scale) if has_node("/root/Settings") else 1.0)
 	cam_arm.margin = 0.2
 	cam_arm.collision_mask = 1
 	cam_arm.add_excluded_object(get_rid())
@@ -140,7 +140,7 @@ func _update_camera(_delta: float) -> void:
 	camera_rig.global_position = target_pos
 	camera_rig.rotation.y = cam_yaw
 	cam_arm.rotation.x = -cam_pitch
-	cam_arm.spring_length = cam_dist
+	cam_arm.spring_length = cam_dist * (float(Settings.camera_scale) if has_node("/root/Settings") else 1.0)
 
 
 func _active_joypad() -> int:
@@ -448,17 +448,10 @@ func _physics_process(delta: float) -> void:
 		desired = Vector3.ZERO
 	else:
 		if heelys_on and is_on_floor() and atk_state == Atk.NONE:
-			# Heelys: rollerblade feel — quick push-off + crisp carve, modest coast, never "ice"
-			var cur_h: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
-			if move_dir.length() > 0.05:
-				desired = move_dir * speed * 1.46
-				var dot: float = cur_h.normalized().dot(move_dir.normalized()) if cur_h.length() > 0.2 else 1.0
-				var acc: float = 21.0 if dot > -0.25 else 34.0
-				set_facing_dir(move_dir, delta, 12.5)
-				move_actor(delta, desired, acc)
-			else:
-				# heels brake rather than glide forever
-				move_actor(delta, Vector3.ZERO, 9.5)
+			# Heelys = wheels on rails with steering agency: velocity is pinned to the wheel
+			# heading (high lateral grip), speed is a scalar along that heading; steering
+			# turns the heading and the skates carve after it instead of skating on ice.
+			_heelys_move(delta, move_dir, speed)
 		else:
 			desired = move_dir * speed * speed_mult
 			if atk_state == Atk.NONE and move_dir.length() > 0.05:
@@ -477,6 +470,44 @@ func _physics_process(delta: float) -> void:
 	if autoplay and not dead:
 		# keep the camera trailing behind the player for readable demo footage
 		cam_yaw = lerp_angle(cam_yaw, rotation.y, clampf(delta * 2.2, 0.0, 1.0))
+
+
+func _heelys_move(delta: float, move_dir: Vector3, speed: float) -> void:
+	var cur: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	var fwd: Vector3 = forward()
+	var along: float = cur.dot(fwd)          # signed speed along the skates
+	var lat: Vector3 = cur - fwd * along     # sideways slip (the "ice")
+	var max_v: float = speed * 1.42
+	if move_dir.length() > 0.05:
+		# steer the skates toward the stick; faster/cleaner than a free-accel walker
+		set_facing_dir(move_dir, delta, 13.5)
+		fwd = forward()
+		var push: float = clampf(move_dir.normalized().dot(fwd), -0.6, 1.0)
+		if push < -0.25:
+			# opposing input brakes hard and pushes back (no endless slide-through)
+			along = move_toward(along, 0.0, 34.0 * delta)
+			if along <= 0.5:
+				along = move_toward(along, max_v * push, 15.0 * delta)
+		else:
+			var target: float = max_v * maxf(0.4, push)
+			# push-off snappy from low speed, gentle when already rolling
+			along = move_toward(along, target, (24.0 if absf(along) < 4.0 else 10.0) * delta)
+		# wheels grip: kill sideways velocity quickly but allow a tiny carve
+		lat = lat.move_toward(Vector3.ZERO, (28.0 + lat.length() * 5.0) * delta)
+	else:
+		# coasting: heels roll a little (not forever) and keep tracking straight
+		along = move_toward(along, 0.0, 2.2 * delta)
+		lat = lat.move_toward(Vector3.ZERO, 34.0 * delta)
+	along = clampf(along, -max_v, max_v)
+	kb_vel = kb_vel.move_toward(Vector3.ZERO, (14.0 + kb_vel.length() * 2.2) * delta)
+	var hv: Vector3 = fwd * along + lat
+	velocity.x = hv.x + kb_vel.x
+	velocity.z = hv.z + kb_vel.z
+	if is_on_floor() and velocity.y <= 0.0:
+		velocity.y = -0.5
+	elif not is_on_floor():
+		velocity.y -= gravity * delta
+	move_and_slide()
 
 
 func _check_perfect_dodge() -> void:

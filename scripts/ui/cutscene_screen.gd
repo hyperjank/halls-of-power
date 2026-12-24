@@ -101,6 +101,8 @@ func _show_page() -> void:
 	var sp: String = str(pg.get("speaker", ""))
 	speaker_lbl.text = sp
 	text_lbl.text = str(pg.get("text", ""))
+	if has_node("/root/Settings"):
+		text_lbl.visible = bool(Settings.subtitles)
 	initials_lbl.text = sp.substr(0, 2) if sp.length() > 0 else "?"
 	var cols := {"PRINCIPAL POWERS": Color(0.34, 0.28, 0.48), "MILO": Color(0.86, 0.54, 0.2), "PRISCILLA": Color(0.28, 0.46, 0.72), "DEX": Color(0.34, 0.56, 0.36), "TANK": Color(0.64, 0.26, 0.26), "SUNNY": Color(0.88, 0.64, 0.32), "WREN": Color(0.24, 0.46, 0.5), "THE BOOKWORM": Color(0.4, 0.36, 0.58), "LUNCH LADY HILDA": Color(0.8, 0.44, 0.24), "ADMIN ADMIN": Color(0.24, 0.36, 0.6)}
 	still.color = cols.get(sp, Color(0.1, 0.12, 0.2))

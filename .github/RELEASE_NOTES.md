@@ -2,6 +2,32 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.8.0 (Heelys rail physics + voice variety; includes v2.7.0 settings/save work)
+
+- **Heelys re-thought as wheels on rails with steering agency** (no more "ice"):
+  - Replaced the low-accel free-slide model with a **scalar speed along the wheel heading** (`along`) plus a **sideways-slip vector** that is actively killed (28 m/s² + slip-proportional grip) — velocity is pinned to the skates' forward line.
+  - Steering turns the heading fast (13.5 rad/s) and the velocity carves after it; you keep speed through carve turns instead of drifting wide.
+  - Push-off is snappy (24 m/s² below 4 m/s, 10 m/s² rolling), coasting still rolls (2.2 m/s² decay, ~3.5 s from top speed, tracks straight), and opposite input **brakes hard at 34 m/s²** then pushes back — no endless sliding.
+  - `HeelysTest` (gym, non-autoplay) → `straight speed=7.98 align=1.0`, `carve speed=7.98 align=1.0 slip=0.0`, `coast s0=7.98 s0.6=6.66 slip=0.0`, `reverse 7.98` aligned. Cameras/jump/Heelys tackle unchanged.
+- **Voice variety overhaul — no more one-line Milo loop:**
+  - The root bug: `crew.json` cycled 3 different wave lines in the feed while always playing the single `milo_wave` clip ("crowd of nine"), so the line repeated regardless of text. Crew wave lines are now 4 per companion with **matching voice clips for every line** (`milo_wave`, `milo_wave_2..4`, same for Priscilla/Dex/Tank/Sunny/Wren), and the battle handler picks the clip matching the line it displays, with anti-repeat companion rotation and persistent line cycling across battles (`VoiceTest`: 24/24 wave clips present, cycle 1→2→3→0 confirmed, missing=[]).
+  - **48 new native-voice clips** generated via `tools/gen_voice_variety.py` (total library 76 clips, none from the personal/Zizek voice): 24 aligned crew wave clips, 4 Principal loudspeaker announcements, 4 Milo play-by-play calls, and **16 boss phase-2 taunts** (`boss_<leader>_2`) triggered at 22% HP and on war captains' phase-2 enrage.
+  - Wave chatter now alternates between **Principal PA announcements** (4 lines + voices) and crew barks based on wave/territory; Milo's play-by-play tick slowed to 11 s and cycles 4 lines **with voiced calls**, suppressed while another voice is speaking.
+- **Also carries v2.7.0** (previously uncommitted): Settings screen (audio buses, screen shake/hitstop/camera scale, subtitles, pad remap column), 3 save slots + legacy migration + save-on-quit, `SettingsTest` evidence.
+- **Android:** versionCode 17 / version 2.8.0.
+- **Still open:** music variations + SFX mix polish, Windows CI artifact, title/loading art, opening/ending cutscene hooks, full campaign + all-route + NG+ autoplay QA, manual RP6/Deck final check.
+
+### What's new in v2.7.0 (Settings screen, audio buses, controller remapping, save slots/migration)
+
+- **Settings screen** (title → SETTINGS, `SettingsScreen`, persisted to `user://hop_settings.json`): Master / Music / SFX / Voice volume sliders (click left half − / right half +), Screen Shake scale, Hitstop scale, Camera Distance scale, Subtitles toggle, Save Slot selector (1–3 with SAVED/EMPTY), and a **full controller remap column** for Attack, Heavy, Storm, Jump, Dash, Snack, Interact, Heelys (click row cycles button; applied live to InputMap; falls back to A/X/Y/B/LB/RB/L3/RB defaults).
+- **Audio buses:** `Settings` autoload creates Master / Music / SFX / Voice buses; `Audio` routes pooled SFX → SFX, music → Music, voice → Voice; buses are volume-controlled independently. Verified in `SettingsTest`: master=0.5 → −6.0 dB, Music −7.96 dB, SFX bus idx 2, Voice idx 3.
+- **Gameplay hooks:** `BattleController.add_shake` scales by `Settings.shake_scale`; `request_hitstop` scales by `Settings.hitstop_scale`; player camera spring length multiplies by `Settings.camera_scale`; cutscene dialogue text respects `Settings.subtitles`.
+- **Save system:** three independent slots (`user://save_slot1/2/3.json`) with per-slot rotating `.bak`; legacy `save_campaign.json` auto-migrates into slot 1 on first launch (original left as backup); slot selector in Settings; `SettingsTest` confirms slot 1 holds level 1 and slot 2 holds level 7 independently; robust save-on-window-close via Main `_notification(NOTIFICATION_WM_CLOSE_REQUEST)`.
+- **Accessibility defaults:** subtitles ON, shake 100%, camera 100%, all pad actions remappable.
+- **Tests/vision:** `SettingsTest` green (bus dB, pad remap jump→B→restored, slot isolation, screen render); `screenshots/ui_settings.png` reviewed (heading overlap fixed).
+- **Android:** versionCode 16 / version 2.7.0.
+- **Still open:** music variations for After School/NG+/bosses + SFX mix pass, Windows CI artifact, title/loading art polish, opening/ending cutscene hooks, full campaign + all-route + NG+ autoplay QA, manual RP6/Deck final verification.
+
 ### What's new in v2.6.0 (Route branching: three After School lanes)
 
 - **Branching route structure after the Auditorium anchor:** the 12 After School territories are now three independent 4-stage lanes, all branching from Auditorium (3 choices open at once), rather than one linear chain:

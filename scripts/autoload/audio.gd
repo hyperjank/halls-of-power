@@ -26,9 +26,19 @@ var music_volume_db: float = -9.0
 var rng := RandomNumberGenerator.new()
 
 
+func _ensure_bus(bus_name: String) -> void:
+	if AudioServer.get_bus_index(bus_name) == -1:
+		AudioServer.add_bus()
+		var idx: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, bus_name)
+		AudioServer.set_bus_send(idx, "Master")
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	rng.randomize()
+	for bn in ["Music", "SFX", "Voice"]:
+		_ensure_bus(bn)
 	for n in SFX_NAMES:
 		var p := "res://assets/audio/sfx_%s.wav" % n
 		if ResourceLoader.exists(p):
@@ -45,19 +55,19 @@ func _ready() -> void:
 			music_streams[n] = s
 	for i in POOL_SIZE:
 		var pl := AudioStreamPlayer.new()
-		pl.bus = "Master"
+		pl.bus = "SFX"
 		pl.volume_db = sfx_volume_db
 		add_child(pl)
 		pool.append(pl)
 	music_a = AudioStreamPlayer.new()
 	music_b = AudioStreamPlayer.new()
 	for m in [music_a, music_b]:
-		m.bus = "Master"
+		m.bus = "Music"
 		m.volume_db = -60.0
 		add_child(m)
 	_active_music = null
 	voice_player = AudioStreamPlayer.new()
-	voice_player.bus = "Master"
+	voice_player.bus = "Voice"
 	voice_player.volume_db = -1.0
 	add_child(voice_player)
 	for vid in VOICE_IDS:

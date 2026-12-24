@@ -63,6 +63,12 @@ var arena_info: Dictionary = {}
 var arena_bounds: Rect2 = Rect2(-10, -10, 20, 20)
 var attack_tokens: Dictionary = {}      # enemy instance id -> true (melee attacker slots)
 const MAX_MELEE_ATTACKERS := 3
+const PA_LINES := [
+	"This is your principal. Please stop redistributing the cafeteria tables.",
+	"Attention: finish the eyebrows before you spray-paint the staff photos.",
+	"The trophy case is not a suggestion box. Stop writing us notes.",
+	"Hall passes visible at all times. Also stop stealing my parking spot.",
+]
 const MAX_ACTIVE_ENEMIES := 64          # crowd cap; excess wave spawns stream in as enemies fall
 const HORDE_GROWTH := 0.30              # hall-monitor headcount growth per territory level
 var pending_spawns: Array = []          # [{arch, count}] queued for the current wave
@@ -93,6 +99,10 @@ var _extras_sam: bool = false
 var _extras_riley: bool = false
 var _extras_timmy: bool = false
 var _intro_surfaced: bool = false
+var _milo_call_i: int = 0
+var _boss_second_voiced: bool = false
+var _last_bark_crew: String = ""
+var _pa_i: int = 0
 var _hitstop_restore: float = 1.0
 var _ending_started: bool = false
 var _intro_label: String = ""
@@ -481,10 +491,12 @@ func _update_camera_shake(delta: float) -> void:
 
 
 func add_shake(amount: float) -> void:
+	amount = amount * (float(Settings.shake_scale) if has_node("/root/Settings") else 1.0)
 	trauma = clampf(trauma + amount, 0.0, 1.0)
 
 
 func request_hitstop(duration: float) -> void:
+	duration = duration * (float(Settings.hitstop_scale) if has_node("/root/Settings") else 1.0)
 	if duration <= 0.0 or state == "won" or state == "lost":
 		return
 	_hitstop_token += 1
@@ -563,16 +575,33 @@ func _next_wave() -> void:
 				if ann_voice != "":
 					Audio.voice(ann_voice)
 		hud.show_banner(banner_text, taunt, 2.1, Color(1.0, 0.84, 0.4), boss_wave)
-	# crew barks on later waves (rotating through active classmates)
-	if wave_index >= 1 and hud != null and not active_crew.is_empty():
-		var ci: int = (wave_index - 1) % active_crew.size()
-		var comp: Dictionary = active_crew[ci]
-		var line: String = Game.crew_moment_line(str(comp.get("id", "")), "wave")
-		if line != "":
-			hud.quick_feed(line, Color(0.92, 0.94, 0.78))
-			var vclip: String = str(comp.get("id", "")) + "_wave"
-			if Audio.has_voice(vclip):
-				Audio.voice(vclip)
+	# Wave chatter: alternate school PA (Principal) and crew barks; every companion
+	# wave line has its own matching voice clip, and lines cycle across battles.
+	if wave_index >= 1 and hud != null and not boss_wave:
+		if (wave_index + abs(int(territory_id.hash()))) % 2 == 0:
+			_pa_i = (_pa_i + 1 + abs(int(territory_id.hash())) % 4) % PA_LINES.size()
+			hud.quick_feed("PRINCIPAL POWERS, LOUDSPEAKER: \"%s\"" % PA_LINES[_pa_i], Color(0.96, 0.86, 0.68))
+			var pid: String = "principal_announce_%d" % (_pa_i + 1)
+			if Audio.has_voice(pid):
+				Audio.voice(pid)
+		elif not active_crew.is_empty():
+			var ci: int = (wave_index - 1 + abs(int(territory_id.hash())) % active_crew.size()) % active_crew.size()
+			var comp: Dictionary = active_crew[ci]
+			var cid: String = str(comp.get("id", ""))
+			if cid == _last_bark_crew and active_crew.size() > 1:
+				ci = (ci + 1) % active_crew.size()
+				comp = active_crew[ci]
+				cid = str(comp.get("id", ""))
+			_last_bark_crew = cid
+			var line: String = Game.crew_moment_line(cid, "wave")
+			if line != "":
+				hud.quick_feed(line, Color(0.92, 0.94, 0.78))
+				var lidx: int = Game.crew_last_index(cid, "wave")
+				var vclip: String = cid + "_wave" if lidx == 0 else "%s_wave_%d" % [cid, lidx + 1]
+				if not Audio.has_voice(vclip):
+					vclip = cid + "_wave"
+				if Audio.has_voice(vclip):
+					Audio.voice(vclip)
 	_crew_wave_tricks()
 	if not _banter_done and wave_index >= 1 and active_crew.size() >= 2 and hud != null:
 		_banter_done = true
@@ -1344,6 +1373,9 @@ func _war_update(delta: float) -> void:
 			for k in range(3):
 				_spawn_war_crowd("ally" if str(b.owner) == "player" else "enemy", "ally" if str(b.owner) == "player" else cmodel, b.pos)
 			hud.show_banner("CAPTAIN PHASE 2", "%s is digging in!" % str(cap.display_name).to_upper() if "display_name" in cap else "%s is digging in!" % str(b.name), 1.8, Color(1.0, 0.72, 0.35), false)
+			var capvid: String = "boss_%s_2" % str(b.get("captain_id", ""))
+			if capvid != "boss__2" and Audio.has_voice(capvid):
+				Audio.voice(capvid)
 	# Enemy last stand: when the player holds 4+ bases, HQ throws a rally wave once.
 	if not _war_rally_used and pb0 >= 4:
 		_war_rally_used = true
@@ -1565,14 +1597,18 @@ func _tick_battle_gags(delta: float) -> void:
 			player.hype = minf(100.0, float(player.hype) + delta * 3.0)
 		_milo_tick_t -= delta
 		if _milo_tick_t <= 0.0 and (state == "fighting" or state == "war"):
-			_milo_tick_t = 8.0
+			_milo_tick_t = 11.0
 			var lines: Array = [
 				"MILO: He's winding up! He's winding up! Somebody stop him — or don't, great content!",
 				"MILO: The crowd goes wild! ...The crowd of nine goes wild!",
 				"MILO: Look at that form! Terrible form! I love it!",
 				"MILO: Somebody get this kid a microphone!",
 			]
-			hud.quick_feed(str(lines[randi() % lines.size()]), Color(0.95, 0.9, 0.7))
+			_milo_call_i = (_milo_call_i + 1) % lines.size()
+			hud.quick_feed(str(lines[_milo_call_i]), Color(0.95, 0.9, 0.7))
+			var mcid: String = "milo_call_%d" % (_milo_call_i + 1)
+			if Audio.has_voice(mcid) and not Audio.voice_player.playing:
+				Audio.voice(mcid, 1.0, -2.0)
 	# Admin Admin swaps your light and heavy attacks ("YOUR SETTINGS HAVE BEEN UPDATED").
 	if territory_id == "administration" and leader_id == "admin_admin" and is_instance_valid(leader_node) and not leader_node.dead and (state == "fighting" or state == "war") and player != null and is_instance_valid(player):
 		_admin_swap_t -= delta
@@ -1584,6 +1620,13 @@ func _tick_battle_gags(delta: float) -> void:
 			if hud != null:
 				hud.quick_feed("ADMIN ADMIN: YOUR SETTINGS HAVE BEEN UPDATED.  (shield up — heavy breaks it)", Color(0.82, 0.9, 1.0))
 			Audio.sfx("ui_back", 0.85, -4.0)
+	# Boss phase-2 taunt once a boss drops to 22% HP.
+	if not _boss_second_voiced and (state == "fighting" or state == "war") and is_instance_valid(leader_node) and not leader_node.dead and float(leader_node.hp) <= float(leader_node.max_hp) * 0.22:
+		_boss_second_voiced = true
+		var tvid: String = "boss_%s_2" % str(leader_id)
+		if Audio.has_voice(tvid) and hud != null:
+			hud.quick_feed("%s: \"...\"" % str(leader_data.get("name", "BOSS")).to_upper(), Color(1.0, 0.8, 0.5))
+			Audio.voice(tvid)
 	# Principal Powers reads your permanent record out loud during his fight.
 	_principal_record_t -= delta
 	if _principal_record_t <= 0.0 and leader_id == "principal_powers" and is_instance_valid(leader_node) and not leader_node.dead and hud != null:

@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="HALLS OF POWER"
-config/version="2.6.0"
+config/version="2.8.0"
 config/description="A late-PS1 schoolyard conquest action RPG."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
@@ -16,6 +16,7 @@ config/icon="res://assets/textures/fx_glow.png"
 
 [autoload]
 
+Settings="*res://scripts/autoload/settings.gd"
 GameData="*res://scripts/autoload/game_data.gd"
 Game="*res://scripts/autoload/game.gd"
 Audio="*res://scripts/autoload/audio.gd"

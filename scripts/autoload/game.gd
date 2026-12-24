@@ -8,7 +8,8 @@ signal territory_changed
 signal level_up(new_level: int)
 signal game_loaded
 
-const SAVE_PATH := "user://save_campaign.json"
+const LEGACY_SAVE_PATH := "user://save_campaign.json"
+const SAVE_PATHS := ["user://save_slot1.json", "user://save_slot2.json", "user://save_slot3.json"]
 const SAVE_VERSION := 1
 const EQUIP_SLOTS := ["weapon", "outfit", "shoes", "charm"]
 const ATTRS := ["might", "grit", "speed", "focus"]
@@ -104,6 +105,8 @@ func _install_gamepad_bindings() -> void:
 	_bind_joy_axis("ui_up", JOY_AXIS_LEFT_Y, -1.0)
 	_bind_joy_axis("ui_down", JOY_AXIS_LEFT_Y, 1.0)
 	_bind_joy_axis("ui_left", JOY_AXIS_LEFT_X, -1.0)
+	if has_node("/root/Settings"):
+		get_node("/root/Settings").call("apply_pad_bindings")
 	_bind_joy_axis("ui_right", JOY_AXIS_LEFT_X, 1.0)
 
 
@@ -136,14 +139,32 @@ func _default_state() -> Dictionary:
 	}
 
 
+func save_path() -> String:
+	var sl: int = 1
+	if has_node("/root/Settings"):
+		sl = int(get_node("/root/Settings").save_slot)
+	return str(SAVE_PATHS[clampi(sl - 1, 0, 2)])
+
+
+func _migrate_legacy_save() -> void:
+	# Old single-save format -> slot 1; leave the original in place as a backup.
+	if FileAccess.file_exists(LEGACY_SAVE_PATH) and not FileAccess.file_exists(SAVE_PATHS[0]):
+		var txt: String = FileAccess.get_file_as_string(LEGACY_SAVE_PATH)
+		if txt.length() > 2:
+			var f := FileAccess.open(SAVE_PATHS[0], FileAccess.WRITE)
+			if f != null:
+				f.store_string(txt)
+				f.close()
+
+
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return FileAccess.file_exists(save_path())
 
 
 func peek_save_summary() -> Dictionary:
 	if not has_save():
 		return {}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(save_path(), FileAccess.READ)
 	if f == null:
 		return {}
 	var parsed = JSON.parse_string(f.get_as_text())
@@ -179,14 +200,14 @@ func new_game() -> void:
 
 func save_game() -> bool:
 	state["version"] = SAVE_VERSION
-	if FileAccess.file_exists(SAVE_PATH):
-		var oldtxt: String = FileAccess.get_file_as_string(SAVE_PATH)
+	if FileAccess.file_exists(save_path()):
+		var oldtxt: String = FileAccess.get_file_as_string(save_path())
 		if oldtxt.length() > 2:
-			var bf := FileAccess.open(SAVE_PATH + ".bak", FileAccess.WRITE)
+			var bf := FileAccess.open(save_path() + ".bak", FileAccess.WRITE)
 			if bf != null:
 				bf.store_string(oldtxt)
 				bf.close()
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path(), FileAccess.WRITE)
 	if f == null:
 		last_save_ok = false
 		push_error("Could not open save file for writing")
@@ -200,7 +221,7 @@ func save_game() -> bool:
 func load_game() -> bool:
 	if not has_save():
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(save_path(), FileAccess.READ)
 	if f == null:
 		return false
 	var parsed = JSON.parse_string(f.get_as_text())
@@ -277,7 +298,7 @@ func _normalize_state() -> void:
 
 func delete_save() -> void:
 	if has_save():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path()))
 
 
 # ------------------------------------------------------------------ queries
@@ -716,6 +737,7 @@ func sell_item(item_id: String) -> bool:
 const CREW_CAP := 5
 
 var _crew_line_turns: Dictionary = {}
+var _crew_last_idx: Dictionary = {}
 
 func crew_moment_line(id: String, moment: String, vars: Dictionary = {}) -> String:
 	var c: Dictionary = GameData.companion(id)
@@ -725,10 +747,15 @@ func crew_moment_line(id: String, moment: String, vars: Dictionary = {}) -> Stri
 	var key: String = id + ":" + moment
 	var idx: int = int(_crew_line_turns.get(key, randi() % lines.size()))
 	_crew_line_turns[key] = int((idx + 1) % lines.size())
+	_crew_last_idx[key] = idx
 	var txt: String = str(lines[idx % lines.size()])
 	for k in vars.keys():
 		txt = txt.replace("{" + str(k) + "}", str(vars[k]))
 	return txt
+
+
+func crew_last_index(id: String, moment: String) -> int:
+	return int(_crew_last_idx.get(id + ":" + moment, 0))
 
 
 func companion_unlocked(id: String) -> bool:

@@ -23,14 +23,14 @@
   "milo_wave": {
     "file": "milo_wave.wav",
     "speaker": "Milo",
-    "text": "The crowd goes wild! There are nine people here! The crowd of NINE goes wild!",
+    "text": "Welcome back to the school! I'm Milo and I'm calling this one!",
     "voice": "deema",
     "native": true
   },
   "priscilla_wave": {
     "file": "priscilla_wave.wav",
     "speaker": "Priscilla",
-    "text": "I would like to remind everyone, this is a coup. I filed the paperwork.",
+    "text": "I'd like to remind everyone this is a coup, and I filed the paperwork.",
     "voice": "alma",
     "native": true
   },
@@ -43,22 +43,22 @@
   },
   "tank_wave": {
     "file": "tank_wave.wav",
-    "speaker": "Tank",
+    "speaker": "Tank Kowalski",
     "text": "Hi! Sorry in advance.",
     "voice": "neo",
     "native": true
   },
   "sunny_wave": {
     "file": "sunny_wave.wav",
-    "speaker": "Sunny",
+    "speaker": "Sunny Park",
     "text": "There. Now he has a past.",
     "voice": "deema",
     "native": true
   },
   "wren_wave": {
     "file": "wren_wave.wav",
-    "speaker": "Wren",
-    "text": "I am taping over the school play, but I am getting this.",
+    "speaker": "Wren Ito",
+    "text": "I'm taping over the school play, but I'm getting this.",
     "voice": "alma",
     "native": true
   },
@@ -234,6 +234,300 @@
     "file": "boss_hoa_president.wav",
     "speaker": "HOA President",
     "text": "Your lawn is uneven. Your coup is uneven. I am issuing a citation for both, effective immediately.",
+    "voice": "alma",
+    "native": true
+  },
+  "milo_wave_2": {
+    "file": "milo_wave_2.wav",
+    "speaker": "Milo",
+    "text": "The crowd goes wild! ...There are nine people here. The crowd of NINE goes wild!",
+    "voice": "deema",
+    "native": true
+  },
+  "milo_wave_3": {
+    "file": "milo_wave_3.wav",
+    "speaker": "Milo",
+    "text": "He's winding up! He's winding up! Somebody stop him \u2014 or don't, great content!",
+    "voice": "deema",
+    "native": true
+  },
+  "milo_wave_4": {
+    "file": "milo_wave_4.wav",
+    "speaker": "Milo",
+    "text": "Ohhh, the tension! The drama! The gym floor! Somebody put that on a poster!",
+    "voice": "deema",
+    "native": true
+  },
+  "priscilla_wave_2": {
+    "file": "priscilla_wave_2.wav",
+    "speaker": "Priscilla",
+    "text": "Form 12-B, Permission to Have a Recess Incident. Sign here. And here.",
+    "voice": "alma",
+    "native": true
+  },
+  "priscilla_wave_3": {
+    "file": "priscilla_wave_3.wav",
+    "speaker": "Priscilla",
+    "text": "Please stop swinging until I've initialed the bruise.",
+    "voice": "alma",
+    "native": true
+  },
+  "priscilla_wave_4": {
+    "file": "priscilla_wave_4.wav",
+    "speaker": "Priscilla",
+    "text": "I have prepared a strongly worded memo. It's also a legal threat. And a snack.",
+    "voice": "alma",
+    "native": true
+  },
+  "dex_wave_2": {
+    "file": "dex_wave_2.wav",
+    "speaker": "Dex",
+    "text": "I've brought three binders. One is just for Kevins.",
+    "voice": "reeve",
+    "native": true
+  },
+  "dex_wave_3": {
+    "file": "dex_wave_3.wav",
+    "speaker": "Dex",
+    "text": "You're in the binder now. Everyone's in the binder.",
+    "voice": "reeve",
+    "native": true
+  },
+  "dex_wave_4": {
+    "file": "dex_wave_4.wav",
+    "speaker": "Dex",
+    "text": "Page fifty-eight. Everyone who ever said 'nice shoes' to me. In the binder.",
+    "voice": "reeve",
+    "native": true
+  },
+  "tank_wave_2": {
+    "file": "tank_wave_2.wav",
+    "speaker": "Tank Kowalski",
+    "text": "Have you tried forgiving one of them?",
+    "voice": "neo",
+    "native": true
+  },
+  "tank_wave_3": {
+    "file": "tank_wave_3.wav",
+    "speaker": "Tank Kowalski",
+    "text": "Let's have a good clean game, everyone! Sorry!",
+    "voice": "neo",
+    "native": true
+  },
+  "tank_wave_4": {
+    "file": "tank_wave_4.wav",
+    "speaker": "Tank Kowalski",
+    "text": "You can all go home whenever you want! Sorry!",
+    "voice": "neo",
+    "native": true
+  },
+  "sunny_wave_2": {
+    "file": "sunny_wave_2.wav",
+    "speaker": "Sunny Park",
+    "text": "Everyone's a portrait if you look long enough.",
+    "voice": "deema",
+    "native": true
+  },
+  "sunny_wave_3": {
+    "file": "sunny_wave_3.wav",
+    "speaker": "Sunny Park",
+    "text": "You hit him so beautifully. I'm sketching that.",
+    "voice": "deema",
+    "native": true
+  },
+  "sunny_wave_4": {
+    "file": "sunny_wave_4.wav",
+    "speaker": "Sunny Park",
+    "text": "The lighting in here is terrible. Keep hitting people, it's helping.",
+    "voice": "deema",
+    "native": true
+  },
+  "wren_wave_2": {
+    "file": "wren_wave_2.wav",
+    "speaker": "Wren Ito",
+    "text": "I'll have the footage up by\u2014 oh, everyone's already here.",
+    "voice": "alma",
+    "native": true
+  },
+  "wren_wave_3": {
+    "file": "wren_wave_3.wav",
+    "speaker": "Wren Ito",
+    "text": "Roll it back. Let's see that again.",
+    "voice": "alma",
+    "native": true
+  },
+  "wren_wave_4": {
+    "file": "wren_wave_4.wav",
+    "speaker": "Wren Ito",
+    "text": "I'm putting a laugh track under this fight and you can't stop me.",
+    "voice": "alma",
+    "native": true
+  },
+  "principal_announce_1": {
+    "file": "principal_announce_1.wav",
+    "speaker": "Principal Powers",
+    "text": "This is your principal. Please stop redistributing the cafeteria tables. They are in their assigned locations.",
+    "voice": "asher",
+    "native": true
+  },
+  "principal_announce_2": {
+    "file": "principal_announce_2.wav",
+    "speaker": "Principal Powers",
+    "text": "The following announcement is mandatory: whoever is spray-painting mustaches on staff photos, please finish the eyebrows.",
+    "voice": "asher",
+    "native": true
+  },
+  "principal_announce_3": {
+    "file": "principal_announce_3.wav",
+    "speaker": "Principal Powers",
+    "text": "Attention students: the trophy case is not a suggestion box. Stop writing us notes.",
+    "voice": "asher",
+    "native": true
+  },
+  "principal_announce_4": {
+    "file": "principal_announce_4.wav",
+    "speaker": "Principal Powers",
+    "text": "A reminder that hall passes must be visible at all times. Also, stop stealing my parking spot. I can see the skateboard.",
+    "voice": "asher",
+    "native": true
+  },
+  "milo_call_1": {
+    "file": "milo_call_1.wav",
+    "speaker": "Milo",
+    "text": "He's winding up! He's winding up! Somebody stop him, or don't, great content!",
+    "voice": "deema",
+    "native": true
+  },
+  "milo_call_2": {
+    "file": "milo_call_2.wav",
+    "speaker": "Milo",
+    "text": "The crowd goes wild! The crowd of nine goes wild!",
+    "voice": "deema",
+    "native": true
+  },
+  "milo_call_3": {
+    "file": "milo_call_3.wav",
+    "speaker": "Milo",
+    "text": "Look at that form! Terrible form! I love it!",
+    "voice": "deema",
+    "native": true
+  },
+  "milo_call_4": {
+    "file": "milo_call_4.wav",
+    "speaker": "Milo",
+    "text": "Somebody get this kid a microphone!",
+    "voice": "deema",
+    "native": true
+  },
+  "boss_principal_powers_2": {
+    "file": "boss_principal_powers_2.wav",
+    "speaker": "Principal Powers",
+    "text": "You are all in big trouble, and I am filing a strongly worded memo about it.",
+    "voice": "asher",
+    "native": true
+  },
+  "boss_the_bookworm_2": {
+    "file": "boss_the_bookworm_2.wav",
+    "speaker": "The Bookworm",
+    "text": "Quiet in the stacks! I can hear you having a good time and it is unacceptable.",
+    "voice": "reeve",
+    "native": true
+  },
+  "boss_lunch_lady_hilda_2": {
+    "file": "boss_lunch_lady_hilda_2.wav",
+    "speaker": "Lunch Lady Hilda",
+    "text": "Nobody leaves the lunch line! Nobody! Especially not with the mystery meat!",
+    "voice": "alma",
+    "native": true
+  },
+  "boss_admin_admin_2": {
+    "file": "boss_admin_admin_2.wav",
+    "speaker": "Admin Admin",
+    "text": "Your appointment has been canceled. Your appointment has been un-canceled. Please wait.",
+    "voice": "asher",
+    "native": true
+  },
+  "boss_officer_marge_2": {
+    "file": "boss_officer_marge_2.wav",
+    "speaker": "Officer Marge",
+    "text": "That's a ticket for fighting. That's another ticket for looking at the ticket.",
+    "voice": "deema",
+    "native": true
+  },
+  "boss_captain_chad_2": {
+    "file": "boss_captain_chad_2.wav",
+    "speaker": "Captain Chad",
+    "text": "Respect the game! Respect the court! Respect my custom-embroidered jersey!",
+    "voice": "asher",
+    "native": true
+  },
+  "boss_coach_brenda_2": {
+    "file": "boss_coach_brenda_2.wav",
+    "speaker": "Bike Rack Brenda",
+    "text": "I said laps! Not a brawl! Drop and give me twenty!",
+    "voice": "deema",
+    "native": true
+  },
+  "boss_deputy_kevin_2": {
+    "file": "boss_deputy_kevin_2.wav",
+    "speaker": "Deputy Kevin",
+    "text": "I have been furious for four minutes, and I am not even warmed up!",
+    "voice": "reeve",
+    "native": true
+  },
+  "boss_paint_pete_2": {
+    "file": "boss_paint_pete_2.wav",
+    "speaker": "Paint Pete",
+    "text": "I'm painting you into a corner... literally! Hold still, it's a wall now!",
+    "voice": "jamie",
+    "native": true
+  },
+  "boss_doctor_detention_2": {
+    "file": "boss_doctor_detention_2.wav",
+    "speaker": "Doctor Detention",
+    "text": "I'm prescribing you detention, twice daily, with meals. Don't miss a dose.",
+    "voice": "alma",
+    "native": true
+  },
+  "boss_dean_discipline_2": {
+    "file": "boss_dean_discipline_2.wav",
+    "speaker": "Dean Discipline",
+    "text": "You're in the appendix now! Nobody reads the appendix, and nobody leaves it!",
+    "voice": "asher",
+    "native": true
+  },
+  "boss_vice_principal_vex_2": {
+    "file": "boss_vice_principal_vex_2.wav",
+    "speaker": "Vice Principal Vex",
+    "text": "The handbook clearly says I win. I checked twice and had it notarized.",
+    "voice": "alma",
+    "native": true
+  },
+  "boss_watch_captain_2": {
+    "file": "boss_watch_captain_2.wav",
+    "speaker": "Neighborhood Watch Captain",
+    "text": "That's a citation for existing after dark, and another for sassing the clipboard!",
+    "voice": "deema",
+    "native": true
+  },
+  "boss_food_truck_baron_2": {
+    "file": "boss_food_truck_baron_2.wav",
+    "speaker": "Food Truck Baron",
+    "text": "You want extra sauce? Extra sauce is four dollars now. So is breathing near the truck.",
+    "voice": "asher",
+    "native": true
+  },
+  "boss_arcade_champ_2": {
+    "file": "boss_arcade_champ_2.wav",
+    "speaker": "Arcade Champ",
+    "text": "Nuh uh, no way, that was lag! Rematch! Rematch! Put it in the machine!",
+    "voice": "reeve",
+    "native": true
+  },
+  "boss_hoa_president_2": {
+    "file": "boss_hoa_president_2.wav",
+    "speaker": "HOA President",
+    "text": "I am fining you for the lawn, the noise, and the horizontal violence. Have a nice day.",
     "voice": "alma",
     "native": true
   }
