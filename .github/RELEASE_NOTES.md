@@ -2,6 +2,17 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v2.9.0 (music variations for After School / NG+ / boss)
+
+- **Three new looping music tracks** (procedural remixes of the generated score, 22.05 kHz PS1-crunchy mono):
+  - `music_afterschool.wav` (32.3 s) — laid-back, echo-laden dusk battle groove (slower/pitched-down battle theme with low-end warmth).
+  - `music_ngplus.wav` (24.3 s) — tighter, faster, brighter NG+ battle theme.
+  - `music_boss_after.wav` (25.6 s) — heavier, grinding boss theme with driven low end for After School lane finals and NG+ bosses.
+- **Automatic selection in battle:** normal battles in Grade 5+ (After School lanes) play `afterschool`; any NG+ battle plays `ngplus`; boss waves play `boss_after` for After School / NG+, else `boss`. Campaign map/title music unchanged.
+- **Audio registry expanded** to 6 music streams; `MusicTest` confirms all six load with loop lengths and active switches (`tracks=[campaign:36.9s, battle:27.8s, boss:25.3s, afterschool:32.3s, ngplus:24.3s, boss_after:25.6s] missing=[]`).
+- **Android:** versionCode 18 / version 2.9.0.
+- **Still open:** SFX mix polish, Windows CI artifact, title/loading art pass, opening/ending cutscene hooks, full campaign + all-route + NG+ autoplay QA, manual RP6/Steam Deck final verification.
+
 ### What's new in v2.8.0 (Heelys rail physics + voice variety; includes v2.7.0 settings/save work)
 
 - **Heelys re-thought as wheels on rails with steering agency** (no more "ice"):

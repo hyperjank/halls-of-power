@@ -207,7 +207,13 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 
 	# ---- signals / music / input
 	Game.level_up.connect(_on_level_up)
-	Audio.play_music(str(encounter_data.get("music", "battle")), 0.8, true)
+	var mus_name: String = str(encounter_data.get("music", "battle"))
+	if mus_name == "" or mus_name == "battle":
+		if int(Game.state.get("ng_plus", 0)) > 0:
+			mus_name = "ngplus"
+		elif grade >= 5:
+			mus_name = "afterschool"
+	Audio.play_music(mus_name, 0.8, true)
 	if not autoplay:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
@@ -552,7 +558,7 @@ func _next_wave() -> void:
 		if quote.length() > 92:
 			quote = quote.substr(0, 89) + "..."
 		hud.show_banner(lname, "“" + quote + "”", 3.3, Color(1.0, 0.75, 0.38), true)
-		Audio.play_music("boss", 0.6)
+		Audio.play_music("boss_after" if (int(Game.state.get("ng_plus", 0)) > 0 or grade >= 5) else "boss", 0.6)
 		Audio.sfx("roar", 0.82, -5.0)
 		var lidb: String = str(w.get("leader", leader_id))
 		var bvid: String = "boss_" + lidb

@@ -7,7 +7,7 @@ const SFX_NAMES := [
 	"heal", "levelup", "enemy_down", "leader_down", "victory", "defeat", "ui_click", "ui_hover", "ui_confirm",
 	"ui_back", "throw", "bounce", "roar", "slam", "capture", "crowd", "whoosh"
 ]
-const MUSIC_NAMES := ["campaign", "battle", "boss"]
+const MUSIC_NAMES := ["campaign", "battle", "boss", "afterschool", "ngplus", "boss_after"]
 const VOICE_IDS := ["principal_1", "principal_2", "principal_3", "milo_wave", "priscilla_wave", "dex_wave", "tank_wave", "sunny_wave", "wren_wave", "marge_wave", "boss_officer_marge", "boss_lunch_lady_hilda", "boss_the_bookworm", "boss_admin_admin", "boss_captain_chad", "boss_coach_brenda", "boss_principal_powers"]
 const POOL_SIZE := 14
 
