@@ -4,7 +4,7 @@ extends Node3D
 const LAYOUTS := ["classroom_wing", "hallway", "playground", "cafeteria", "art_room", "gym", "library", "computer_lab",
 	"science_lab", "admin", "schoolyard", "auditorium", "campus_showdown"]
 const CAMS := {
-	"classroom_wing": [Vector3(0, 2.8, 11.8), Vector3(0, 1.2, -6.0)],
+	"classroom_wing": [Vector3(12.0, 36.0, 27.0), Vector3(12.0, 0.0, 2.0)],
 	"hallway": [Vector3(-9.5, 2.4, 0.6), Vector3(7.0, 1.2, 0.0)],
 	"playground": [Vector3(0, 8.5, 15.5), Vector3(0, 0.8, -2.0)],
 	"cafeteria": [Vector3(0, 32.0, 21.0), Vector3(0, 0.0, 0.0)],
@@ -35,7 +35,7 @@ func _ready() -> void:
 	pano.panorama = Assets.tex("sky")
 	sky.sky_material = pano
 	env.sky = sky
-	env.ambient_light_color = Color(0.75, 0.8, 0.9)
+	env.ambient_light_color = Color(0.86, 0.84, 0.78)
 	env.ambient_light_energy = 0.5
 	we = WorldEnvironment.new()
 	we.environment = env
@@ -55,9 +55,11 @@ func _run() -> void:
 		var holder := Node3D.new()
 		add_child(holder)
 		var info: Dictionary = ArenaBuilder.build(holder, str(lid))
-		if str(lid) in ["cafeteria", "gym", "library", "campus_showdown"]:
-			for ch in holder.find_children("Geo_ceiling", "", true, false):
-				ch.visible = false
+		if str(lid) in ["classroom_wing", "cafeteria", "gym", "library", "campus_showdown"]:
+			for ch in holder.find_children("*", "", true, false):
+				var nm: String = str(ch.name).to_lower()
+				if nm.contains("ceil") or nm.contains("roof"):
+					ch.visible = false
 		var p = info.get("player_spawn", Vector3.ZERO)
 		var m := CharacterModel.new()
 		m.setup("player", 1.0, "meterstick")

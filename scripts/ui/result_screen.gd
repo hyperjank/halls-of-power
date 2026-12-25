@@ -17,6 +17,7 @@ var f_ui: Font
 var f_uib: Font
 var f_uis: Font
 var content: VBoxContainer
+var _first_btn: Button
 var summary: Dictionary = {}
 var is_victory: bool = true
 
@@ -49,6 +50,8 @@ func open_victory(p_summary: Dictionary) -> void:
 	is_victory = true
 	_build()
 	visible = true
+	if _first_btn != null and is_instance_valid(_first_btn):
+		_first_btn.call_deferred("grab_focus")
 
 
 func open_defeat(p_summary: Dictionary) -> void:
@@ -56,6 +59,19 @@ func open_defeat(p_summary: Dictionary) -> void:
 	is_victory = false
 	_build()
 	visible = true
+	if _first_btn != null and is_instance_valid(_first_btn):
+		_first_btn.call_deferred("grab_focus")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or event.is_action_pressed("ui_accept"):
+		return
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if is_victory:
+			continue_requested.emit()
+		else:
+			retreat_requested.emit()
 
 
 func _clear() -> void:
@@ -249,6 +265,7 @@ func _build_victory() -> void:
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btns.add_child(sp)
 	var cont := UIKit.button("CONTINUE  →", UIKit.GOLD, true, Vector2(190, 27), 13)
+	_first_btn = cont
 	cont.pressed.connect(func(): continue_requested.emit())
 	btns.add_child(cont)
 
@@ -274,6 +291,7 @@ func _build_defeat() -> void:
 	var btns := UIKit.hbox(6)
 	content.add_child(btns)
 	var retry := UIKit.button("RETRY BATTLE", UIKit.GOLD, true, Vector2(170, 28), 13)
+	_first_btn = retry
 	retry.pressed.connect(func(): retry_requested.emit())
 	btns.add_child(retry)
 	var retreat := UIKit.button("RETREAT TO MAP", UIKit.TEAL, false, Vector2(150, 28), 11)

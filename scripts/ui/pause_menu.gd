@@ -8,6 +8,7 @@ signal abandon_requested
 signal title_requested
 
 var _panel: PanelContainer
+var _first_btn: Button
 
 
 func _ready() -> void:
@@ -31,6 +32,7 @@ func _ready() -> void:
 	v.add_child(UIKit.label("The bell is not going anywhere.", 9, UIKit.MUTED, "ui", HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UIKit.hsep(UIKit.GOLD_SOFT, 1))
 	var b1 := UIKit.button("RESUME  [ESC]", UIKit.GOLD, true, Vector2(210, 30), 13)
+	_first_btn = b1
 	b1.pressed.connect(func(): resume_requested.emit())
 	v.add_child(b1)
 	var b2 := UIKit.button("GEAR & ATTRIBUTES  [TAB]", UIKit.TEAL, false, Vector2(210, 26), 11)
@@ -47,6 +49,14 @@ func _ready() -> void:
 
 func open() -> void:
 	visible = true
+	if _first_btn != null and is_instance_valid(_first_btn):
+		_first_btn.call_deferred("grab_focus")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		resume_requested.emit()
 
 
 func close() -> void:

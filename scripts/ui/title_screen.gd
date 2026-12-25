@@ -23,6 +23,7 @@ var btn_help: Button
 var btn_quit: Button
 var btn_update: Button
 var help_layer: Control
+var _help_close: Button = null
 var _t: float = 0.0
 var _summary: Dictionary = {}
 
@@ -112,6 +113,7 @@ func refresh() -> void:
 		if btn_ng.visible:
 			btn_ng.text = "NEW GAME+  %d" % (int(Game.state.get("ng_plus", 0)) + 1)
 	queue_redraw()
+	_ensure_focus.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -229,6 +231,7 @@ func _build_help() -> void:
 	var bottom := UIKit.hbox(6)
 	v.add_child(bottom)
 	var close := UIKit.button("GOT IT — LET'S GO", UIKit.GOLD, true, Vector2(190, 26), 11)
+	_help_close = close
 	close.pressed.connect(_hide_help)
 	bottom.add_child(close)
 
@@ -236,7 +239,30 @@ func _build_help() -> void:
 func _show_help() -> void:
 	help_layer.visible = true
 	help_layer.move_to_front()
+	if _help_close != null and is_instance_valid(_help_close):
+		_help_close.call_deferred("grab_focus")
 
 
 func _hide_help() -> void:
 	help_layer.visible = false
+	if btn_new != null and is_instance_valid(btn_new):
+		btn_new.call_deferred("grab_focus")
+
+
+func _ensure_focus() -> void:
+	if not visible or (help_layer != null and help_layer.visible):
+		return
+	var fo: Control = get_viewport().gui_get_focus_owner()
+	if fo != null and is_instance_valid(fo) and is_ancestor_of(fo):
+		return
+	var cand: Button = btn_new
+	if btn_new == null or btn_new.disabled:
+		cand = btn_continue if (btn_continue != null and not btn_continue.disabled) else btn_new
+	if cand != null and is_instance_valid(cand):
+		cand.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if help_layer != null and help_layer.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_hide_help()

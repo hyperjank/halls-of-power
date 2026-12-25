@@ -365,9 +365,11 @@ static func _classroom_wing(c: Ctx) -> void:
 	c.ally_spawns = [Vector3(-1.6, 0, 10.9), Vector3(1.6, 0, 10.9), Vector3(-2.6, 0, 11.7), Vector3(2.6, 0, 11.7)]
 	c.spawn_points = [Vector3(-5, 0, -11.2), Vector3(5, 0, -11.2), Vector3(-5, 0, -6.5), Vector3(5, 0, -6.5),
 		Vector3(0, 0, -12.0), Vector3(-2.5, 0, -9.5), Vector3(2.5, 0, -9.5), Vector3(-7.5, 0, 0.5), Vector3(7.5, 0, 0.5),
-		Vector3(0, 0, 0.2), Vector3(-8.6, 0, -0.8), Vector3(8.4, 0, 1.8), Vector3(-4.5, 0, -3.2), Vector3(4.5, 0, -3.2)]
-	c.bounds = Rect2(-10.5, -14.5, 21.0, 28.5)
-	c.hero_center = Vector3(0, 0, -1.0)
+		Vector3(0, 0, 0.2), Vector3(-8.6, 0, -0.8), Vector3(8.4, 0, 1.8), Vector3(-4.5, 0, -3.2), Vector3(4.5, 0, -3.2),
+		Vector3(13.5, 0, -7.5), Vector3(21.5, 0, -8.0), Vector3(14.0, 0, 8.0), Vector3(22.0, 0, 9.0),
+		Vector3(30.0, 0, 9.5), Vector3(33.0, 0, -8.0), Vector3(29.0, 0, 3.0), Vector3(17.0, 0, 14.5), Vector3(25.0, 0, 15.0)]
+	c.bounds = Rect2(-10.5, -14.5, 47.0, 33.5)
+	c.hero_center = Vector3(18.0, 0, 2.0)
 
 	# ---- floors & ceilings
 	c.b("floor_wood").add_floor(-8, 8, -14, -2, 0.0, WHITE, 0.5)
@@ -420,7 +422,6 @@ static func _classroom_wing(c: Ctx) -> void:
 
 	# ---- hallway shell (x -10..10, z -2..3)
 	c.wall(-10.15, -2, -10.15, 3, 0, H, 0.3, WHITE)
-	c.wall(10.15, -2, 10.15, 3, 0, H, 0.3, WHITE)
 	# close the two seams where the wider hallway sticks out past the classroom's side walls
 	# (without these, x -10.15..-8.1 and 8.1..10.15 at z=-2 led out of bounds)
 	c.wall(-10.15, -2, -8.1, -2, 0, H, 0.26, WHITE)
@@ -455,10 +456,8 @@ static func _classroom_wing(c: Ctx) -> void:
 
 	# ---- lobby / common area (x -7..7, z 3..13)
 	c.wall(-7.15, 3, -7.15, 13.15, 0, H, 0.3, WHITE)
-	c.wall(7.15, 3, 7.15, 13.15, 0, H, 0.3, WHITE)
 	c.wall(-7.15, 13, 7.15, 13, 0, H, 0.3, WHITE)
 	c.wainscot_x(-6.84, 3.2, 12.8, 1, Color(0.72, 0.6, 0.48), 1.2)
-	c.wainscot_x(6.84, 3.2, 12.8, -1, Color(0.72, 0.6, 0.48), 1.2)
 	c.wainscot_z(12.84, -6.8, 6.8, -1, Color(0.72, 0.6, 0.48), 1.2)
 	# lobby windows & front wall
 	c.window_x(-6.84, 5.0, 2.35, 2.2, 1.35, 1)
@@ -487,6 +486,87 @@ static func _classroom_wing(c: Ctx) -> void:
 	c.prop("art_easel", 6.4, 5.8, 70.0)
 	for p in [Vector2(0, 5.0), Vector2(-3.4, 9.8), Vector2(3.4, 9.8), Vector2(0, 12.0)]:
 		c.light_panel(p.x, p.y, H, 2.2, 0.6)
+
+	# ---- EAST WING EXPANSION (v3.3): study hall + loft stage + reading nook
+	# Hand-authored annex so the tutorial level is a 47 x 33.5 m school wing instead of
+	# a 21 x 28.5 m two-room flat; opens off the lobby's east side and the hallway end.
+	var H2: float = 5.4
+	c.b("floor_wood").add_floor(10, 36, -12, 19, 0.0, Color(0.84, 0.7, 0.52), 0.5)
+	c.b("floor_wood").add_floor(7, 10, 3, 13, 0.0, Color(0.84, 0.7, 0.52), 0.5)
+	c.ceiling(10, 36, -12, 19, H2)
+	c.ceiling(7, 10, 3, 13, H2)
+	# outer shell
+	c.wall(10.15, -12, 36.15, -12, 0, H2, 0.3, WHITE)
+	c.wall(10.15, 19, 36.15, 19, 0, H2, 0.3, WHITE)
+	c.wall(36.15, -12, 36.15, 19, 0, H2, 0.3, WHITE)
+	c.wall(10.15, -12, 10.15, -2, 0, H2, 0.3, WHITE)
+	c.wall(10.15, 3, 10.15, 19, 0, H2, 0.3, WHITE)
+	c.wall(10.15, -2, 10.15, 3, 4.2, H2, 0.3, WHITE)
+	c.wall(7.15, 3, 7.15, 13, 4.2, H2, 0.3, WHITE)
+	# window wall on the east side
+	for wz in [-7.0, 1.0, 9.0, 15.0]:
+		c.window_x(35.84, wz, 2.75, 2.8, 1.55, -1)
+	# zone floors (slightly raised overlays — depth separated like cafeteria)
+	c.b("floor_carpet").add_floor(11.5, 23.0, 2.5, 10.5, 0.026, Color(0.35, 0.46, 0.4), 0.5)
+	c.b("floor_tile_blue").add_floor(27.0, 35.0, 12.0, 18.0, 0.026, Color(0.76, 0.82, 0.88), 0.5)
+	# west wall lockers + fountain
+	for lz in [5.2, 6.45, 7.7, 8.95]:
+		c.prop("locker_bank", 10.72, lz, 90.0)
+		c.block(10.72, lz, 0.55, 1.22, 0.0, 0.0, 2.0)
+	c.prop("water_fountain", 10.6, 11.4, 90.0)
+	c.block(10.7, 11.4, 0.6, 0.8, 0.0, 0.0, 1.05)
+	c.prop("bulletin_board", 10.35, 14.5, 90.0, 2.1)
+	# north wall: bookcases + trophy case
+	for bx in [13.0, 15.8, 18.6, 21.4]:
+		c.prop("bookshelf", bx, -11.35, 0.0, 0.0, 1.0)
+		c.block(bx, -11.35, 1.4, 0.5, 0.0, 0.0, 2.0)
+	c.prop("trophy_case", 34.2, -11.55, 0.0)
+	c.block(34.2, -11.55, 1.6, 0.5, 0.0, 0.0, 2.0)
+	c.prop("bulletin_board", 27.0, -11.8, 0.0, 2.2)
+	# study tables around the central aisle (keeps lane from spawn -> loft clear)
+	for tz in [-4.0, 4.0]:
+		for tx in [14.2, 19.4]:
+			c.prop("cafeteria_table", tx, tz - 0.2 if tz < 0 else tz + 1.0, 90.0)
+	# benches/planters at rug edge
+	c.prop("bench", 12.6, 11.8, 0.0)
+	c.prop("bench", 21.8, 11.8, 0.0)
+	c.prop("planter", 12.0, 2.0, 0.0)
+	c.block(12.0, 2.0, 1.0, 1.0, 0.0, 0.0, 0.9)
+	c.prop("planter", 22.5, 11.0, 0.0)
+	c.block(22.5, 11.0, 1.0, 1.0, 0.0, 0.0, 0.9)
+	c.prop("trash_can", 23.6, 3.0, 0.0)
+	c.prop("art_easel", 12.2, -8.8, 65.0)
+	# loft stage at east end (x 26..35, z -11..1), 1.35 m high, steps up from the west
+	c.b("wood").add_box(Vector3(30.5, 0.675, -5.0), Vector3(9.0, 1.35, 12.0), Color(0.4, 0.28, 0.2), 0.6)
+	c.block(30.5, -5.0, 9.0, 12.0, 0.0, 0.0, 1.35)
+	var step_hs: Array = [0.34, 0.68, 1.02]
+	for si in range(step_hs.size()):
+		var sh: float = float(step_hs[si])
+		var sx: float = 24.8 + si * 0.42
+		c.b("wood").add_box(Vector3(sx, sh * 0.5, -5.0), Vector3(0.42, sh, 4.2), Color(0.45, 0.32, 0.22), 0.6)
+		c.block(sx, -5.0, 0.42, 4.2, 0.0, 0.0, sh)
+	# on the loft: teacher desk, chalkboard, flag, reading table
+	c.prop("chalkboard", 30.5, -11.38, 0.0, 3.3)
+	c.prop("flag", 27.2, -10.8, 0.0, 1.35)
+	c.prop("teacher_desk", 31.6, -9.8, -8.0, 1.35)
+	c.prop("cafeteria_table", 31.0, -3.0, 0.0, 1.35)
+	c.prop("bench", 27.8, -3.0, 90.0, 1.35)
+	c.prop("bookshelf", 34.3, -6.2, -90.0, 1.35, 1.0)
+	c.prop("planter", 27.3, -9.8, 0.0, 1.35, 0.85)
+	# south-east reading nook platform (0.9 m) with steps
+	c.b("wood").add_box(Vector3(31.0, 0.45, 15.0), Vector3(8.0, 0.9, 6.0), Color(0.36, 0.26, 0.2), 0.6)
+	c.block(31.0, 15.0, 8.0, 6.0, 0.0, 0.0, 0.9)
+	c.b("wood").add_box(Vector3(26.6, 0.22, 15.0), Vector3(0.5, 0.45, 2.0), Color(0.42, 0.3, 0.22), 0.6)
+	c.block(26.6, 15.0, 0.5, 2.0, 0.0, 0.0, 0.45)
+	c.prop("bookshelf", 33.5, 12.4, 0.0, 0.9, 1.0)
+	c.prop("bookshelf", 33.5, 17.4, 0.0, 0.9, 1.0)
+	c.prop("cafeteria_table", 30.0, 15.0, 0.0, 0.9)
+	c.prop("bench", 28.2, 17.4, 0.0, 0.9)
+	c.prop("planter", 27.4, 12.8, 0.0, 0.9, 0.85)
+	# high ceiling panel lights across the hall
+	for lx in [13.5, 19.5, 25.5, 31.5]:
+		for lz2 in [-7.5, 0.5, 8.0, 15.0]:
+			c.light_panel(lx, lz2, H2, 2.4, 0.6)
 
 
 static func _hallway(c: Ctx) -> void:

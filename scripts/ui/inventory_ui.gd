@@ -232,6 +232,7 @@ func _show_record_modal() -> void:
 			list.add_child(UIKit.label_wrapped("• " + str(events[i]), 9, Color(0.9, 0.92, 0.98), "ui", 420))
 	v.add_child(UIKit.label_wrapped("The office cannot stand you. Principal Powers reads this out loud.", 8, Color(0.95, 0.78, 0.42), "ui_semibold", 434))
 	var close := UIKit.button("BACK TO GEAR", UIKit.GOLD, true, Vector2(150, 24), 10)
+	close.call_deferred("grab_focus")
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(func():
 		if _record_modal != null and is_instance_valid(_record_modal):
@@ -259,6 +260,19 @@ func refresh() -> void:
 	_refresh_mid()
 	_refresh_right()
 	_refresh_char_preview()
+	_restore_focus.call_deferred()
+
+
+func _restore_focus() -> void:
+	if not visible or _record_modal != null:
+		return
+	for box in [equip_box, inv_list]:
+		if box == null or not is_instance_valid(box):
+			continue
+		for ch in box.get_children():
+			if ch is Button and ch.has_meta("iid") and str(ch.get_meta("iid")) == _selected_id:
+				ch.grab_focus()
+				return
 
 
 func _process(delta: float) -> void:
@@ -432,7 +446,8 @@ func _refresh_mid() -> void:
 
 func _row_button(kind: String, it: Dictionary, is_sel: bool) -> Button:
 	var b := Button.new()
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
+	b.set_meta("iid", str(it.get("id", "")))
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size = Vector2(COL_M - 26, 21 if kind == "bag" else 22)
 	var rcol: Color = GameData.rarity_color(str(it.get("rarity", "common")))
@@ -459,7 +474,7 @@ func _row_button(kind: String, it: Dictionary, is_sel: bool) -> Button:
 	b.add_theme_stylebox_override("normal", UIKit.sb(bg, br, 1, 0))
 	b.add_theme_stylebox_override("hover", UIKit.sb(Color(0.14, 0.2, 0.32, 0.98), rcol.lerp(Color(1, 1, 1), 0.3), 1, 0))
 	b.add_theme_stylebox_override("pressed", UIKit.sb(Color(0.2, 0.26, 0.4, 1.0), UIKit.GOLD, 1, 0))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("focus", UIKit.sb(Color(0.2, 0.26, 0.4, 1.0), UIKit.GOLD, 2, 0))
 	b.tooltip_text = (GameData.display_name(it) + " — " + "  ".join(GameData.item_stat_lines(it))) if not it.is_empty() else ""
 	# Labels as children are reliable and let us style row text independently of Button theming.
 	var lbl := Label.new()

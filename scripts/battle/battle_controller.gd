@@ -50,6 +50,9 @@ var total_units: int = 1
 var kills: int = 0
 var leader_killed: bool = false
 var control_pct: float = 0.0
+var skirmish_points: Array = []
+var skirmish_momentum: float = 0.0
+var _push_msg_cd: float = 0.0
 var battle_time: float = 0.0
 var damage_dealt: float = 0.0
 var elapsed: float = 0.0
@@ -205,6 +208,8 @@ func start(p_territory_id: String, p_autoplay: bool = false) -> void:
 	if war_mode:
 		total_units = 600
 	pending_spawns.clear()
+	if not war_mode:
+		_setup_skirmish()
 
 	# ---- signals / music / input
 	Game.level_up.connect(_on_level_up)
@@ -459,9 +464,12 @@ func _physics_process(delta: float) -> void:
 				if pending_spawn_t <= 0.0:
 					pending_spawn_t = 0.35
 					_flush_spawn_queue(6)
-			# keep control readout grounded even if summons or edge cases change totals
-			var done: int = kills + (5 if leader_killed else 0)
-			control_pct = clampf(float(done) / float(max(1, total_units)), 0.0, 0.98)
+			if skirmish_points.is_empty():
+				# fallback before/without skirmish: kill-progress readout
+				var done: int = kills + (5 if leader_killed else 0)
+				control_pct = clampf(float(done) / float(max(1, total_units)), 0.0, 0.98)
+			else:
+				_update_skirmish(delta)
 			var alive: Array = get_tree().get_nodes_in_group("enemies")
 			if alive.is_empty() and pending_spawns.is_empty():
 				if wave_index + 1 >= wave_count:
@@ -480,6 +488,198 @@ func _physics_process(delta: float) -> void:
 							Fx.damage_number(self, player.head_pos() + Vector3(0, 0.25, 0), "+%d" % int(round(heal_amt)), Color(0.55, 1.0, 0.6), true)
 		_:
 			pass
+
+
+func _setup_skirmish() -> void:
+	skirmish_points.clear()
+	skirmish_momentum = 0.0
+	_push_msg_cd = 0.0
+	if player == null or arena_bounds.size.x < 6.0:
+		return
+	var ps: Vector3 = Vector3(player.global_position.x, 0.0, player.global_position.z)
+	var ctr: Vector3 = Vector3(arena_bounds.position.x + arena_bounds.size.x * 0.5, 0.0, arena_bounds.position.y + arena_bounds.size.y * 0.5)
+	var cval = arena_info.get("center", ctr)
+	ctr = Vector3(cval.x, 0.0, cval.z)
+	var axis: Vector3 = ctr - ps
+	axis.y = 0.0
+	if axis.length() < 1.5:
+		axis = Vector3(0, 0, -1)
+	axis = axis.normalized()
+	var perp: Vector3 = Vector3(-axis.z, 0.0, axis.x)
+	# Ring pair sits on the first push toward the arena centre, not at the far end of the
+	# map: the player can contest both overlapping rings from the middle right away, and
+	# enemies marching on the player naturally contest them.
+	var ctr_v: Vector3 = ctr - ps
+	ctr_v.y = 0.0
+	var dist_ctr: float = ctr_v.length()
+	var ahead: float = clampf(dist_ctr * 0.45, 3.8, 8.5)
+	var mid3: Vector3 = _clamp_inside_arena(ps + axis * ahead)
+	var off: float = 2.75
+	var p1: Vector3 = _clamp_inside_arena(mid3 + perp * off)
+	var p2: Vector3 = _clamp_inside_arena(mid3 - perp * off)
+	p1.y = 0.0
+	p2.y = 0.0
+	# make A the one closer to the left of the player->center axis (stable labels)
+	if (p1 - p2).dot(perp) < 0.0:
+		var tmp: Vector3 = p1
+		p1 = p2
+		p2 = tmp
+	_make_skirmish_point(0, p1, -0.15)
+	_make_skirmish_point(1, p2, -0.25)
+
+
+func _make_skirmish_point(idx: int, pos: Vector3, start_t: float) -> void:
+	var root3 := Node3D.new()
+	root3.position = pos
+	add_child(root3)
+	# pole
+	var pole := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 0.055
+	pm.bottom_radius = 0.07
+	pm.height = 2.5
+	pole.mesh = pm
+	var pmat := StandardMaterial3D.new()
+	pmat.albedo_color = Color(0.78, 0.82, 0.88)
+	pmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pole.material_override = pmat
+	pole.position = Vector3(0, 1.25, 0)
+	root3.add_child(pole)
+	# flag
+	var flag := MeshInstance3D.new()
+	var fm := BoxMesh.new()
+	fm.size = Vector3(0.78, 0.46, 0.05)
+	flag.mesh = fm
+	var fmat := StandardMaterial3D.new()
+	fmat.albedo_color = Color(0.95, 0.35, 0.3)
+	fmat.emission_enabled = true
+	fmat.emission = Color(0.95, 0.35, 0.3)
+	fmat.emission_energy_multiplier = 1.2
+	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flag.material_override = fmat
+	flag.position = Vector3(0.42, 2.05, 0)
+	root3.add_child(flag)
+	# ground ring
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 2.95
+	tm.outer_radius = 3.18
+	tm.rings = 8
+	tm.ring_segments = 28
+	ring.mesh = tm
+	var rmat := StandardMaterial3D.new()
+	rmat.albedo_color = Color(0.95, 0.42, 0.34)
+	rmat.emission_enabled = true
+	rmat.emission = Color(0.95, 0.42, 0.34)
+	rmat.emission_energy_multiplier = 1.35
+	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.material_override = rmat
+	ring.position = Vector3(0, 0.07, 0)
+	root3.add_child(ring)
+	skirmish_points.append({"idx": idx, "label": "AB"[idx], "pos": pos, "t": start_t, "owner": "enemy", "root": root3, "ring_mat": rmat, "flag_mat": fmat, "counter_t": 13.0, "capture_cd": 0.0})
+
+
+func _skirmish_count_in(pos: Vector3, group: String) -> int:
+	var n: int = 0
+	for o in get_tree().get_nodes_in_group(group):
+		if o == null or not is_instance_valid(o) or bool(o.get("dead")):
+			continue
+		var op: Vector3 = o.global_position
+		if Vector2(op.x - pos.x, op.z - pos.z).length() <= 3.25:
+			n += 1
+	return n
+
+
+func _skirmish_capture(pt: Dictionary, new_owner: String) -> void:
+	pt.owner = new_owner
+	var lbl: String = str(pt.label)
+	var pos: Vector3 = pt.pos
+	if new_owner == "player":
+		if hud != null:
+			hud.show_banner("POINT %s CAPTURED" % lbl, "PUSH! HOLD BOTH POINTS TO DRIVE THE FRONT LINE", 1.7, Color(0.35, 0.95, 0.82))
+		Audio.sfx("ui_confirm", 1.12, -2.0)
+		Fx.ring(self, pos + Vector3(0, 0.12, 0), 3.4, Color(0.35, 0.95, 0.82), 0.35, 0.45)
+		if player != null and is_instance_valid(player) and not player.dead:
+			var heal_amt: float = minf(player.max_hp - player.hp, player.max_hp * 0.08)
+			if heal_amt > 1.0:
+				player.hp += heal_amt
+		pt.counter_t = 13.0
+	else:
+		if hud != null:
+			hud.show_banner("POINT %s LOST" % lbl, "THEY'RE PUSHING BACK — RETAKEN IT!", 1.7, Color(1.0, 0.45, 0.36))
+		Audio.sfx("ui_back", 0.9, -3.0)
+		Fx.ring(self, pos + Vector3(0, 0.12, 0), 3.4, Color(1.0, 0.45, 0.36), 0.35, 0.45)
+
+
+func _update_skirmish(delta: float) -> void:
+	if skirmish_points.is_empty() or player == null or not is_instance_valid(player):
+		return
+	var sum_t: float = 0.0
+	var ppos: Vector3 = player.global_position
+	for pt in skirmish_points:
+		var pos: Vector3 = pt.pos
+		var p_in: bool = (not player.dead) and Vector2(ppos.x - pos.x, ppos.z - pos.z).length() <= 3.25
+		var a_n: int = _skirmish_count_in(pos, "allies")
+		var e_n: int = _skirmish_count_in(pos, "enemies")
+		var pres: float = (1.25 if p_in else 0.0) + float(a_n) * 0.25 - float(e_n) * 0.30
+		if not p_in and a_n == 0 and e_n == 0:
+			pres -= 0.18  # unopposed enemy front drifts the point back
+		var t: float = clampf(float(pt.t) + pres * 0.10 * delta, -1.0, 1.0)
+		pt.t = t
+		pt.capture_cd = maxf(0.0, float(pt.get("capture_cd", 0.0)) - delta)
+		var own: String = str(pt.owner)
+		if t >= 0.18 and own != "player":
+			_skirmish_capture(pt, "player")
+		elif t <= -0.18 and own != "enemy":
+			_skirmish_capture(pt, "enemy")
+		# ring/flag colour reflects push state
+		own = str(pt.owner)
+		var col: Color = Color(0.3, 0.95, 0.82) if own == "player" else Color(0.95, 0.36, 0.3)
+		if p_in and e_n > 0:
+			col = col.lerp(Color(1.0, 0.85, 0.36), 0.5 + 0.35 * sin(battle_time * 9.0))
+		(pt.ring_mat as StandardMaterial3D).albedo_color = col
+		(pt.ring_mat as StandardMaterial3D).emission = col
+		(pt.flag_mat as StandardMaterial3D).albedo_color = col
+		(pt.flag_mat as StandardMaterial3D).emission = col
+		# enemy counterattack squad marches on player-held points
+		if own == "player":
+			pt.counter_t = float(pt.get("counter_t", 0.0)) - delta
+			if float(pt.counter_t) <= 0.0:
+				if enemies_alive() + pending_spawns.size() < 18:
+					pt.counter_t = 18.0
+					var arch: String = "hall_monitor"
+					if level >= 6:
+						arch = "dodgeballer"
+					if level >= 10:
+						arch = "prefect"
+					for k in range(2):
+						var ang: float = float(k) * PI + randf_range(-0.4, 0.4)
+						var sp: Vector3 = _clamp_inside_arena(pos + Vector3(cos(ang) * 5.2, 0.0, sin(ang) * 5.2))
+						var scaled: Dictionary = GameData.archetype_scaled(arch, max(1, level - 1))
+						var e: Enemy = _spawn_enemy(scaled, sp, float(_spawn_counter) * 2.399963)
+						_spawn_counter += 1
+						e.died.connect(_on_enemy_died)
+					if hud != null:
+						hud.quick_feed("COUNTERATTACK AT POINT %s!" % str(pt.label), Color(1.0, 0.62, 0.4))
+						Fx.ring(self, pos + Vector3(0, 0.1, 0), 2.5, Color(1.0, 0.5, 0.35), 0.35, 0.4)
+				else:
+					pt.counter_t = 4.0
+		sum_t += t
+	skirmish_momentum = sum_t / float(skirmish_points.size())
+	control_pct = clampf((skirmish_momentum + 1.0) * 0.5, 0.02, 0.98)
+	if skirmish_momentum > 0.45:
+		# holding both points: morale push — steady regen + extra damage (in Actor)
+		if not player.dead:
+			player.hp = minf(player.max_hp, player.hp + player.max_hp * 0.012 * delta)
+		_push_msg_cd = maxf(0.0, _push_msg_cd - delta)
+		if _push_msg_cd <= 0.0 and hud != null:
+			_push_msg_cd = 14.0
+			hud.game_message("HOLDING BOTH POINTS — YOU'RE PUSHING THE FRONT!", Color(0.4, 1.0, 0.85))
+	elif skirmish_momentum < -0.60:
+		_push_msg_cd = maxf(0.0, _push_msg_cd - delta)
+		if _push_msg_cd <= 0.0 and hud != null:
+			_push_msg_cd = 14.0
+			hud.game_message("THEY'RE PUSHING US BACK — TAKE A POINT!", Color(1.0, 0.5, 0.38))
 
 
 func _update_camera_shake(delta: float) -> void:

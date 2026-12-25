@@ -138,10 +138,11 @@ func _physics_process(delta: float) -> void:
 	_grapple_cd = maxf(0.0, _grapple_cd - delta)
 	if dead or battle == null:
 		return
+	var _auto_reloc: bool = bool(battle.autoplay)
 	tick_timers(delta)
 	# Close but no line of sight (wedged behind a counter/desk): relocate to an open slot
 	# around the target instead of banging on the furniture while autoplay can't hit us.
-	if state == "approach" and target != null and is_instance_valid(target) and not target.dead and battle != null:
+	if _auto_reloc and state == "approach" and target != null and is_instance_valid(target) and not target.dead and battle != null:
 		var nld: float = global_position.distance_to(target.global_position)
 		if nld <= float(attack_range) + 2.6 and not _has_line_of_sight(target):
 			_no_los_t += delta
@@ -152,7 +153,7 @@ func _physics_process(delta: float) -> void:
 			_no_los_t = 0.0
 	# Distance-progress leash: if an approaching enemy hasn't closed distance for 3 s,
 	# it is navigating against furniture/corners; hop it to a clear slot near its target.
-	if state == "approach" and target != null and is_instance_valid(target) and not target.dead and battle != null:
+	if _auto_reloc and state == "approach" and target != null and is_instance_valid(target) and not target.dead and battle != null:
 		_prog_t += delta
 		if _prog_t >= 3.0:
 			_prog_t = 0.0
@@ -167,7 +168,7 @@ func _physics_process(delta: float) -> void:
 	_stuck_t += delta
 	if _stuck_t >= 2.5:
 		_stuck_t = 0.0
-		if state == "approach" and target != null and is_instance_valid(target) and not target.dead and battle != null:
+		if _auto_reloc and state == "approach" and target != null and is_instance_valid(target) and not target.dead and battle != null:
 			var sdist: float = global_position.distance_to(target.global_position)
 			if sdist > 2.6 and global_position.distance_to(_stuck_pos) < 0.45:
 				var sdir: Vector3 = global_position - target.global_position
@@ -178,7 +179,7 @@ func _physics_process(delta: float) -> void:
 		_stuck_pos = global_position
 	# Lost/out-of-LOS leash: ranged enemies that end up behind geometry relocate near
 	# their target instead of turning a fight into hide-and-seek (also unblocks autoplay).
-	if not is_leader and target != null and is_instance_valid(target) and not target.dead and battle != null:
+	if _auto_reloc and not is_leader and target != null and is_instance_valid(target) and not target.dead and battle != null:
 		var ldist: float = global_position.distance_to(target.global_position)
 		if ldist > 6.5 and not _has_line_of_sight(target):
 			_lost_t += delta
@@ -328,6 +329,43 @@ func dist_to_target() -> float:
 	return v.length()
 
 
+func _ray_obstacle_dist(space: PhysicsDirectSpaceState3D, origin: Vector3, dir: Vector3, maxd: float) -> float:
+	var q := PhysicsRayQueryParameters3D.create(origin, origin + dir * maxd)
+	q.exclude = [get_rid()]
+	q.collision_mask = 1
+	var hit: Dictionary = space.intersect_ray(q)
+	if hit.is_empty():
+		return maxd
+	var col = hit.get("collider", null)
+	if col != null and col.has_method("take_damage"):
+		return maxd  # actors aren't walls; walk through the scrum
+	return origin.distance_to(hit.get("position", origin))
+
+
+func _steer_clear(desired: Vector3) -> Vector3:
+	# Local obstacle avoidance instead of teleporting: ray ahead, then fan out ±35..±135°
+	# to slide around desks/counters/wall corners while keeping speed.
+	if desired.length_squared() < 0.0001 or not is_inside_tree():
+		return desired
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if space == null:
+		return desired
+	var origin: Vector3 = global_position + Vector3(0, 0.55, 0)
+	var dirn: Vector3 = desired.normalized()
+	if _ray_obstacle_dist(space, origin, dirn, 1.9) >= 1.9:
+		return desired
+	var best_d: Vector3 = dirn
+	var best_score: float = -9999.0
+	for deg in [35.0, -35.0, 65.0, -65.0, 100.0, -100.0, 135.0, -135.0]:
+		var cand: Vector3 = dirn.rotated(Vector3.UP, deg_to_rad(deg))
+		var cd: float = _ray_obstacle_dist(space, origin, cand, 2.7)
+		var score: float = cd - absf(deg) * 0.014
+		if score > best_score:
+			best_score = score
+			best_d = cand
+	return best_d * desired.length() * 0.92
+
+
 func _desired_approach(delta: float) -> Vector3:
 	if target == null or not is_instance_valid(target) or target.dead:
 		return Vector3.ZERO
@@ -352,7 +390,7 @@ func _desired_approach(delta: float) -> Vector3:
 		# ranged skirmishers give ground to allies too: go to the ring only if crowded
 		if dist > 16.0:
 			desired = dir * move_speed()
-		return desired
+		return _steer_clear(desired)
 
 	# melee types head for their assigned ring slot around the target
 	var ang: float = slot_angle + battle.battle_time * 0.05 * (1.0 if int(get_instance_id()) % 2 == 0 else -1.0)
@@ -368,7 +406,7 @@ func _desired_approach(delta: float) -> Vector3:
 			desired2 = dir * move_speed() * 0.35
 	elif dist > attack_range * 0.92:
 		desired2 = dir * move_speed()
-	return desired2
+	return _steer_clear(desired2)
 
 
 func move_speed() -> float:

@@ -26,6 +26,12 @@ var _t: float = 0.0
 var side_bg: Panel
 var side_box: VBoxContainer
 var modal_layer: Control = null
+var _deploy_btn: Button = null
+var _gear_btn: Button = null
+var _crew_btn: Button = null
+var _mod_btn: Button = null
+var _locker_btn: Button = null
+var _title_btn: Button = null
 var notice_text: String = ""
 var notice_t: float = 0.0
 var selected_pulse: String = ""
@@ -76,6 +82,8 @@ func open(prefer: String = "") -> void:
 		selected = Game.next_recommended()
 	_refresh_sidebar()
 	queue_redraw()
+	if _deploy_btn != null and is_instance_valid(_deploy_btn):
+		_deploy_btn.call_deferred("grab_focus")
 
 
 func select_default(prefer: String = "") -> void:
@@ -420,7 +428,7 @@ func _draw_legend() -> void:
 	draw_circle(Vector2(x + 4, y + 10), 4.0, Color(0.98, 0.8, 0.3)); _txt(x + 12, y + 6, "HELD", 7, Color(0.96, 0.9, 0.78), f_pxb); x += 52
 	draw_circle(Vector2(x + 4, y + 10), 4.0, Color(0.35, 0.9, 0.86)); _txt(x + 12, y + 6, "OPEN", 7, Color(0.96, 0.9, 0.78), f_pxb); x += 52
 	draw_circle(Vector2(x + 4, y + 10), 4.0, Color(0.3, 0.35, 0.46)); _txt(x + 12, y + 6, "LOCKED", 7, Color(0.7, 0.76, 0.86), f_pxb); x += 64
-	_txt(634, y + 7, "CLICK NODE • DOUBLE-CLICK TO DEPLOY", 6, Color(0.68, 0.74, 0.86, 0.8), f_px, 2)
+	_txt(634, y + 7, "LB/RB OR ←/→ SELECT  •  A DEPLOY  •  MOUSE OK", 6, Color(0.68, 0.74, 0.86, 0.8), f_px, 2)
 	# route lane mini-legend with visited/completed markers
 	var lx: float = 246.0
 	for rid in ["WATCH", "MAIN", "HOME"]:
@@ -560,6 +568,7 @@ func _refresh_sidebar() -> void:
 	side_box.add_child(boss_lbl)
 	# challenge modifier selector (cycle through clean modifier pipeline)
 	var mod_btn = UIKit.button("CHALLENGE: " + Game.modifier_label(), Color(0.92, 0.66, 0.36), false, Vector2(202, 24), 10)
+	_mod_btn = mod_btn
 	mod_btn.pressed.connect(func():
 		Game.cycle_modifier()
 		mod_btn.text = "CHALLENGE: " + Game.modifier_label()
@@ -577,8 +586,9 @@ func _refresh_sidebar() -> void:
 		deploy_btn.pressed.connect(_deploy_selected)
 	else:
 		deploy_btn = UIKit.button("LOCKED", UIKit.DIM, false, Vector2(202, 26), 11)
-		deploy_btn.disabled = true
+		deploy_btn.pressed.connect(_deploy_selected)
 	side_box.add_child(deploy_btn)
+	_deploy_btn = deploy_btn
 	if locked:
 		var reason_lbl := UIKit.label_wrapped(Game.availability_reason(tid), 7, UIKit.MUTED, "ui", 200)
 		side_box.add_child(reason_lbl)
@@ -588,23 +598,97 @@ func _refresh_sidebar() -> void:
 	var row := UIKit.hbox(4)
 	side_box.add_child(row)
 	var gear_btn := UIKit.button("GEAR", UIKit.GOLD_SOFT, false, Vector2(48, 22), 9)
+	_gear_btn = gear_btn
 	gear_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gear_btn.tooltip_text = "Gear, backpack, attributes and training [TAB]"
 	gear_btn.pressed.connect(func(): inventory_requested.emit())
 	row.add_child(gear_btn)
 	var crew_btn := UIKit.button("CREW [C]", UIKit.TEAL, false, Vector2(56, 22), 9)
+	_crew_btn = crew_btn
 	crew_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	crew_btn.tooltip_text = "Classmates, perks, gear and who fights with you"
 	crew_btn.pressed.connect(func(): crew_requested.emit())
 	row.add_child(crew_btn)
 	var locker_btn := UIKit.button("LOCKER $%d" % Game.mystery_locker_cost(), UIKit.TEAL, false, Vector2(72, 22), 9)
+	_locker_btn = locker_btn
 	locker_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	locker_btn.disabled = Game.money() < Game.mystery_locker_cost()
 	locker_btn.pressed.connect(_open_locker)
 	row.add_child(locker_btn)
 	var title_btn := UIKit.button("TITLE / SAVE & QUIT", UIKit.DIM, false, Vector2(202, 18), 8)
+	_title_btn = title_btn
 	title_btn.pressed.connect(func(): title_requested.emit())
 	side_box.add_child(title_btn)
+	_wire_focus()
+	_ensure_focus.call_deferred()
+
+
+func _wire_focus() -> void:
+	var chain: Array = [_mod_btn, _deploy_btn, _gear_btn, _crew_btn, _locker_btn, _title_btn]
+	var n: int = chain.size()
+	for i in range(n):
+		var b = chain[i]
+		if b == null or not is_instance_valid(b):
+			continue
+		var up = chain[(i - 1 + n) % n]
+		var dn = chain[(i + 1) % n]
+		if up != null and is_instance_valid(up):
+			(b as Button).focus_neighbor_top = (b as Button).get_path_to(up)
+		if dn != null and is_instance_valid(dn):
+			(b as Button).focus_neighbor_bottom = (b as Button).get_path_to(dn)
+	if _gear_btn != null and _crew_btn != null and _locker_btn != null:
+		_gear_btn.focus_neighbor_right = _gear_btn.get_path_to(_crew_btn)
+		_gear_btn.focus_neighbor_left = _gear_btn.get_path_to(_gear_btn)
+		_crew_btn.focus_neighbor_left = _crew_btn.get_path_to(_gear_btn)
+		_crew_btn.focus_neighbor_right = _crew_btn.get_path_to(_locker_btn)
+		_locker_btn.focus_neighbor_left = _locker_btn.get_path_to(_crew_btn)
+		_locker_btn.focus_neighbor_right = _locker_btn.get_path_to(_locker_btn)
+
+
+func _ensure_focus() -> void:
+	if not visible or _is_modal_open():
+		return
+	var fo: Control = get_viewport().gui_get_focus_owner()
+	if fo != null and is_instance_valid(fo) and is_ancestor_of(fo):
+		return
+	var cand: Button = null
+	if _deploy_btn != null and is_instance_valid(_deploy_btn):
+		cand = _deploy_btn
+	elif _gear_btn != null and is_instance_valid(_gear_btn):
+		cand = _gear_btn
+	if cand != null:
+		cand.grab_focus()
+
+
+func _cycle_node(dir: int) -> void:
+	var order: Array = GameData.territory_order
+	if order.is_empty():
+		return
+	var i: int = order.find(selected)
+	if i < 0:
+		i = 0
+	var tid: String = str(order[wrapi(i + dir, 0, order.size())])
+	Audio.play_ui_hover()
+	select(tid)
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or _is_modal_open():
+		return
+	if event is InputEventJoypadButton and event.pressed and not event.echo:
+		var bi: int = (event as InputEventJoypadButton).button_index
+		if bi == JOY_BUTTON_LEFT_SHOULDER:
+			get_viewport().set_input_as_handled()
+			_cycle_node(-1)
+			return
+		if bi == JOY_BUTTON_RIGHT_SHOULDER:
+			get_viewport().set_input_as_handled()
+			_cycle_node(1)
+			return
+	if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+		var fo: Control = get_viewport().gui_get_focus_owner()
+		if fo == null or fo == _deploy_btn or fo == _mod_btn:
+			get_viewport().set_input_as_handled()
+			_cycle_node(-1 if event.is_action_pressed("ui_left") else 1)
 
 
 func _deploy_selected() -> void:

@@ -2,6 +2,25 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v3.3.0 (no enemy warping, real push-and-pull, controller menus, bigger Room 1A)
+
+- **Enemies no longer warp around in normal play:** the old relocation leashes now run **only under autoplay** (for the headless QA bots). In human play enemies use new raycast fan steering (`_steer_clear` in `enemy.gd`): probe ahead, fan ±35°…±135° around desks/counters/wall corners while keeping speed, no teleport pops.
+- **Push-and-pull now exists in every normal battle** (not just the finale):
+  - Two overlapping relay rings **A/B** around the first push toward the arena centre (flags, coloured rings, HUD A/B pips in place of the meaningless kill-progress readout).
+  - Capture meter is driven by who is actually standing in the ring: player 1.25/side + allies +0.25 each − enemies −0.30 each; crossed with hysteresis; unopposed enemy front drifts it back.
+  - Enemy **counterattack squads** march on your captured rings every ~13–18 s; you get **+8% HP** on capture.
+  - **Holding both rings = pushing the front:** `TERRITORY CONTROL` shows true spatial momentum, enemies take **+15%** damage, you regen **1.2%/s** and get push/hold callouts. If enemy momentum drops below −60%, they hit **+12%** harder and "THEY'RE PUSHING US BACK" fires.
+  - `tests/SkirmishTest`: both rings captured from the midpoint, momentum 0.45→**0.83**, control 0.91, push-state heal active.
+- **Controller navigation across the menus** (`tests/ControllerNavTest`):
+  - **Title**: default focus on NEW CAMPAIGN; help modal focuses its button and closes on B.
+  - **Settings**: full row navigation (D-pad select, left/right adjust, A toggle, B/esc back) with highlight; master 0.9→0.95 verified.
+  - **Strategy map**: focus lands on sidebar; LB/RB or ←/→ cycle nodes (rm101→east_hall→little_yard verified); explicit focus chain Mod→Deploy→Gear→Crew→Locker→Title, D-pad down goes to GEAR; locked deploy/locker buttons stay focusable and show their reason.
+  - **Inventory**: item/equip rows are focusable with gold focus frame and focus is restored after refresh (row moved); **Crew**: roster cards focusable/restored (milo→priscilla); **Pause**: RESUME focused, D-pad moves, B resumes; **Result/Ending/Medal Gallery**: primary button focused, B backs out.
+- **Level 1 is no longer small:** `classroom_wing` rebuilt from **21 × 28.5 m (598 m²) → 47 × 33.5 m (~1,575 m², 2.6×)** by hand: opened the lobby east wall and hallway end into a new **East Wing** — study hall with tables/lockers/bookcases, a **1.35 m loft stage** with steps, a **0.9 m reading nook**, 4 high windows, raised rugs/zones, 16 ceiling panels, 14 new spawn points. `StageTest rm101` bounds `[P: (-10.5, -14.5), S: (47.0, 33.5)]`, 60.3 fps; ArenaTour cutaway re-shot.
+- **QA:** scan + validator clean; `SkirmishTest`, `ControllerNavTest`, `CombatMechanicsTest`, `StageTest rm101`, `CafeteriaTest`, `ArenaTour` green. Full `CampaignTest`: **12/12 won, complete=true, 855 s, no stalls**, one retry after a defeat on Science Lab; auditorium war 53 s; level 17, owned 12/24.
+- **Android:** versionCode 22 / version 3.3.0.
+- **Still to do (honest):** only Room 1A got the map rebuild this pass — Art Room, Computer Lab, Science Lab, Admin, Hallway and the two yards are still small; weapon movesets/animations, unique new-leader mechanics, cutscene art and full axis remapping remain.
+
 ### What's new in v3.2.0 (all-route + NG+ autoplay pass, final ArenaTour gallery)
 
 - **All three After School routes autoplay-tested end to end (`tests/EndgameSmokeTest`):**

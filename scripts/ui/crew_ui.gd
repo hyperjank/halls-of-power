@@ -97,6 +97,16 @@ func refresh() -> void:
 		money_label.text = "LUNCH $%d" % Game.money()
 	_build_list()
 	_refresh_detail()
+	_restore_focus.call_deferred()
+
+
+func _restore_focus() -> void:
+	if not visible:
+		return
+	for ch in list_box.get_children():
+		if ch is Button and ch.has_meta("cid") and str(ch.get_meta("cid")) == _selected_id:
+			ch.grab_focus()
+			return
 
 
 func _set_notice(text: String) -> void:
@@ -130,7 +140,8 @@ func _build_list() -> void:
 		var active: bool = active_ids.has(cid)
 		var sel: bool = cid == _selected_id
 		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
+		b.focus_mode = Control.FOCUS_ALL
+		b.set_meta("cid", cid)
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.custom_minimum_size = Vector2(COL_L - 16, 38)
 		var bg := Color(0.16, 0.21, 0.33, 0.95) if sel else Color(0.08, 0.11, 0.19, 0.9)
@@ -138,7 +149,7 @@ func _build_list() -> void:
 		b.add_theme_stylebox_override("normal", UIKit.sb(bg, br, 1, 4))
 		b.add_theme_stylebox_override("hover", UIKit.sb(Color(0.14, 0.2, 0.32, 0.98), UIKit.TEAL, 1, 4))
 		b.add_theme_stylebox_override("pressed", UIKit.sb(Color(0.2, 0.26, 0.4, 1.0), UIKit.GOLD, 1, 4))
-		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		b.add_theme_stylebox_override("focus", UIKit.sb(Color(0.2, 0.26, 0.4, 1.0), UIKit.GOLD, 2, 4))
 		var v := UIKit.vbox(0)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE

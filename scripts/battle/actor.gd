@@ -116,6 +116,12 @@ func take_damage(amount: float, from_pos: Vector3, knock_force: float = 0.0, opt
 	if invuln_t > 0.0 and not bool(opts.get("ignore_invuln", false)):
 		return 0.0
 	var dmg: float = maxf(1.0, amount * (1.0 - defense_reduction))
+	if battle != null and not bool(battle.war_mode) and battle.get("skirmish_points") != null:
+		var _mom: float = float(battle.get("skirmish_momentum"))
+		if team == "enemy" and _mom > 0.45:
+			dmg *= 1.15   # player pushing the front: enemies take extra pressure
+		elif team == "player" and _mom < -0.60:
+			dmg *= 1.12   # enemy pushing us back: they hit harder
 	hp -= dmg
 	model.flash(0.8, 0.065)
 	var dir: Vector3 = global_position - from_pos

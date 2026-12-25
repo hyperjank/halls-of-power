@@ -318,7 +318,15 @@ func _draw_hud() -> void:
 				canvas.draw_rect(Rect2(pip_x + bi * 15.0, pip_y + 9.0, 12.0 * chp, 2.0), Color(1.0, 0.9, 0.45), true)
 		_text(pip_x + bases.size() * 15.0 + 6.0, 42, "FRONT: %s   ARMY %d   KILLS %d" % [str(battle.get("war_frontline_name")).to_upper(), battle.enemies_alive(), battle.kills], 6, Color(0.82, 0.86, 0.92), f_px)
 	else:
-		_text(obj_x + 8, 43, "WAVE %d/%d   FOES %d   KILLS %d" % [battle.wave_index + 1 if battle.wave_index < battle.wave_count else battle.wave_count, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
+		var sps: Array = battle.get("skirmish_points") if battle.get("skirmish_points") != null else []
+		var sx: float = obj_x + 8.0
+		for si in range(mini(2, sps.size())):
+			var sp = sps[si]
+			var pc2: Color = Color(0.3, 0.95, 0.82) if str(sp.owner) == "player" else Color(0.95, 0.36, 0.3)
+			canvas.draw_rect(Rect2(sx + si * 23.0, 42.0, 20.0, 9.0), pc2, true)
+			canvas.draw_rect(Rect2(sx + si * 23.0, 42.0, 20.0, 9.0), Color(1, 1, 1, 0.8), false, 1.0)
+			_text(sx + si * 23.0 + 10.0, 42.0, str(sp.label), 6, Color(0.05, 0.07, 0.1), f_pxb, 1)
+		_text(obj_x + 58.0, 43, "WAVE %d/%d   FOES %d   KILLS %d" % [battle.wave_index + 1 if battle.wave_index < battle.wave_count else battle.wave_count, battle.wave_count, battle.enemies_alive(), battle.kills], 6, Color(0.8, 0.84, 0.9), f_px)
 
 	# ---------------- boss bar
 	if leader_alive:

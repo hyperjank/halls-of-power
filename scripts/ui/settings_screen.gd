@@ -18,6 +18,7 @@ var _rows_left: Array = [
 ]
 var _row_h: float = 21.0
 var _y0: float = 44.0
+var _sel: int = 0
 
 
 func _ready() -> void:
@@ -30,7 +31,10 @@ func _ready() -> void:
 	var b := UIKit.button("BACK  [ESC]", UIKit.TEAL, false, Vector2(120, 24), 10)
 	b.position = Vector2(508, 328)
 	b.pressed.connect(_close)
+	b.focus_mode = Control.FOCUS_NONE
 	add_child(b)
+	focus_mode = Control.FOCUS_ALL
+	grab_focus.call_deferred()
 
 
 func _close() -> void:
@@ -54,7 +58,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, 640, 30), Color(0.05, 0.065, 0.12, 1.0))
 	draw_rect(Rect2(0, 29, 640, 1), Color(0.95, 0.78, 0.36, 0.8))
 	draw_string(f_uib, Vector2(12, 21), "SETTINGS", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.84, 0.35))
-	draw_string(f_pxb, Vector2(112, 20), "CLICK LEFT HALF = −   RIGHT HALF = +   //   ESC = BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.7, 0.78, 0.92))
+	draw_string(f_pxb, Vector2(112, 20), "D-PAD: SELECT  •  LEFT/RIGHT: ADJUST  •  A: TOGGLE  •  B/ESC: BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.7, 0.78, 0.92))
 	# left column
 	var y: float = _y0
 	for i in range(_rows_left.size()):
@@ -78,6 +82,19 @@ func _draw() -> void:
 	draw_string(f_px, Vector2(16, 332), "ACCESSIBILITY DEFAULTS: subtitles ON, shake 85%–100%, camera 100%, all actions remappable on pad.", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.72, 0.78, 0.9))
 	draw_string(f_px, Vector2(16, 346), "Audio buses: Master / Music / SFX / Voice. Save slots: 3 separate profiles + rotating .bak per slot.", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.72, 0.78, 0.9))
 
+	# controller selection highlight
+	var lcount: int = _rows_left.size() + 2
+	var rx: float = 16.0
+	var ry: float = _y0 + 0.0
+	var rw: float = 292.0
+	if _sel < lcount:
+		ry = _y0 + float(_sel) * _row_h
+	else:
+		rx = 324.0
+		ry = _y0 + 12.0 + float(_sel - lcount) * _row_h
+		rw = 300.0
+	draw_rect(Rect2(rx - 3, ry - 17, rw + 6, 25), Color(1.0, 0.9, 0.45, 0.95), false, 2.0)
+
 
 func _draw_row(x: float, y: float, w: float, label: String, value: String, fill: float) -> void:
 	draw_rect(Rect2(x, y - 14, w, 19), Color(0.07, 0.09, 0.15, 0.92), true)
@@ -95,6 +112,12 @@ func _gui_input(event: InputEvent) -> void:
 		var pos: Vector2 = event.position
 		var col: int = 0 if pos.x < 312 else 1
 		var row: int = int(floor((pos.y - _y0 + 14.0) / _row_h))
+		if col == 0:
+			if row >= 0 and row < _rows_left.size() + 2:
+				_sel = row
+		else:
+			if row >= 0 and row < Settings.PAD_ACTIONS.size():
+				_sel = _rows_left.size() + 2 + row
 		if col == 0:
 			if row < _rows_left.size():
 				var r: Array = _rows_left[row]
@@ -114,7 +137,47 @@ func _gui_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _pad_adjust(dir: int) -> void:
+	var lcount: int = _rows_left.size() + 2
+	if _sel < _rows_left.size():
+		var r: Array = _rows_left[_sel]
+		var step: float = float(r[2])
+		Settings.set(str(r[1]), clampf(float(Settings.get(str(r[1]))) + step * float(dir), float(r[3]), float(r[4])))
+	elif _sel == _rows_left.size():
+		Settings.subtitles = not Settings.subtitles
+	elif _sel == _rows_left.size() + 1:
+		Settings.save_slot = ((int(Settings.save_slot) - 1 + dir + 3) % 3) + 1
+	else:
+		var ai: int = _sel - lcount
+		if ai >= 0 and ai < Settings.PAD_ACTIONS.size():
+			Settings.cycle_pad(str(Settings.PAD_ACTIONS[ai]), dir)
+	Settings.save_settings()
+	Settings.apply()
+	queue_redraw()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_close()
+		return
+	var total: int = _rows_left.size() + 2 + Settings.PAD_ACTIONS.size()
+	if event.is_action_pressed("ui_up"):
+		_sel = wrapi(_sel - 1, 0, total)
+		Audio.play_ui_hover()
+		queue_redraw()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_down"):
+		_sel = wrapi(_sel + 1, 0, total)
+		Audio.play_ui_hover()
+		queue_redraw()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_left"):
+		_pad_adjust(-1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_right"):
+		_pad_adjust(1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_accept"):
+		_pad_adjust(1)
+		get_viewport().set_input_as_handled()

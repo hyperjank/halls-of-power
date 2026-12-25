@@ -82,6 +82,7 @@ func _build() -> void:
 	var row := UIKit.hbox(8)
 	v.add_child(row)
 	var keep := UIKit.button("KEEP CONQUERING PINECREST", UIKit.GOLD, true, Vector2(240, 30), 13)
+	keep.call_deferred("grab_focus")
 	keep.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	keep.pressed.connect(func(): keep_playing_requested.emit())
 	row.add_child(keep)
