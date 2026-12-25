@@ -2,6 +2,29 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v3.4.0 (scope/scale pass: 6-wave levels + mid-bosses, ALL arenas enlarged)
+
+- **Levels are no longer one-minute bursts — 22 non-war encounters rebuilt from 3 waves to 6:**
+  - Authored structure: existing Wave 1 → existing Wave 2 → new **Wave 3 Midway Skirmish** → new **Wave 4 Mid-Boss** (+ escort) → new **Wave 5 Elite Escort** → existing Final Boss wave. Crafted waves use fixed (`no_horde`) counts so late-game levels don't explode; W1/W2/Final still grow with level.
+  - **10 new named mid-bosses** in `data/enemies.json` (cloned kits, own stats/quotes): Hall Sweep Captain, Substitute Bus Driver, Recess Warden, Substitute Lunch Lady, Student Council Treasurer, Detention Proctor, Faculty Sentinel, Night Custodian, Player Two, HOA Inspector. Mid-bosses spawn at 58% HP / 78% attack scaling; 26 leaders total, validator clean.
+  - Between-wave recovery raised 18% → **28%**; mid-boss and elite waves are smaller/survivable; ring counterattack squads capped at **2 per ring per wave** (reset each wave) so they can't spiral into endless adds.
+  - `tests/SixWaveSmokeTest`: **true level-1 run with 86 HP and starter gear — victory in 309 s game-time (~5.2 min), 6/6 waves, Hall Sweep Captain mid-boss seen and cleared**; level-22 loadout Gym 6/6 victory; level-23 loadout Arcade 6/6 victory (mid-bosses Detention Proctor / Student Council Treasurer). All three previously ~1 min / 3 waves.
+- **Every remaining old arena enlarged by hand (no uniform scale hack):**
+  - **East Hallway** 37.8×16.2 → **64.8×27.0 m**: Assembly Sports Hall annex — full court, hoops, bleachers, assembly stage, windows.
+  - **Little Playground** 41.6×35.2 → **64.0×51.2 m**: expanded fenced yard + east blacktop half-court, hoop, benches, trees.
+  - **Art Room** 25.2×21.0 → **53.2×30.8 m**: sculpture studio — plinths, clay blocks, worktables, kiln, racks, windows.
+  - **Computer Lab** 29.0×21.8 → **58.0×31.9 m**: esports arena + server hall — rows of stations, giant projection screen, server racks, lockers.
+  - **Science Lab** 33.0×24.0 → **63.0×33.0 m**: greenhouse/chem annex — raised planting beds, chem benches, glass wall, fume hood, shelves.
+  - **Administration** 29.0×23.2 → **58.0×31.9 m**: records hall + detention wing — filing stacks, long tables, benches, podium, portraits.
+  - **The Big Yard** 54.4×41.6 → **67.2×54.4 m**: second practice court east + south court, hoops, bleachers, benches, trees.
+  - Already large: Room 1A 47×33.5 (east study hall/loft/nook), Cafeteria 60×42, Gym 72×48, Library 64×44, Campus 110×80. All 13 layouts + campus top re-shot in ArenaTour at 59.9–60.3 fps.
+  - Spawn points moved into clear aisles and the doubled Computer Lab station wall removed (it had sealed off the annex).
+- **Fixes:** overlapping hitstop now preserves the prior base `Engine.time_scale` instead of snapping to 1.0 (affected accelerated QA runs); counter squads reset per wave.
+- **QA:** scan + validator clean (`26 leaders`, all refs resolve); `ArenaTour` 14/14; `StageTest` expanded maps: east_hall 64.8×27.0 / little_yard 64×51.2 / art_room 53.2×30.8 / computer_lab 58×31.9 / science_lab 63×33 / admin 58×31.9 / big_yard 67.2×54.4, 59.9–60.3 fps; `SixWaveSmokeTest` all victories. `SkirmishTest`/`ControllerNavTest` green from v3.3.0.
+- **Not yet re-run:** full 24-stage `CampaignTest`/`EndgameSmokeTest` on the new 6-wave data (the old 12/12 result predates this expansion); the three-stage six-wave smoke is the evidence so far.
+- **Android:** versionCode 23 / version 3.4.0.
+- **Still open:** distinct weapon animations/movesets, unique mechanics per new leader, cutscene portrait art, full axis remapping, and a fresh full-campaign autoplay run on 6-wave data.
+
 ### What's new in v3.3.0 (no enemy warping, real push-and-pull, controller menus, bigger Room 1A)
 
 - **Enemies no longer warp around in normal play:** the old relocation leashes now run **only under autoplay** (for the headless QA bots). In human play enemies use new raycast fan steering (`_steer_clear` in `enemy.gd`): probe ahead, fan ±35°…±135° around desks/counters/wall corners while keeping speed, no teleport pops.

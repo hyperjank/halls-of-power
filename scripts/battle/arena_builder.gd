@@ -14,6 +14,22 @@ const LAYOUT_SCALE := {
 	"schoolyard": 1.6, "auditorium": 1.65, "campus_showdown": 1.0,
 }
 const GLOW := {"emission": 0.55, "tex_mix": 0.9, "affine": 0.0}
+
+
+## Hand-authored east wing shell: floor + ceiling + 3 walls, opening the old room's east
+## side through [old_zmin..old_zmax], with short return walls outside that gap.
+## Keeps rooms open-plan for AI and skirmish rings without a uniform scale hack.
+static func _east_wing(c: Ctx, old_xmax: float, old_zmin: float, old_zmax: float, x1: float, z0: float, z1: float,
+		H: float, floor_bucket: String, floor_color: Color, uv: float, wall_color: Color, wall_tex: String = "wall_plaster") -> void:
+	c.b(floor_bucket).add_floor(old_xmax, x1, z0, z1, 0.0, floor_color, uv)
+	c.ceiling(old_xmax, x1, z0, z1, H)
+	c.wall(old_xmax, z0, x1, z0, 0, H, 0.3, wall_color, wall_tex)
+	c.wall(old_xmax, z1, x1, z1, 0, H, 0.3, wall_color, wall_tex)
+	c.wall(x1, z0, x1, z1, 0, H, 0.3, wall_color, wall_tex)
+	if z0 < old_zmin - 0.01:
+		c.wall(old_xmax + 0.15, z0, old_xmax + 0.15, old_zmin, 0, H, 0.3, wall_color, wall_tex)
+	if z1 > old_zmax + 0.01:
+		c.wall(old_xmax + 0.15, old_zmax, old_xmax + 0.15, z1, 0, H, 0.3, wall_color, wall_tex)
 const WARM := Color(1.0, 0.94, 0.82)
 const COOL := Color(0.86, 0.93, 1.0)
 const WOODC := Color(0.95, 0.86, 0.72)
@@ -574,8 +590,9 @@ static func _hallway(c: Ctx) -> void:
 	c.ceiling_h = H
 	c.player_spawn = Vector3(-11.5, 0, 0)
 	c.ally_spawns = [Vector3(-12.2, 0, 1.3), Vector3(-12.2, 0, -1.3), Vector3(-10.8, 0, 1.7), Vector3(-10.8, 0, -1.7)]
-	c.bounds = Rect2(-14, -6, 28, 12)
-	c.spawn_points = [Vector3(-6, 0, 1.2), Vector3(-6, 0, -1.2), Vector3(-2.5, 0, 1.0), Vector3(-2.5, 0, -1.0),
+	c.bounds = Rect2(-14, -10, 48, 20)
+	c.spawn_points = [Vector3(18.0, 0, -5.0), Vector3(24.0, 0, -5.0), Vector3(30.0, 0, -5.0), Vector3(18.0, 0, 0.0),
+		Vector3(24.0, 0, 0.5), Vector3(30.0, 0, 0.0), Vector3(18.0, 0, 5.0), Vector3(24.0, 0, 5.0), Vector3(30.0, 0, 5.0), Vector3(-6, 0, 1.2), Vector3(-6, 0, -1.2), Vector3(-2.5, 0, 1.0), Vector3(-2.5, 0, -1.0),
 		Vector3(1.5, 0, 1.2), Vector3(1.5, 0, -1.2), Vector3(4.5, 0, 0.8), Vector3(4.5, 0, -0.8),
 		Vector3(8.5, 0, -3.4), Vector3(11.0, 0, -2.2), Vector3(8.6, 0, 2.8), Vector3(11.2, 0, 2.0),
 		Vector3(12.5, 0, 0), Vector3(9.0, 0, 0)]
@@ -591,7 +608,6 @@ static func _hallway(c: Ctx) -> void:
 	c.wall(6, 2.7, 6, 6.15, 0, H, 0.3, WHITE)
 	c.wall(6, -6.15, 14.15, -6.15, 0, H, 0.3, WHITE)
 	c.wall(6, 6.15, 14.15, 6.15, 0, H, 0.3, WHITE)
-	c.wall(14.15, -6, 14.15, 6, 0, H, 0.3, WHITE)
 	c.wainscot_z(2.56, -13.8, 5.8, -1, WAINSCOT, 1.1)
 	c.wainscot_z(-2.56, -13.8, 5.8, 1, WAINSCOT, 1.1)
 	c.prop("bulletin_board", -12.2, -2.56, 0.0, 2.2)
@@ -634,18 +650,76 @@ static func _hallway(c: Ctx) -> void:
 
 
 # =====================================================================  OUTDOOR
+
+	# ---- HALLWAY EXPANSION: Assembly Sports Hall (38x16 -> 65x27 m post-scale)
+	var H3: float = 5.4
+	c.b("floor_wood").add_floor(14, 34, -10, 10, 0.0, Color(0.86, 0.72, 0.52), 0.45)
+	c.ceiling(14, 34, -10, 10, H3)
+	c.wall(14, -10, 34, -10, 0, H3, 0.3, WHITE)
+	c.wall(14, 10, 34, 10, 0, H3, 0.3, WHITE)
+	c.wall(34, -10, 34, 10, 0, H3, 0.3, WHITE)
+	c.wall(14.15, -10, 14.15, -6, 0, H3, 0.3, WHITE)
+	c.wall(14.15, 6, 14.15, 10, 0, H3, 0.3, WHITE)
+	c.wall(14.15, -6, 14.15, 6, H, H3, 0.3, WHITE)
+	# court floor + paint
+	c.b("floor_asphalt").add_floor(17, 30, -7.5, 7.5, 0.026, Color(0.86, 0.62, 0.38), 0.45)
+	for e in [[Vector3(23.5, 0.033, -7.4), Vector3(13.0, 0.006, 0.12)], [Vector3(23.5, 0.033, 7.4), Vector3(13.0, 0.006, 0.12)],
+			[Vector3(17.1, 0.033, 0), Vector3(0.12, 0.006, 14.8)], [Vector3(29.9, 0.033, 0), Vector3(0.12, 0.006, 14.8)],
+			[Vector3(23.5, 0.033, 0), Vector3(13.0, 0.006, 0.10)]]:
+		c.b("floor_asphalt").add_box(e[0], e[1], Color(0.96, 0.94, 0.84), 0.35)
+	c.b("floor_asphalt").add_box(Vector3(18.6, 0.034, 0), Vector3(3.2, 0.006, 4.2), Color(0.35, 0.52, 0.86), 0.35)
+	c.b("floor_asphalt").add_box(Vector3(28.4, 0.034, 0), Vector3(3.2, 0.006, 4.2), Color(0.82, 0.36, 0.32), 0.35)
+	# hoops on the ends + bleachers on both flanks
+	c.prop("basketball_hoop", 16.0, 0.0, 90.0, 0.0, 0.92)
+	c.block(16.0, 0.0, 0.6, 0.6, 0.0, 0.0, 3.4)
+	c.prop("basketball_hoop", 31.0, 0.0, -90.0, 0.0, 0.92)
+	c.block(31.0, 0.0, 0.6, 0.6, 0.0, 0.0, 3.4)
+	c.prop("bleachers", 23.5, -8.8, 0.0)
+	c.block(23.5, -8.8, 8.0, 1.9, 0.0, 0.0, 1.5)
+	c.prop("bleachers", 23.5, 8.8, 180.0)
+	c.block(23.5, 8.8, 8.0, 1.9, 0.0, 0.0, 1.5)
+	# assembly stage platform at the far end (0.6 m)
+	c.b("wood").add_box(Vector3(32.8, 0.3, 0.0), Vector3(1.6, 0.6, 10.0), Color(0.44, 0.32, 0.22), 0.6)
+	c.block(32.8, 0.0, 1.6, 10.0, 0.0, 0.0, 0.6)
+	c.prop("bookshelf", 15.2, -8.8, 0.0, 0.0, 1.05)
+	c.prop("bookshelf", 15.2, 8.8, 0.0, 0.0, 1.05)
+	c.prop("planter", 32.0, -8.6, 0.0, 0.0, 0.9)
+	c.prop("planter", 32.0, 8.6, 0.0, 0.0, 0.9)
+	c.prop("trash_can", 15.4, 9.0, 0.0)
+	for wx3 in [-6.0, 0.0, 6.0]:
+		c.window_x(33.7, wx3, 2.8, 3.2, 1.7, -1)
+		c.light_panel(18.0, wx3, H3, 2.3, 0.6)
+		c.light_panel(24.0, wx3, H3, 2.3, 0.6)
+		c.light_panel(30.0, wx3, H3, 2.3, 0.6)
+	c.prop("clock", 23.5, 9.8, 180.0, 3.9)
+
+
 static func _playground(c: Ctx) -> void:
 	c.indoor = false
 	c.params = OUTDOOR.duplicate()
 	c.ceiling_h = 0.0
 	c.player_spawn = Vector3(0, 0, 8.8)
 	c.ally_spawns = [Vector3(-1.8, 0, 9.4), Vector3(1.8, 0, 9.4), Vector3(-2.6, 0, 10.0), Vector3(2.6, 0, 10.0)]
-	c.bounds = Rect2(-13, -11, 26, 22)
-	c.spawn_points = [Vector3(-8, 0, -7), Vector3(8, 0, -7), Vector3(0, 0, -8.5), Vector3(-9, 0, -1.5), Vector3(9, 0, -1.5),
+	c.bounds = Rect2(-18, -16, 40, 32)
+	c.spawn_points = [Vector3(15.0, 0, -10.0), Vector3(19.5, 0, -8.0), Vector3(14.0, 0, 2.0), Vector3(19.0, 0, 6.0),
+		Vector3(16.0, 0, 12.0), Vector3(-15.0, 0, -12.0), Vector3(-15.0, 0, 12.0), Vector3(-8, 0, -7), Vector3(8, 0, -7), Vector3(0, 0, -8.5), Vector3(-9, 0, -1.5), Vector3(9, 0, -1.5),
 		Vector3(-9, 0, 4.5), Vector3(9, 0, 4.5), Vector3(-4, 0, -4), Vector3(4, 0, -4), Vector3(0, 0, -1), Vector3(0, 0, 3)]
 	# grass yard + big asphalt pad
 	c.b("floor_grass").add_floor(-24, 24, -22, 24, 0, WHITE, 0.35)
-	c.b("floor_grass").add_floor(-13, 13, -11, 11, 0.012, Color(0.95, 1.0, 0.9), 0.35)
+	c.b("floor_grass").add_floor(-18, 22, -16, 16, 0.012, Color(0.95, 1.0, 0.9), 0.35)
+	# east blacktop: second half-court + four-square + tetherball
+	c.b("floor_asphalt").add_floor(12.0, 21.5, -13.5, 13.5, 0.026, WHITE, 0.45)
+	for e2 in [[Vector3(16.75, 0.031, -12.8), Vector3(9.5, 0.006, 0.12)], [Vector3(16.75, 0.031, 12.8), Vector3(9.5, 0.006, 0.12)],
+			[Vector3(12.0, 0.031, 0), Vector3(0.12, 0.006, 25.6)], [Vector3(21.5, 0.031, 0), Vector3(0.12, 0.006, 25.6)],
+			[Vector3(16.75, 0.031, 0), Vector3(9.5, 0.006, 0.10)]]:
+		c.b("floor_asphalt").add_box(e2[0], e2[1], Color(0.95, 0.95, 0.85), 0.5)
+	c.prop("basketball_hoop", 21.0, 0.0, -90.0, 0.0, 0.92)
+	c.block(21.0, 0.0, 0.6, 0.6, 0.0, 0.0, 3.4)
+	c.prop("bench", 16.75, 13.8, 180.0)
+	c.prop("bench", 16.75, -13.8, 0.0)
+	c.prop("trash_can", 12.6, -13.4, 0.0)
+	c.tree(20.0, -14.2, 1.2)
+	c.tree(20.0, 14.2, 1.25)
 	c.b("floor_asphalt").add_floor(-7, 7, -7.5, 4.0, 0.026, WHITE, 0.45)
 	# hopscotch & court paint (flat quads)
 	var HC := [Color(0.95, 0.45, 0.4), Color(0.95, 0.8, 0.35), Color(0.45, 0.8, 0.92), Color(0.55, 0.85, 0.5), Color(0.8, 0.55, 0.9)]
@@ -658,7 +732,7 @@ static func _playground(c: Ctx) -> void:
 			[Vector3(-7, 0.030, -1.75), Vector3(0.14, 0.006, 11.5)], [Vector3(7, 0.030, -1.75), Vector3(0.14, 0.006, 11.5)]]:
 		c.b("floor_asphalt").add_box(e[0], e[1], Color(0.95, 0.95, 0.85), 0.5)
 	# fence ring
-	c.fence_ring(-12.8, -10.8, 12.8, 10.8, 1.8)
+	c.fence_ring(-17.8, -15.8, 21.8, 15.8, 1.8)
 	# playground equipment & props
 	c.prop("swing_set", -6.4, -5.6, 0.0, 0.0, 0.95)
 	c.prop("swing_set", 6.2, -6.2, 180.0, 0.0, 0.95)
@@ -698,13 +772,33 @@ static func _schoolyard(c: Ctx) -> void:
 	c.ceiling_h = 0.0
 	c.player_spawn = Vector3(0, 0, 10.4)
 	c.ally_spawns = [Vector3(-1.9, 0, 10.9), Vector3(1.9, 0, 10.9), Vector3(-2.9, 0, 11.6), Vector3(2.9, 0, 11.6)]
-	c.bounds = Rect2(-17, -13, 34, 26)
-	c.spawn_points = [Vector3(-12, 0, -9.5), Vector3(12, 0, -9.5), Vector3(0, 0, -10.5), Vector3(-12, 0, -5), Vector3(12, 0, -5),
+	c.bounds = Rect2(-17, -13, 42, 34)
+	c.spawn_points = [Vector3(21.0, 0, -8.0), Vector3(21.0, 0, 0.0), Vector3(21.0, 0, 8.0), Vector3(21.0, 0, 16.0),
+		Vector3(12.0, 0, 16.0), Vector3(0.0, 0, 16.0), Vector3(-12.0, 0, 16.0), Vector3(-12, 0, -9.5), Vector3(12, 0, -9.5), Vector3(0, 0, -10.5), Vector3(-12, 0, -5), Vector3(12, 0, -5),
 		Vector3(0, 0, -5.5), Vector3(-12, 0, 0.5), Vector3(12, 0, 0.5), Vector3(-6, 0, -1), Vector3(6, 0, -1),
 		Vector3(-7.5, 0, 6.5), Vector3(7.5, 0, 6.5), Vector3(0, 0, 4.0)]
 	# wide grass and asphalt court
 	c.b("floor_grass").add_floor(-30, 30, -16, 28, 0, WHITE, 0.25)
-	c.b("floor_grass").add_floor(-17, 17, -13, 13, 0.012, Color(0.96, 1.0, 0.9), 0.3)
+	c.b("floor_grass").add_floor(-17, 25, -13, 21, 0.012, Color(0.96, 1.0, 0.9), 0.3)
+	# south/east extension: second practice court + bleachers
+	c.b("floor_asphalt").add_floor(15.0, 24.5, -12.0, 12.0, 0.026, Color(0.94, 0.92, 0.86), 0.4)
+	c.b("floor_asphalt").add_floor(-12.0, 12.0, 13.0, 20.0, 0.026, Color(0.86, 0.64, 0.42), 0.4)
+	for e3 in [[Vector3(19.75, 0.031, -11.8), Vector3(9.3, 0.006, 0.12)], [Vector3(19.75, 0.031, 11.8), Vector3(9.3, 0.006, 0.12)],
+			[Vector3(15.0, 0.031, 0), Vector3(0.12, 0.006, 23.6)], [Vector3(24.5, 0.031, 0), Vector3(0.12, 0.006, 23.6)],
+			[Vector3(19.75, 0.031, 0), Vector3(9.3, 0.006, 0.10)], [Vector3(0, 0.031, 13.0), Vector3(23.8, 0.006, 0.12)],
+			[Vector3(0, 0.031, 20.0), Vector3(23.8, 0.006, 0.12)], [Vector3(-11.8, 0.031, 16.5), Vector3(0.12, 0.006, 6.8)],
+			[Vector3(11.8, 0.031, 16.5), Vector3(0.12, 0.006, 6.8)]]:
+		c.b("floor_asphalt").add_box(e3[0], e3[1], Color(0.96, 0.94, 0.84), 0.35)
+	c.prop("basketball_hoop", 24.0, 0.0, -90.0, 0.0, 0.92)
+	c.block(24.0, 0.0, 0.6, 0.6, 0.0, 0.0, 3.4)
+	c.prop("basketball_hoop", 0.0, 19.2, 0.0, 0.0, 0.92)
+	c.block(0.0, 19.2, 0.6, 0.6, 0.0, 0.0, 3.4)
+	c.prop("bleachers", 24.2, 16.5, -90.0)
+	c.block(24.2, 16.5, 1.9, 4.0, 0.0, 0.0, 1.5)
+	c.prop("bench", -15.4, 16.0, -90.0)
+	c.prop("bench", -15.4, 18.0, -90.0)
+	c.tree(23.5, -15.0, 1.3)
+	c.tree(-16.0, 19.0, 1.25)
 	c.b("floor_asphalt").add_floor(-11.5, 11.5, -8.5, 8.5, 0.026, WHITE, 0.35)
 	# court markings
 	for e in [[Vector3(0, 0.030, -8.4), Vector3(22, 0.006, 0.12)], [Vector3(0, 0.030, 8.4), Vector3(22, 0.006, 0.12)],
@@ -715,7 +809,7 @@ static func _schoolyard(c: Ctx) -> void:
 	c.b("floor_asphalt").add_box(Vector3(0, 0.031, -6.4), Vector3(4.6, 0.006, 4.0), Color(0.35, 0.52, 0.86), 0.35)
 	c.b("floor_asphalt").add_box(Vector3(0, 0.031, 6.4), Vector3(4.6, 0.006, 4.0), Color(0.82, 0.36, 0.32), 0.35)
 	# perimeter fence
-	c.fence_ring(-16.8, -12.8, 16.8, 12.8, 2.0)
+	c.fence_ring(-16.8, -12.8, 24.8, 20.8, 2.0)
 	# school building facade behind the north fence
 	c.b("wall_brick").add_box(Vector3(0, 4.4, -17.2), Vector3(40, 8.8, 1.4), WHITE, 0.35)
 	c.b("wall_plaster").add_box(Vector3(0, 9.0, -17.2), Vector3(41, 0.7, 1.9), Color(0.46, 0.38, 0.34), 0.4)
@@ -867,8 +961,9 @@ static func _art_room(c: Ctx) -> void:
 	c.params["ambient_color"] = Color(0.5, 0.5, 0.56)
 	c.player_spawn = Vector3(0, 0, 6.2)
 	c.ally_spawns = [Vector3(-1.7, 0, 6.6), Vector3(1.7, 0, 6.6), Vector3(-2.5, 0, 7.1), Vector3(2.5, 0, 7.1)]
-	c.bounds = Rect2(-9, -7.5, 18, 15)
-	c.spawn_points = [Vector3(-6.8, 0, -5.2), Vector3(6.8, 0, -5.2), Vector3(0, 0, -5.6), Vector3(-6.8, 0, -1.4), Vector3(6.8, 0, -1.4),
+	c.bounds = Rect2(-9, -10, 38, 22)
+	c.spawn_points = [Vector3(14.0, 0, -4.5), Vector3(20.0, 0, -4.5), Vector3(26.0, 0, -4.5), Vector3(15.0, 0, 3.8),
+		Vector3(21.0, 0, 3.8), Vector3(26.5, 0, 4.0), Vector3(13.5, 0, 10.8), Vector3(19.5, 0, 10.8), Vector3(25.0, 0, 10.8), Vector3(-6.8, 0, -5.2), Vector3(6.8, 0, -5.2), Vector3(0, 0, -5.6), Vector3(-6.8, 0, -1.4), Vector3(6.8, 0, -1.4),
 		Vector3(0, 0, -1.4), Vector3(-6.4, 0, 2.8), Vector3(6.4, 0, 2.8), Vector3(-3.0, 0, 3.6), Vector3(3.0, 0, 3.6)]
 	c.b("floor_wood").add_floor(-9, 9, -7.5, 7.5, 0, Color(1.0, 0.96, 0.88), 0.45)
 	# paint splats on the floor (fun flat shapes)
@@ -908,10 +1003,46 @@ static func _art_room(c: Ctx) -> void:
 	c.prop("trash_can", 8.3, 6.9, 0.0)
 	c.prop("planter", 8.35, -6.6, 0.0)
 	c.block(8.35, -6.6, 0.95, 0.95, 0.0, 0.0, 0.9)
-	c.prop("bulletin_board", 8.84, 1.8, 90.0, 2.2)
 	c.prop("clock", 0.0, -7.3, 0.0, 3.45)
 	for p in [Vector2(-4.5, -4.5), Vector2(4.5, -4.5), Vector2(-4.5, 2.0), Vector2(4.5, 2.0), Vector2(0, -0.6)]:
 		c.light_panel(p.x, p.y, H, 2.0, 0.55)
+
+
+
+	# ---- ART WING EXPANSION: large sculpture studio (25x21 -> 53x31 m post-scale)
+	_east_wing(c, 9.0, -7.5, 7.5, 29.0, -10.0, 12.0, 4.6, "floor_wood", Color(0.92, 0.88, 0.8), 0.45, WHITE)
+	c.wall(9.0, -7.5, 9.0, 7.5, H, 4.6, 0.3, WHITE)
+	c.b("floor_tile_blue").add_floor(12.0, 27.0, -8.5, 10.0, 0.026, Color(0.84, 0.88, 0.92), 0.5)
+	c.window_x(28.7, -6.0, 2.6, 3.0, 1.6, -1)
+	c.window_x(28.7, 0.0, 2.6, 3.0, 1.6, -1)
+	c.window_x(28.7, 6.0, 2.6, 3.0, 1.6, -1)
+	for wz2 in [-7.0, 0.0, 7.0]:
+		c.light_panel(13.0, wz2, 4.6, 2.2, 0.6)
+		c.light_panel(19.5, wz2, 4.6, 2.2, 0.6)
+		c.light_panel(25.5, wz2, 4.6, 2.2, 0.6)
+	# sculpture plinths with coloured clay blocks
+	var plinth_cols := [Color(0.86, 0.36, 0.3), Color(0.3, 0.56, 0.86), Color(0.94, 0.78, 0.3), Color(0.62, 0.38, 0.82)]
+	for i in range(4):
+		var px: float = 13.5 + i * 3.8
+		c.b("wood").add_box(Vector3(px, 0.45, -8.2), Vector3(1.3, 0.9, 1.3), Color(0.72, 0.62, 0.48), 0.6)
+		c.block(px, -8.2, 1.3, 1.3, 0.0, 0.0, 0.9)
+		c.b("paper").add_box(Vector3(px, 1.35, -8.2), Vector3(0.7, 0.85, 0.7), plinth_cols[i], 1.2)
+	# long worktables + easels across the middle
+	for tx2 in [13.0, 19.0, 25.0]:
+		c.prop("cafeteria_table", tx2, 1.0, 90.0, 0.0, 1.35)
+		c.prop("cafeteria_table", tx2, 8.0, 90.0, 0.0, 1.35)
+	for ex2 in [11.5, 15.2, 21.5, 27.5]:
+		c.prop("art_easel", ex2, -4.6, 15.0 if ex2 < 20.0 else -20.0)
+	# kiln + supply racks along the far wall
+	c.b("metal").add_box(Vector3(27.6, 1.0, -8.4), Vector3(2.4, 2.0, 1.6), Color(0.6, 0.62, 0.68), 0.8)
+	c.block(27.6, -8.4, 2.4, 1.6, 0.0, 0.0, 2.0)
+	for bx2 in [-8.2, -6.6]:
+		c.prop("bookshelf", 28.4, bx2, -90.0, 0.0, 1.1)
+		c.block(28.4, bx2, 0.6, 1.5, 0.0, 0.0, 2.0)
+	c.prop("planter", 11.2, 10.4, 0.0, 0.0, 0.95)
+	c.block(11.2, 10.4, 1.0, 1.0, 0.0, 0.0, 0.9)
+	c.prop("bulletin_board", 28.84, 8.6, -90.0, 2.2)
+	c.prop("trash_can", 27.0, 10.8, 0.0)
 
 
 static func _gym(c: Ctx) -> void:
@@ -1136,15 +1267,15 @@ static func _computer_lab(c: Ctx) -> void:
 	c.params["sun_color"] = Color(0.86, 0.95, 1.0)
 	c.player_spawn = Vector3(0, 0, 6.0)
 	c.ally_spawns = [Vector3(-1.7, 0, 6.4), Vector3(1.7, 0, 6.4), Vector3(-2.5, 0, 7.0), Vector3(2.5, 0, 7.0)]
-	c.bounds = Rect2(-10, -7.5, 20, 15)
-	c.spawn_points = [Vector3(-7.5, 0, -5.6), Vector3(7.5, 0, -5.6), Vector3(0, 0, -5.8), Vector3(-7.5, 0, -2.2), Vector3(7.5, 0, -2.2),
+	c.bounds = Rect2(-10, -10, 40, 22)
+	c.spawn_points = [Vector3(14.0, 0, -4.5), Vector3(20.0, 0, -4.5), Vector3(26.0, 0, -4.5), Vector3(14.0, 0, -1.0),
+		Vector3(20.0, 0, 0.0), Vector3(26.0, 0, -1.5), Vector3(14.0, 0, 9.0), Vector3(20.0, 0, 9.0), Vector3(26.0, 0, 9.0), Vector3(-7.5, 0, -5.6), Vector3(7.5, 0, -5.6), Vector3(0, 0, -5.8), Vector3(-7.5, 0, -2.2), Vector3(7.5, 0, -2.2),
 		Vector3(0, 0, -2.2), Vector3(-7.5, 0, 1.8), Vector3(7.5, 0, 1.8), Vector3(0, 0, 1.6), Vector3(-3.6, 0, 4.0), Vector3(3.6, 0, 4.0)]
 	c.b("floor_carpet").add_floor(-10, 10, -7.5, 7.5, 0, Color(0.8, 0.9, 1.0), 0.5)
 	c.ceiling(-10, 10, -7.5, 7.5, H)
 	c.wall(-10.15, -7.5, 10.15, -7.5, 0, H, 0.3, Color(0.92, 0.97, 1.0), "wall_plaster_blue")
 	c.wall(-10.15, 7.5, 10.15, 7.5, 0, H, 0.3, Color(0.92, 0.97, 1.0), "wall_plaster_blue")
 	c.wall(-10.15, -7.5, -10.15, 7.5, 0, H, 0.3, Color(0.92, 0.97, 1.0), "wall_plaster_blue")
-	c.wall(10.15, -7.5, 10.15, 7.5, 0, H, 0.3, Color(0.92, 0.97, 1.0), "wall_plaster_blue")
 	# rows of chunky CRT stations
 	for row in range(3):
 		for col in [-6.2, -2.1, 2.1, 6.2]:
@@ -1163,11 +1294,8 @@ static func _computer_lab(c: Ctx) -> void:
 	# side walls: posters, clock, blinds-like windows
 	c.window_x(-9.84, -2.2, 2.5, 2.4, 1.4, 1)
 	c.window_x(-9.84, 2.2, 2.5, 2.4, 1.4, 1)
-	c.window_x(9.84, 1.8, 2.5, 2.4, 1.4, -1)
 	for i in range(4):
 		c.b("paper").add_box(Vector3(-9.76, 2.1 - i * 0.32 + 0.4, 4.6), Vector3(0.05, 0.16, 1.6), Color(0.3, 0.42, 0.55), 1.0)
-		c.b("paper").add_box(Vector3(9.76, 2.1 - i * 0.32 + 0.4, -3.8), Vector3(0.05, 0.16, 1.6), Color(0.3, 0.42, 0.55), 1.0)
-	c.prop("bulletin_board", 9.84, -4.2, 90.0, 2.2)
 	c.prop("clock", 0.0, 7.3, 180.0, 3.5)
 	c.prop("trash_can", -9.0, 6.7, 0.0)
 	c.prop("planter", 9.1, 6.5, 0.0, 0.0, 0.9)
@@ -1177,6 +1305,41 @@ static func _computer_lab(c: Ctx) -> void:
 		c.light_panel(p.x, p.y, H, 2.0, 0.55)
 
 
+
+	# ---- COMPUTER LAB EXPANSION: esports arena + server hall (29x22 -> 58x32 m post-scale)
+	var blue_wall := Color(0.92, 0.97, 1.0)
+	_east_wing(c, 10.0, -7.5, 7.5, 30.0, -10.0, 12.0, 4.8, "floor_carpet", Color(0.82, 0.9, 1.0), 0.5, blue_wall, "wall_plaster_blue")
+	c.wall(10.0, -7.5, 10.0, 7.5, H, 4.8, 0.3, blue_wall, "wall_plaster_blue")
+	c.b("floor_tile_blue").add_floor(13.0, 28.0, -8.0, -0.5, 0.026, Color(0.78, 0.88, 0.96), 0.5)
+	for wx in [-6.0, 0.0, 6.0]:
+		c.window_x(29.7, wx, 2.8, 3.0, 1.6, -1)
+	for pz in [-7.5, 1.0, 8.0]:
+		c.light_panel(13.5, pz, 4.8, 2.3, 0.6)
+		c.light_panel(19.5, pz, 4.8, 2.3, 0.6)
+		c.light_panel(25.5, pz, 4.8, 2.3, 0.6)
+	# esports rows: two banks of tables facing a big projection wall
+	for row2 in range(2):
+		for col2 in [14.5, 18.0, 21.5, 25.0]:
+			c.prop("computer_station", col2, 2.2 + row2 * 3.4, 180.0)
+	# giant screen on the east wall
+	c.b("paper").add_box(Vector3(29.7, 3.0, 4.0), Vector3(0.08, 2.4, 6.4), Color(0.12, 0.2, 0.34), 1.0)
+	c.b("window_pane", GLOW).add_box(Vector3(29.62, 3.0, 4.0), Vector3(0.04, 2.0, 5.8), Color(0.55, 0.85, 1.0), 1.0)
+	# server racks / cabinets along the north wall
+	for sx in [12.5, 14.6, 16.7, 18.8, 20.9, 23.0]:
+		c.prop("filing_cabinet", sx, -9.4, 0.0)
+		c.block(sx, -9.4, 0.7, 0.65, 0.0, 0.0, 1.4)
+		c.b("window_pane", GLOW).add_box(Vector3(sx, 1.55, -9.36), Vector3(0.32, 0.12, 0.05), Color(0.35, 1.0, 0.6), 1.0)
+	# lockers + benches along the south wall
+	for lx in [12.8, 14.1, 15.4, 25.6, 26.9, 28.2]:
+		c.prop("locker_bank", lx, 11.4, 180.0)
+		c.block(lx, 11.4, 1.25, 0.5, 0.0, 0.0, 2.0)
+	c.prop("bench", 20.5, 10.8, 0.0)
+	c.prop("trash_can", 22.0, 10.8, 0.0)
+	c.prop("planter", 24.5, -8.8, 0.0, 0.0, 0.9)
+	c.block(24.5, -8.8, 0.95, 0.95, 0.0, 0.0, 0.9)
+	c.prop("bulletin_board", 11.2, -2.0, 90.0, 2.2)
+
+
 static func _science_lab(c: Ctx) -> void:
 	var H: float = 4.2
 	c.ceiling_h = H
@@ -1184,18 +1347,17 @@ static func _science_lab(c: Ctx) -> void:
 	c.params["sun_color"] = Color(0.95, 0.95, 0.82)
 	c.player_spawn = Vector3(0, 0, 6.5)
 	c.ally_spawns = [Vector3(-1.8, 0, 6.9), Vector3(1.8, 0, 6.9), Vector3(-2.6, 0, 7.4), Vector3(2.6, 0, 7.4)]
-	c.bounds = Rect2(-11, -8, 22, 16)
-	c.spawn_points = [Vector3(-8.6, 0, -6.0), Vector3(8.6, 0, -6.0), Vector3(0, 0, -6.0), Vector3(-8.6, 0, -2.6), Vector3(8.6, 0, -2.6),
+	c.bounds = Rect2(-11, -10, 42, 22)
+	c.spawn_points = [Vector3(14.5, 0, -4.2), Vector3(20.5, 0, -4.2), Vector3(26.5, 0, -4.2), Vector3(14.5, 0, -1.0),
+		Vector3(20.5, 0, 0.0), Vector3(26.5, 0, 1.0), Vector3(14.5, 0, 9.2), Vector3(20.5, 0, 9.2), Vector3(26.5, 0, 9.2), Vector3(-8.6, 0, -6.0), Vector3(8.6, 0, -6.0), Vector3(0, 0, -6.0), Vector3(-8.6, 0, -2.6), Vector3(8.6, 0, -2.6),
 		Vector3(0, 0, -2.6), Vector3(-8.6, 0, 1.2), Vector3(8.6, 0, 1.2), Vector3(0, 0, 1.2), Vector3(-4.2, 0, 4.2), Vector3(4.2, 0, 4.2)]
 	c.b("floor_tile_blue").add_floor(-11, 11, -8, 8, 0, Color(0.96, 1.0, 0.98), 0.5)
 	c.ceiling(-11, 11, -8, 8, H)
 	c.wall(-11.15, -8, 11.15, -8, 0, H, 0.3, WHITE)
 	c.wall(-11.15, 8, 11.15, 8, 0, H, 0.3, WHITE)
 	c.wall(-11.15, -8, -11.15, 8, 0, H, 0.3, WHITE)
-	c.wall(11.15, -8, 11.15, 8, 0, H, 0.3, WHITE)
 	# lower tiled band
 	c.b("wall_tile").add_box(Vector3(-10.82, 0.85, 0), Vector3(0.08, 1.7, 15.8), Color(0.95, 1.0, 0.97), 0.6)
-	c.b("wall_tile").add_box(Vector3(10.82, 0.85, 0), Vector3(0.08, 1.7, 15.8), Color(0.95, 1.0, 0.97), 0.6)
 	c.b("wall_tile").add_box(Vector3(0, 0.85, -7.82), Vector3(21.6, 1.7, 0.08), Color(0.95, 1.0, 0.97), 0.6)
 	# lab benches: 2 rows of 3 long benches + demo desk
 	for z in [-3.0, 0.6]:
@@ -1215,11 +1377,11 @@ static func _science_lab(c: Ctx) -> void:
 	c.block(9.7, 6.8, 0.7, 1.8, 0.0, 0.0, 1.1)
 	# periodic table poster on right wall (grid of coloured tiles)
 	var pc := [Color(0.86, 0.36, 0.3), Color(0.3, 0.56, 0.86), Color(0.94, 0.78, 0.3), Color(0.42, 0.76, 0.44), Color(0.65, 0.42, 0.84)]
-	c.b("paper").add_box(Vector3(10.82, 2.55, -0.6), Vector3(0.06, 1.5, 3.6), Color(0.14, 0.15, 0.2), 1.0)
+	c.b("paper").add_box(Vector3(30.82, 2.55, -0.6), Vector3(0.06, 1.5, 3.6), Color(0.14, 0.15, 0.2), 1.0)
 	for r in range(4):
 		for col in range(8):
 			if (r == 0 and col > 1) or (r == 1 and col in [0, 1]) or (r == 2 and col < 6) or (r == 3 and col in [0, 1, 2]):
-				c.b("paper").add_box(Vector3(10.76, 3.02 - r * 0.32, -2.0 + col * 0.4), Vector3(0.04, 0.26, 0.33), pc[(r * 3 + col) % pc.size()], 1.0)
+				c.b("paper").add_box(Vector3(30.76, 3.02 - r * 0.32, -2.0 + col * 0.4), Vector3(0.04, 0.26, 0.33), pc[(r * 3 + col) % pc.size()], 1.0)
 	c.window_x(-10.84, -4.2, 2.6, 2.6, 1.5, 1)
 	c.window_x(-10.84, 1.4, 2.6, 2.6, 1.5, 1)
 	c.window_z(7.84, -6.6, 2.6, 2.4, 1.4, -1)
@@ -1232,6 +1394,41 @@ static func _science_lab(c: Ctx) -> void:
 		c.light_panel(p.x, p.y, H, 2.1, 0.55)
 
 
+
+	# ---- SCIENCE LAB EXPANSION: greenhouse + chem annex (33x24 -> 63x33 m post-scale)
+	_east_wing(c, 11.0, -8.0, 8.0, 31.0, -10.0, 12.0, 4.8, "floor_tile_blue", Color(0.94, 1.0, 0.97), 0.5, WHITE)
+	c.wall(11.0, -8.0, 11.0, 8.0, H, 4.8, 0.3, WHITE)
+	var glass_col := Color(0.6, 0.9, 0.85)
+	for gz in [-7.0, 0.0, 7.0]:
+		c.window_x(30.7, gz, 2.7, 4.0, 2.0, -1)
+	c.b("window_pane", GLOW).add_box(Vector3(30.78, 4.0, 0.0), Vector3(0.05, 2.0, 20.0), Color(0.5, 0.8, 0.72), 1.0)
+	for pz2 in [-7.0, 1.0, 8.0]:
+		c.light_panel(14.5, pz2, 4.8, 2.3, 0.6)
+		c.light_panel(20.5, pz2, 4.8, 2.3, 0.6)
+		c.light_panel(26.5, pz2, 4.8, 2.3, 0.6)
+	# raised planting beds (low cover) with soil + green crops
+	for bx3 in [14.0, 18.5, 23.0, 27.5]:
+		c.b("wood").add_box(Vector3(bx3, 0.25, -7.6), Vector3(3.4, 0.5, 2.2), Color(0.46, 0.34, 0.22), 0.6)
+		c.block(bx3, -7.6, 3.4, 2.2, 0.0, 0.0, 0.5)
+		c.b("fabric").add_box(Vector3(bx3, 0.55, -7.6), Vector3(3.0, 0.18, 1.8), Color(0.22, 0.52, 0.24), 0.8)
+		c.b("fabric").add_box(Vector3(bx3 - 0.6, 0.8, -7.6), Vector3(0.6, 0.4, 0.6), Color(0.32, 0.68, 0.3), 0.8)
+		c.b("paper").add_box(Vector3(bx3 + 0.5, 0.78, -7.3), Vector3(0.35, 0.3, 0.35), Color(0.9, 0.5, 0.3), 0.9)
+	# chem benches in the middle
+	for tz2 in [1.5, 6.5]:
+		for tx3 in [14.0, 20.0, 26.0]:
+			c.prop("cafeteria_table", tx3, tz2, 0.0, 0.0, 1.1)
+	# fume hood + glass cabinets + sink on the south wall
+	c.b("metal").add_box(Vector3(14.0, 0.9, 11.0), Vector3(3.2, 1.8, 0.9), Color(0.74, 0.8, 0.86), 0.8)
+	c.block(14.0, 11.0, 3.2, 0.9, 0.0, 0.0, 1.8)
+	for cx2 in [20.0, 22.5, 25.0]:
+		c.prop("bookshelf", cx2, 11.35, 180.0, 0.0, 1.05)
+		c.block(cx2, 11.35, 1.45, 0.5, 0.0, 0.0, 2.0)
+	c.prop("trash_can", 28.0, 11.2, 0.0)
+	c.prop("planter", 12.2, 10.8, 0.0, 0.0, 0.9)
+	c.block(12.2, 10.8, 0.95, 0.95, 0.0, 0.0, 0.9)
+	c.prop("clock", 20.0, 11.35, 180.0, 3.6)
+
+
 static func _admin(c: Ctx) -> void:
 	var H: float = 4.2
 	c.ceiling_h = H
@@ -1240,8 +1437,9 @@ static func _admin(c: Ctx) -> void:
 	c.params["fog_color"] = Color(0.64, 0.62, 0.68)
 	c.player_spawn = Vector3(0, 0, 6.2)
 	c.ally_spawns = [Vector3(-1.8, 0, 6.6), Vector3(1.8, 0, 6.6), Vector3(-2.6, 0, 7.2), Vector3(2.6, 0, 7.2)]
-	c.bounds = Rect2(-10, -8, 20, 16)
-	c.spawn_points = [Vector3(-7.2, 0, -6.2), Vector3(7.2, 0, -6.2), Vector3(0, 0, -6.6), Vector3(-8.0, 0, -2.6), Vector3(8.0, 0, -2.6),
+	c.bounds = Rect2(-10, -10, 40, 22)
+	c.spawn_points = [Vector3(14.0, 0, -7.5), Vector3(20.0, 0, -7.8), Vector3(26.0, 0, -7.0), Vector3(14.5, 0, -1.0),
+		Vector3(20.0, 0, 0.0), Vector3(26.0, 0, 1.0), Vector3(14.5, 0, 8.0), Vector3(20.0, 0, 8.6), Vector3(26.0, 0, 8.0), Vector3(-7.2, 0, -6.2), Vector3(7.2, 0, -6.2), Vector3(0, 0, -6.6), Vector3(-8.0, 0, -2.6), Vector3(8.0, 0, -2.6),
 		Vector3(0, 0, -4.7), Vector3(-8.0, 0, 2.2), Vector3(8.0, 0, 2.2), Vector3(-4.0, 0, 3.2), Vector3(4.0, 0, 3.2),
 		Vector3(0, 0, -0.4), Vector3(-3.4, 0, -0.8), Vector3(3.4, 0, -0.8)]
 	c.b("floor_carpet").add_floor(-10, 10, -8, 8, 0, Color(0.9, 0.86, 0.88), 0.5)
@@ -1296,9 +1494,50 @@ static func _admin(c: Ctx) -> void:
 	c.window_z(7.84, 6.2, 2.5, 2.6, 1.45, -1)
 	c.window_x(-9.84, -4.6, 2.55, 2.4, 1.45, 1)
 	c.window_x(-9.84, 5.0, 2.55, 2.4, 1.45, 1)
-	c.prop("bulletin_board", 9.84, -1.0, 90.0, 2.35)
 	for p in [Vector2(-5.5, -5.5), Vector2(5.5, -5.5), Vector2(-5.5, -1.5), Vector2(5.5, -1.5), Vector2(-5.5, 3.5), Vector2(5.5, 3.5), Vector2(0, 5.2)]:
 		c.light_panel(p.x, p.y, H, 2.1, 0.55)
+
+
+
+	# ---- ADMIN EXPANSION: records hall + detention wing (29x23 -> 58x32 m post-scale)
+	var cream := Color(1.0, 0.95, 0.86)
+	_east_wing(c, 10.0, -8.0, 8.0, 30.0, -10.0, 12.0, 4.8, "floor_carpet", Color(0.9, 0.86, 0.88), 0.5, cream)
+	c.wall(10.0, -8.0, 10.0, 8.0, H, 4.8, 0.3, cream)
+	c.wainscot_x(29.6, -9.5, 11.5, -1, Color(0.52, 0.36, 0.28), 1.25)
+	c.b("floor_wood").add_floor(12.0, 28.0, -7.5, 9.5, 0.026, Color(0.78, 0.64, 0.48), 0.45)
+	for wz3 in [-7.0, 0.0, 7.0]:
+		c.window_x(29.7, wz3, 2.6, 3.0, 1.6, -1)
+	for pz3 in [-7.0, 1.0, 8.0]:
+		c.light_panel(14.0, pz3, 4.8, 2.3, 0.6)
+		c.light_panel(20.0, pz3, 4.8, 2.3, 0.6)
+		c.light_panel(26.0, pz3, 4.8, 2.3, 0.6)
+	# records stacks: rows of tall filing cabinets and shelving
+	for rx in [13.0, 16.0, 19.0, 22.0, 25.0, 27.5]:
+		c.prop("filing_cabinet", rx, -9.0, 0.0)
+		c.block(rx, -9.0, 0.68, 0.62, 0.0, 0.0, 1.4)
+		c.prop("bookshelf", rx, 10.6, 180.0, 0.0, 1.1)
+		c.block(rx, 10.6, 1.4, 0.5, 0.0, 0.0, 2.0)
+	# long records tables + benches
+	for tx4 in [15.5, 22.0]:
+		c.prop("cafeteria_table", tx4, 1.0, 90.0, 0.0, 1.3)
+		c.prop("cafeteria_table", tx4, 6.0, 90.0, 0.0, 1.3)
+	# detention rows: benches facing a spotlighted podium
+	for bxx in [14.5, 17.5, 20.5]:
+		c.prop("bench", bxx, -4.4, 0.0)
+		c.prop("bench", bxx, -2.6, 180.0)
+	c.b("wood").add_box(Vector3(25.0, 0.5, -3.5), Vector3(2.2, 1.0, 1.8), Color(0.56, 0.36, 0.22), 0.7)
+	c.block(25.0, -3.5, 2.2, 1.8, 0.0, 0.0, 1.0)
+	c.prop("flag", 25.0, -5.0, 0.0, 1.0)
+	c.prop("planter", 12.2, 9.4, 0.0, 0.0, 0.95)
+	c.block(12.2, 9.4, 1.0, 1.0, 0.0, 0.0, 0.9)
+	c.prop("planter", 28.0, 9.6, 0.0, 0.0, 0.95)
+	c.block(28.0, 9.6, 1.0, 1.0, 0.0, 0.0, 0.9)
+	c.prop("clock", 20.0, -9.8, 0.0, 3.6)
+	c.prop("trash_can", 27.0, 8.4, 0.0)
+	# formal portraits on the wing's inner wall
+	for px2 in [-3.0, 0.0, 3.0]:
+		c.b("wood").add_box(Vector3(11.7, 2.6, px2), Vector3(0.12, 1.5, 1.9), Color(0.78, 0.58, 0.26), 0.8)
+		c.b("paper").add_box(Vector3(11.62, 2.6, px2), Vector3(0.06, 1.15, 1.5), Color(0.2, 0.3, 0.48), 1.0)
 
 
 static func _auditorium(c: Ctx) -> void:

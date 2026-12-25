@@ -5,16 +5,16 @@ const LAYOUTS := ["classroom_wing", "hallway", "playground", "cafeteria", "art_r
 	"science_lab", "admin", "schoolyard", "auditorium", "campus_showdown"]
 const CAMS := {
 	"classroom_wing": [Vector3(12.0, 36.0, 27.0), Vector3(12.0, 0.0, 2.0)],
-	"hallway": [Vector3(-9.5, 2.4, 0.6), Vector3(7.0, 1.2, 0.0)],
-	"playground": [Vector3(0, 8.5, 15.5), Vector3(0, 0.8, -2.0)],
+	"hallway": [Vector3(14.0, 46.0, 29.0), Vector3(14.0, 0.0, 1.0)],
+	"playground": [Vector3(3.0, 54.0, 34.0), Vector3(3.0, 0.0, 0.0)],
 	"cafeteria": [Vector3(0, 32.0, 21.0), Vector3(0, 0.0, 0.0)],
-	"art_room": [Vector3(0, 3.4, 7.4), Vector3(0, 1.0, -2.0)],
+	"art_room": [Vector3(14.0, 44.0, 31.0), Vector3(14.0, 0.0, 1.0)],
 	"gym": [Vector3(0, 38.0, 22.0), Vector3(0, 0.0, 0.0)],
 	"library": [Vector3(0, 34.0, 21.0), Vector3(0, 0.0, 0.0)],
-	"computer_lab": [Vector3(0, 3.2, 6.9), Vector3(0, 1.0, -2.5)],
-	"science_lab": [Vector3(0, 3.2, 7.2), Vector3(0, 1.0, -2.5)],
-	"admin": [Vector3(0, 3.0, 7.4), Vector3(0, 1.0, -2.5)],
-	"schoolyard": [Vector3(0, 9.0, 18.0), Vector3(0, 1.0, -3.0)],
+	"computer_lab": [Vector3(14.5, 44.0, 30.0), Vector3(14.5, 0.0, 1.5)],
+	"science_lab": [Vector3(15.0, 44.0, 30.0), Vector3(15.0, 0.0, 1.5)],
+	"admin": [Vector3(14.5, 44.0, 30.0), Vector3(14.5, 0.0, 1.4)],
+	"schoolyard": [Vector3(6.4, 58.0, 38.0), Vector3(6.4, 0.0, 4.0)],
 	"auditorium": [Vector3(0, 4.4, 11.0), Vector3(0, 1.8, -6.0)],
 	"campus_showdown": [Vector3(0, 86.0, 40.0), Vector3(0, 0.0, -1.0)],
 }
@@ -55,7 +55,7 @@ func _run() -> void:
 		var holder := Node3D.new()
 		add_child(holder)
 		var info: Dictionary = ArenaBuilder.build(holder, str(lid))
-		if str(lid) in ["classroom_wing", "cafeteria", "gym", "library", "campus_showdown"]:
+		if str(lid) in ["classroom_wing", "hallway", "art_room", "computer_lab", "science_lab", "admin", "cafeteria", "gym", "library", "campus_showdown"]:
 			for ch in holder.find_children("*", "", true, false):
 				var nm: String = str(ch.name).to_lower()
 				if nm.contains("ceil") or nm.contains("roof"):

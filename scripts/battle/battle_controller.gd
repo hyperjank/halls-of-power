@@ -481,7 +481,7 @@ func _physics_process(delta: float) -> void:
 					hud.game_message("AREA CLEAR!  NEXT WAVE INCOMING...", Color(0.75, 1.0, 0.85))
 					# catch your breath between waves: recover 18% max HP
 					if player != null and is_instance_valid(player) and not player.dead:
-						var heal_amt: float = minf(player.max_hp - player.hp, player.max_hp * 0.18)
+						var heal_amt: float = minf(player.max_hp - player.hp, player.max_hp * 0.28)
 						if heal_amt > 1.0:
 							player.hp += heal_amt
 							Fx.heal(self, player.global_position)
@@ -645,7 +645,8 @@ func _update_skirmish(delta: float) -> void:
 		if own == "player":
 			pt.counter_t = float(pt.get("counter_t", 0.0)) - delta
 			if float(pt.counter_t) <= 0.0:
-				if enemies_alive() + pending_spawns.size() < 18:
+				if enemies_alive() + pending_spawns.size() < 18 and int(pt.get("squads", 0)) < 2:
+					pt.squads = int(pt.get("squads", 0)) + 1
 					pt.counter_t = 18.0
 					var arch: String = "hall_monitor"
 					if level >= 6:
@@ -708,7 +709,10 @@ func request_hitstop(duration: float) -> void:
 		return
 	_hitstop_token += 1
 	var token: int = _hitstop_token
-	_hitstop_restore = Engine.time_scale if Engine.time_scale > 0.5 else 1.0
+	if Engine.time_scale > 0.5:
+		_hitstop_restore = Engine.time_scale
+	elif _hitstop_restore < 0.5:
+		_hitstop_restore = 1.0
 	Engine.time_scale = 0.1
 	await get_tree().create_timer(duration, true, false, true).timeout
 	if token == _hitstop_token and is_inside_tree():
@@ -735,10 +739,13 @@ func _next_wave() -> void:
 	# queue normal groups scaled by territory level; the crowd cap streams them in
 	pending_spawns.clear()
 	pending_spawn_t = 0.0
+	for _pt in skirmish_points:
+		_pt["counter_t"] = maxf(float(_pt.get("counter_t", 13.0)), 11.0)
+		_pt["squads"] = 0
 	for sp in w.get("spawns", []):
 		var arch: String = str(sp.get("arch", "hall_monitor"))
 		var base_count: int = int(sp.get("count", 1))
-		var count: int = base_count if boss_wave else _horde_count(arch, base_count)
+		var count: int = base_count if (boss_wave or bool(w.get("no_horde", false))) else _horde_count(arch, base_count)
 		_queue_group(arch, count)
 	_flush_spawn_queue(MAX_ACTIVE_ENEMIES)
 	# leader
@@ -748,6 +755,13 @@ func _next_wave() -> void:
 		leader_data = lscaled
 		var far_pos: Vector3 = _pick_leader_spawn()
 		leader_node = _spawn_enemy(lscaled, far_pos, 0.0)
+		var lhm: float = float(w.get("leader_hp_mult", 1.0))
+		if absf(lhm - 1.0) > 0.001:
+			leader_node.max_hp *= lhm
+			leader_node.hp = leader_node.max_hp
+		var las: float = float(w.get("leader_attack_scale", 1.0))
+		if absf(las - 1.0) > 0.001:
+			leader_node.attack_scale *= las
 		leader_node.died.connect(_on_enemy_died)
 		leader_node.add_to_group("boss")
 		Audio.sfx("roar", 0.9, 0.0)
