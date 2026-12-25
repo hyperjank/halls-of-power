@@ -11,6 +11,7 @@ var idx: int = 0
 var bg: ColorRect
 var still: ColorRect
 var initials_lbl: Label
+var portrait: CutscenePortrait
 var speaker_lbl: Label
 var text_lbl: Label
 var hint_lbl: Label
@@ -19,6 +20,8 @@ var accent: Color = Color(1.0, 0.82, 0.36)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	size = Vector2(640, 360)
+	z_index = 200
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	bg = ColorRect.new()
@@ -32,11 +35,11 @@ func _ready() -> void:
 	still.size = Vector2(400, 190)
 	still.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(still)
-	initials_lbl = UIKit.label("?", 54, Color(0.96, 0.9, 0.76), "ui_bold")
-	initials_lbl.position = Vector2(120, 76)
-	initials_lbl.size = Vector2(400, 80)
-	initials_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(initials_lbl)
+	portrait = CutscenePortrait.new()
+	portrait.position = Vector2(96, 20)
+	portrait.size = Vector2(448, 208)
+	add_child(portrait)
+	still.visible = false
 	var box := ColorRect.new()
 	box.color = Color(0.05, 0.06, 0.12, 0.96)
 	box.position = Vector2(20, 240)
@@ -103,9 +106,9 @@ func _show_page() -> void:
 	text_lbl.text = str(pg.get("text", ""))
 	if has_node("/root/Settings"):
 		text_lbl.visible = bool(Settings.subtitles)
-	initials_lbl.text = sp.substr(0, 2) if sp.length() > 0 else "?"
-	var cols := {"PRINCIPAL POWERS": Color(0.34, 0.28, 0.48), "MILO": Color(0.86, 0.54, 0.2), "PRISCILLA": Color(0.28, 0.46, 0.72), "DEX": Color(0.34, 0.56, 0.36), "TANK": Color(0.64, 0.26, 0.26), "SUNNY": Color(0.88, 0.64, 0.32), "WREN": Color(0.24, 0.46, 0.5), "THE BOOKWORM": Color(0.4, 0.36, 0.58), "LUNCH LADY HILDA": Color(0.8, 0.44, 0.24), "ADMIN ADMIN": Color(0.24, 0.36, 0.6)}
-	still.color = cols.get(sp, Color(0.1, 0.12, 0.2))
+	if portrait != null and is_instance_valid(portrait):
+		portrait.set_speaker(sp)
+	accent = CutscenePortrait.color_for(sp)
 	hint_lbl.text = "%d / %d   ENTER / SPACE / A: NEXT   ESC: SKIP" % [idx + 1, pages.size()]
 	var v: String = str(pg.get("voice", ""))
 	if v != "" and Audio.has_method("has_voice") and Audio.has_voice(v):

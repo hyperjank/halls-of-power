@@ -22,6 +22,8 @@ var leader_id: String = ""
 var role: String = "melee"
 var arch_id: String = ""
 var admin_shield_t: float = 0.0
+var ward_t: float = 0.0
+var ability_casts: Dictionary = {}
 var _grapple_hits: int = 0
 var _grapple_cd: float = 0.0
 var _lost_t: float = 0.0
@@ -135,6 +137,7 @@ func setup_enemy(p_battle, scaled: Dictionary, pos: Vector3, p_slot_angle: float
 
 func _physics_process(delta: float) -> void:
 	admin_shield_t = maxf(0.0, admin_shield_t - delta)
+	ward_t = maxf(0.0, ward_t - delta)
 	_grapple_cd = maxf(0.0, _grapple_cd - delta)
 	if dead or battle == null:
 		return
@@ -688,6 +691,95 @@ func _start_ability() -> void:
 			model.cancel_attack()
 			model.play_attack(1, state_dur + 0.2)
 			Audio.sfx("roar", 1.15, -5.0)
+		"sweep_spin":
+			state_dur = 0.90
+			telegraph_node = Fx.telegraph_ring(battle, global_position, 5.0, state_dur, Color(1.0, 0.55, 0.25))
+			battle.add_danger_zone({"kind": "circle", "pos": Vector3(global_position.x, 0, global_position.z), "radius": 5.0, "until": battle.battle_time + state_dur, "source": self})
+			model.cancel_attack()
+			model.play_attack(3, state_dur + 0.2)
+			Audio.sfx("swing_heavy", 0.9, -2.0)
+		"double_charge":
+			state_dur = 0.95
+			var ddir: Vector3 = ability_target_pos - global_position
+			ddir.y = 0.0
+			if ddir.length() < 0.2:
+				ddir = forward()
+			charge_dir = ddir.normalized()
+			var side: Vector3 = Vector3(-charge_dir.z, 0.0, charge_dir.x)
+			for off in [-1.75, 1.75]:
+				var fromp: Vector3 = global_position + side * off
+				var endp2: Vector3 = fromp + charge_dir * 12.0
+				Fx.telegraph_line(battle, fromp, endp2, 2.1, state_dur, Color(1.0, 0.35, 0.22))
+				battle.add_danger_zone({"kind": "lane", "from": Vector3(fromp.x, 0, fromp.z), "to": Vector3(endp2.x, 0, endp2.z), "radius": 1.3, "until": battle.battle_time + state_dur, "source": self})
+			model.cancel_attack()
+			model.play_attack(3, state_dur + 0.2)
+			Audio.sfx("roar", 1.05, -3.0)
+		"tether_yank":
+			state_dur = 0.65
+			var tp: Vector3 = ability_target_pos
+			Fx.telegraph_line(battle, global_position, tp, 0.55, state_dur, Color(1.0, 0.72, 0.3))
+			model.cancel_attack()
+			model.play_attack(0, state_dur + 0.2)
+			Audio.sfx("swing_heavy", 0.85, -3.0)
+		"meat_toss":
+			state_dur = 0.60
+			var tpos: Vector3 = ability_target_pos
+			for i in range(5):
+				var ang_m: float = float(i) * TAU / 5.0
+				var mp: Vector3 = tpos + Vector3(cos(ang_m) * 3.4, 0, sin(ang_m) * 3.4)
+				Fx.telegraph_ring(battle, Vector3(mp.x, 0.05, mp.z), 2.0, state_dur + 0.55, Color(1.0, 0.55, 0.3))
+			model.cancel_attack()
+			model.play_attack(1, state_dur + 0.2)
+			Audio.sfx("throw", 0.85, -4.0)
+		"budget_freeze":
+			state_dur = 0.70
+			telegraph_node = Fx.telegraph_ring(battle, global_position, 6.5, state_dur, Color(0.45, 0.65, 1.0))
+			battle.add_danger_zone({"kind": "circle", "pos": Vector3(global_position.x, 0, global_position.z), "radius": 6.5, "until": battle.battle_time + state_dur, "source": self})
+			model.cancel_attack()
+			model.play_attack(3, state_dur + 0.2)
+			Audio.sfx("ui_back", 0.85, -3.0)
+		"detention_ring":
+			state_dur = 0.85
+			var dpos: Vector3 = ability_target_pos
+			for i in range(4):
+				var ang_d: float = float(i) * PI * 0.5 + 0.4
+				var cp: Vector3 = dpos + Vector3(cos(ang_d) * 4.0, 0, sin(ang_d) * 4.0)
+				Fx.telegraph_ring(battle, Vector3(cp.x, 0.05, cp.z), 2.6, state_dur + 0.3 + i * 0.18, Color(1.0, 0.4, 0.32))
+				battle.add_danger_zone({"kind": "circle", "pos": Vector3(cp.x, 0, cp.z), "radius": 2.6, "until": battle.battle_time + state_dur + 0.8 + i * 0.18, "source": self})
+			model.cancel_attack()
+			model.play_attack(3, state_dur + 0.2)
+			Audio.sfx("ui_click", 0.8, -3.0)
+		"checkpoint_guard":
+			state_dur = 0.65
+			var fwd: Vector3 = forward()
+			Fx.telegraph_line(battle, global_position, global_position + fwd * 6.2, 1.7, state_dur, Color(0.45, 0.86, 1.0))
+			battle.add_danger_zone({"kind": "lane", "from": Vector3(global_position.x, 0, global_position.z), "to": Vector3(global_position.x + fwd.x * 6.2, 0, global_position.z + fwd.z * 6.2), "radius": 1.2, "until": battle.battle_time + state_dur, "source": self})
+			model.cancel_attack()
+			model.play_attack(3, state_dur + 0.2)
+			Audio.sfx("ui_confirm", 0.8, -3.0)
+		"floor_polish":
+			state_dur = 0.70
+			var ppos: Vector3 = ability_target_pos
+			for i in range(3):
+				var ang_f: float = float(i) * TAU / 3.0
+				var fp: Vector3 = ppos + Vector3(cos(ang_f) * 3.1, 0, sin(ang_f) * 3.1)
+				Fx.telegraph_ring(battle, Vector3(fp.x, 0.05, fp.z), 3.0, state_dur + 0.15, Color(0.6, 0.9, 1.0))
+			model.cancel_attack()
+			model.play_attack(1, state_dur + 0.2)
+			Audio.sfx("ui_back", 0.95, -5.0)
+		"coin_barrage":
+			state_dur = 0.50
+			model.cancel_attack()
+			model.play_attack(1, state_dur + 0.2)
+			Audio.sfx("ui_confirm", 0.9, -5.0)
+		"citation_strike":
+			state_dur = 0.70
+			var cpos: Vector3 = ability_target_pos
+			for i in range(3):
+				Fx.telegraph_ring(battle, Vector3(cpos.x, 0.05, cpos.z), 2.3, state_dur + 0.55 + i * 0.3, Color(1.0, 0.85, 0.35))
+			model.cancel_attack()
+			model.play_attack(1, state_dur + 0.2)
+			Audio.sfx("ui_click", 0.8, -4.0)
 		_:
 			state_dur = 0.6
 	model.set_locomotion(0.0)
@@ -714,8 +806,290 @@ func _execute_ability() -> void:
 			state = "recover"
 			state_t = 0.0
 			state_dur = 0.45
+		"sweep_spin":
+			ability_casts["sweep_spin"] = int(ability_casts.get("sweep_spin", 0)) + 1
+			_do_sweep_spin()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.65
+		"double_charge":
+			ability_casts["double_charge"] = int(ability_casts.get("double_charge", 0)) + 1
+			_do_double_charge()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.8
+		"tether_yank":
+			ability_casts["tether_yank"] = int(ability_casts.get("tether_yank", 0)) + 1
+			_do_tether_yank()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.55
+		"meat_toss":
+			ability_casts["meat_toss"] = int(ability_casts.get("meat_toss", 0)) + 1
+			_do_meat_toss()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.45
+		"budget_freeze":
+			ability_casts["budget_freeze"] = int(ability_casts.get("budget_freeze", 0)) + 1
+			_do_budget_freeze()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.45
+		"detention_ring":
+			ability_casts["detention_ring"] = int(ability_casts.get("detention_ring", 0)) + 1
+			_do_detention_ring()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.4
+		"checkpoint_guard":
+			ability_casts["checkpoint_guard"] = int(ability_casts.get("checkpoint_guard", 0)) + 1
+			_do_checkpoint_guard()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.35
+		"floor_polish":
+			ability_casts["floor_polish"] = int(ability_casts.get("floor_polish", 0)) + 1
+			_do_floor_polish()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.4
+		"coin_barrage":
+			ability_casts["coin_barrage"] = int(ability_casts.get("coin_barrage", 0)) + 1
+			_do_coin_barrage()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.5
+		"citation_strike":
+			ability_casts["citation_strike"] = int(ability_casts.get("citation_strike", 0)) + 1
+			_do_citation_strike()
+			state = "recover"
+			state_t = 0.0
+			state_dur = 0.45
 		_:
 			state = "approach"
+
+
+func _ability_victims() -> Array:
+	var out: Array = []
+	if battle == null:
+		return out
+	for v in [battle.player]:
+		if is_instance_valid(v) and not v.dead:
+			out.append(v)
+	for a in get_tree().get_nodes_in_group("allies"):
+		if is_instance_valid(a) and not a.dead and a.get("downed") != true:
+			out.append(a)
+	return out
+
+
+func _seg_dist_xz(p: Vector3, a: Vector3, b: Vector3) -> float:
+	var p2 := Vector2(p.x, p.z)
+	var a2 := Vector2(a.x, a.z)
+	var b2 := Vector2(b.x, b.z)
+	var ab := b2 - a2
+	var t: float = 0.0 if ab.length_squared() < 0.0001 else clampf((p2 - a2).dot(ab) / ab.length_squared(), 0.0, 1.0)
+	return p2.distance_to(a2 + ab * t)
+
+
+func _ability_damage_hit(v, raw: float, from_pos: Vector3, knock: float, stun: float = 0.25) -> void:
+	if not is_instance_valid(v) or v.dead or v.get("downed") == true:
+		return
+	var dealt: float = float(v.take_damage(raw, from_pos, knock, {"stun": stun}))
+	if dealt > 0.0:
+		Fx.hit(battle, v.chest_pos(), Color(1.0, 0.55, 0.35), true)
+		Fx.damage_number(battle, v.head_pos() + Vector3(0, 0.1, 0), int(round(raw)), Color(1.0, 0.55, 0.4))
+
+
+func _delayed_blast(pos: Vector3, radius: float, dmg: float, delay: float) -> void:
+	await get_tree().create_timer(delay, true, false, false).timeout
+	if dead or battle == null or not is_instance_valid(battle) or not is_instance_valid(self):
+		return
+	Fx.ring(battle, Vector3(pos.x, 0.08, pos.z), radius, Color(1.0, 0.45, 0.3), 0.32, 0.2)
+	Fx.burst(battle, Vector3(pos.x, 0.2, pos.z), Color(1.0, 0.6, 0.35), 8, 3.2, 0.3, "fx_spark", 0.45)
+	Audio.sfx("slam", 0.7, -5.0)
+	for v in _ability_victims():
+		if Vector2(v.global_position.x - pos.x, v.global_position.z - pos.z).length() <= radius + float(v.radius) * 0.5:
+			_ability_damage_hit(v, dmg, pos, 5.0, 0.25)
+
+
+func _do_sweep_spin() -> void:
+	var center: Vector3 = global_position
+	var raw: float = float(stats.get("damage", 12)) * 1.35
+	Fx.ring(battle, center, 5.3, Color(1.0, 0.55, 0.25), 0.5, 0.16)
+	Fx.ring(battle, center, 3.2, Color(1.0, 0.86, 0.5), 0.36, 0.24)
+	Fx.burst(battle, center + Vector3(0, 0.3, 0), Color(1.0, 0.75, 0.4), 14, 5.0, 0.34, "fx_spark", 0.5)
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "BROOM SWEEP!", Color(1.0, 0.7, 0.35), 0.0042, 1.2, 0.25)
+	Audio.sfx("slam", 0.9, -2.0)
+	battle.add_shake(0.55)
+	for v in _ability_victims():
+		var to: Vector3 = v.global_position - center
+		to.y = 0.0
+		var d: float = to.length()
+		if d <= 6.2 and d > 0.05:
+			v.velocity += (-to.normalized()) * 7.5   # vacuum pull
+		if d <= 4.8:
+			_ability_damage_hit(v, raw, center, 10.0, 0.42)
+
+
+func _do_double_charge() -> void:
+	var ddir: Vector3 = (ability_target_pos - global_position)
+	ddir.y = 0.0
+	if ddir.length() < 0.2:
+		ddir = forward()
+	ddir = ddir.normalized()
+	var side: Vector3 = Vector3(-ddir.z, 0.0, ddir.x)
+	var raw: float = float(stats.get("damage", 12)) * 1.15
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "BUS ROUTE!", Color(1.0, 0.72, 0.3), 0.0042, 1.2, 0.25)
+	Audio.sfx("roar", 1.0, -2.0)
+	battle.add_shake(0.55)
+	for off in [-1.75, 1.75]:
+		var a: Vector3 = global_position + side * off
+		var b: Vector3 = a + ddir * 12.0
+		Fx.burst(battle, Vector3(a.x, 0.3, a.z), Color(1.0, 0.7, 0.35), 6, 2.5, 0.3, "fx_spark", 0.45)
+		Fx.ring(battle, Vector3(b.x, 0.08, b.z), 2.0, Color(1.0, 0.5, 0.3), 0.3, 0.22)
+		for v in _ability_victims():
+			if _seg_dist_xz(v.global_position, a, b) <= 1.9 + float(v.radius) * 0.4:
+				_ability_damage_hit(v, raw, a, 8.5, 0.32)
+	# the bus blows through to the end of the lane
+	var endp: Vector3 = battle._clamp_inside_arena(global_position + ddir * 8.5)
+	global_position = Vector3(endp.x, global_position.y, endp.z)
+
+
+func _do_tether_yank() -> void:
+	if target == null or not is_instance_valid(target) or target.dead:
+		return
+	var to: Vector3 = global_position - target.global_position
+	to.y = 0.0
+	var d: float = to.length()
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "GET OVER HERE!", Color(1.0, 0.7, 0.35), 0.0042, 1.2, 0.25)
+	Fx.ring(battle, global_position, 2.0, Color(1.0, 0.75, 0.3), 0.3, 0.22)
+	Audio.sfx("swing_heavy", 0.9, -3.0)
+	if d > 11.5 or d < 0.1:
+		return
+	var pull: Vector3 = to.normalized()
+	target.velocity += pull * 13.0
+	if target.has_method("apply_status"):
+		target.apply_status("slow", 2.2, 0.35)
+	if d <= 3.6:
+		_ability_damage_hit(target, float(stats.get("damage", 12)) * 0.95, global_position, 7.0, 0.4)
+
+
+func _lob_ball(at: Vector3, dmg: float) -> void:
+	var from_p: Vector3 = chest_pos() + forward() * 0.4
+	var lp := DodgeballProjectile.new()
+	battle.add_child(lp)
+	lp.setup(battle, from_p, at, 1.0, dmg, 2.8, "enemy", 0, 17.0, 1.9, dmg * 0.95)
+	var ft: float = 0.85
+	var hv: Vector3 = Vector3(at.x - from_p.x, 0.0, at.z - from_p.z) / ft
+	lp.vel = Vector3(hv.x, 0.5 * 17.0 * ft + 1.2, hv.z)
+
+
+func _do_meat_toss() -> void:
+	var tp: Vector3 = battle.player.global_position if battle != null and is_instance_valid(battle.player) else ability_target_pos
+	var dmg: float = float(stats.get("damage", 12)) * 0.62
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "MYSTERY MEAT!", Color(1.0, 0.72, 0.35), 0.0042, 1.2, 0.25)
+	Audio.sfx("throw", 0.9, -4.0)
+	for i in range(5):
+		var ang_m: float = float(i) * TAU / 5.0 + randf_range(-0.25, 0.25)
+		var at: Vector3 = tp + Vector3(cos(ang_m) * 3.4, 0, sin(ang_m) * 3.4)
+		_lob_ball(at, dmg)
+		Fx.ring(battle, Vector3(at.x, 0.06, at.z), 2.0, Color(1.0, 0.55, 0.3), 0.24, 0.3)
+
+
+func _do_budget_freeze() -> void:
+	var center: Vector3 = global_position
+	Fx.ring(battle, center, 6.5, Color(0.45, 0.65, 1.0), 0.45, 0.2)
+	Fx.ring(battle, center, 2.4, Color(0.75, 0.88, 1.0), 0.32, 0.24)
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "BUDGET CUTS!", Color(0.55, 0.75, 1.0), 0.0042, 1.2, 0.25)
+	Audio.sfx("ui_back", 0.9, -2.0)
+	var pl = battle.player if battle != null else null
+	if pl != null and is_instance_valid(pl) and not pl.dead:
+		var d: float = pl.global_position.distance_to(center)
+		if d <= 6.5:
+			pl.hype = maxf(0.0, float(pl.hype) - 35.0)
+			pl.heal_cd = maxf(float(pl.heal_cd), 5.0)   # snacks embargoed
+			if pl.has_method("apply_status"):
+				pl.apply_status("slow", 3.0, 0.35)
+			_ability_damage_hit(pl, float(stats.get("damage", 12)) * 0.45, center, 3.0, 0.25)
+
+
+func _do_detention_ring() -> void:
+	var tp: Vector3 = battle.player.global_position if battle != null and is_instance_valid(battle.player) else ability_target_pos
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "DETENTION!", Color(1.0, 0.5, 0.35), 0.0042, 1.2, 0.25)
+	Audio.sfx("ui_click", 0.9, -2.0)
+	for i in range(4):
+		var ang_d: float = float(i) * PI * 0.5 + 0.4
+		var cp: Vector3 = tp + Vector3(cos(ang_d) * 4.0, 0, sin(ang_d) * 4.0)
+		_delayed_blast(cp, 2.6, float(stats.get("damage", 12)) * 0.85, 0.35 + i * 0.18)
+
+
+func _do_checkpoint_guard() -> void:
+	ward_t = 4.0
+	var fwd: Vector3 = forward()
+	var a: Vector3 = global_position
+	var b: Vector3 = a + fwd * 6.2
+	var raw: float = float(stats.get("damage", 12)) * 1.0
+	Fx.ring(battle, global_position, 2.2, Color(0.45, 0.86, 1.0), 0.34, 0.22)
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "CHECKPOINT!", Color(0.55, 0.9, 1.0), 0.0042, 1.2, 0.25)
+	Audio.sfx("ui_confirm", 0.9, -2.0)
+	for v in _ability_victims():
+		if _seg_dist_xz(v.global_position, a, b) <= 1.7 + float(v.radius) * 0.4:
+			_ability_damage_hit(v, raw, a, 6.5, 0.3)
+
+
+func _do_floor_polish() -> void:
+	var tp: Vector3 = battle.player.global_position if battle != null and is_instance_valid(battle.player) else ability_target_pos
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "FLOOR'S WET!", Color(0.62, 0.9, 1.0), 0.0042, 1.2, 0.25)
+	Audio.sfx("bounce", 0.85, -2.0)
+	var spots: Array = [tp]
+	for i in range(2):
+		var ang_f: float = float(i) * PI + randf_range(-0.4, 0.4)
+		spots.append(tp + Vector3(cos(ang_f) * 3.2, 0, sin(ang_f) * 3.2))
+	for sp in spots:
+		Fx.ring(battle, Vector3(sp.x, 0.06, sp.z), 3.0, Color(0.6, 0.9, 1.0), 0.4, 0.26)
+		if battle != null and battle.has_method("add_danger_zone"):
+			battle.add_danger_zone({"kind": "circle", "pos": Vector3(sp.x, 0, sp.z), "radius": 3.0, "until": battle.battle_time + 4.5, "source": self})
+		for v in _ability_victims():
+			if Vector2(v.global_position.x - sp.x, v.global_position.z - sp.z).length() <= 3.0 + float(v.radius) * 0.4:
+				if v.has_method("apply_status"):
+					v.apply_status("slow", 3.5, 0.45)
+				_ability_damage_hit(v, float(stats.get("damage", 12)) * 0.35, Vector3(sp.x, 0, sp.z), 2.0, 0.15)
+
+
+func _do_coin_barrage() -> void:
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "INSERT COIN!", Color(1.0, 0.85, 0.35), 0.0042, 1.2, 0.25)
+	Audio.sfx("ui_confirm", 1.0, -3.0)
+	var base_dir: Vector3 = ability_target_pos - global_position
+	base_dir.y = 0.0
+	if base_dir.length() < 0.3:
+		base_dir = forward()
+	base_dir = base_dir.normalized()
+	var raw: float = float(stats.get("damage", 12)) * 0.5
+	for wave in range(3):
+		for k in [-1.0, 0.0, 1.0]:
+			var ang_c: float = deg_to_rad(k * 10.0 + float(wave) * 7.0)
+			var d: Vector3 = base_dir.rotated(Vector3.UP, ang_c)
+			var from_p: Vector3 = chest_pos() + forward() * 0.4
+			var lp := DodgeballProjectile.new()
+			battle.add_child(lp)
+			lp.setup(battle, from_p, from_p + d * 9.0, 14.5 + wave * 2.0, raw, 3.4, "enemy", 2)
+	Audio.sfx("throw", 1.0, -4.0)
+
+
+func _do_citation_strike() -> void:
+	var pl = battle.player if battle != null else null
+	var tp: Vector3 = pl.global_position if pl != null and is_instance_valid(pl) else ability_target_pos
+	var vel: Vector3 = pl.velocity if pl != null and is_instance_valid(pl) else Vector3.ZERO
+	Fx.text_popup(battle, head_pos() + Vector3(0, 0.45, 0), "CITATION!", Color(1.0, 0.86, 0.35), 0.0042, 1.2, 0.25)
+	Audio.sfx("ui_click", 0.9, -2.0)
+	var dmg: float = float(stats.get("damage", 12)) * 0.85
+	for i in range(3):
+		var at: Vector3 = tp + Vector3(vel.x, 0, vel.z) * (0.35 + i * 0.35)
+		at = battle._clamp_inside_arena(at)
+		if battle.has_method("add_danger_zone"):
+			battle.add_danger_zone({"kind": "circle", "pos": Vector3(at.x, 0, at.z), "radius": 2.3, "until": battle.battle_time + 0.4 + i * 0.3, "source": self})
+		_delayed_blast(at, 2.3, dmg, 0.35 + i * 0.3)
 
 
 func _do_slam() -> void:
@@ -803,6 +1177,10 @@ func take_damage(amount: float, from_pos: Vector3, knock_force: float = 0.0, opt
 		return 0.0
 	if vuln_t > 0.0:
 		amount *= 1.0 + vuln_amt
+	if ward_t > 0.0 and not bool(opts.get("dot", false)):
+		amount *= 0.45
+		if battle != null and randf() < 0.18:
+			Fx.text_popup(battle, head_pos() + Vector3(0, 0.4, 0), "HALL PASS DENIED", Color(0.62, 0.9, 1.0), 0.0040, 0.7, 0.2)
 	if admin_shield_t > 0.0 and not bool(opts.get("dot", false)):
 		amount *= 0.18
 		if battle != null and randf() < 0.25:

@@ -487,7 +487,7 @@ func start_battle(tid: String, p_autoplay = null) -> void:
 		if ckey != "" and not Game.has_seen_cutscene(ckey):
 			Game.mark_cutscene(ckey)
 			var scr := CutsceneScreen.new()
-			add_child(scr)
+			ui_layer.add_child(scr)
 			scr.setup(ckey)
 			scr.closed.connect(func(): start_battle(tid, p_autoplay))
 			return

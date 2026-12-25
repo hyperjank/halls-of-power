@@ -113,7 +113,7 @@ for lid, l in leaders.items():
     m = l.get("model", lid)
     require(m in chars, f"enemies.json leader '{lid}': model '{m}' has no chars GLB")
     for ab in l.get("abilities", []):
-        require(ab in ("slam", "charge", "volley"), f"enemies.json leader '{lid}': unknown ability '{ab}'")
+        require(ab in ("slam", "charge", "volley", "sweep_spin", "double_charge", "tether_yank", "meat_toss", "budget_freeze", "detention_ring", "checkpoint_guard", "floor_polish", "coin_barrage", "citation_strike"), f"enemies.json leader '{lid}': unknown ability '{ab}'")
     if "summon_arch" in l:
         require(l["summon_arch"] in archs, f"enemies.json leader '{lid}': summon_arch '{l['summon_arch']}' unknown")
 

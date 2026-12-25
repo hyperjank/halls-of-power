@@ -2,6 +2,34 @@
 
 Universal `.app` (Apple Silicon + Intel) for macOS 11 or newer, built automatically by GitHub Actions with Godot 4.8.
 
+### What's new in v3.5.0 (weapon movesets/enders, 10 unique mid-boss mechanics, cutscene portraits, full axis remap)
+
+- **Weapon classes now have distinct animations AND enders** (not just stat modifiers):
+  - `CharacterModel.play_attack(style, duration, weapon_class)` layers a class-specific pose: **heavy** crouches wide with both hands and extra follow-through; **long** lunges the body forward on the swing; **fast** adds a compact twisting flurry; **thrown** winds the arm back then whips it forward with a step.
+  - **Light combo ender (3rd hit):** HEAVY → **QUAKE SLAM** (second 360° ground ring, +55% hit, launch/stagger); LONG → **SWEEP LUNGE** (lunge 6.2 m/s + wider 205° follow-through arc); FAST → **FLURRY ENDER** (two extra blur hits); THROWN → **RICOCHET TOSS** (3 player-team bouncing balls jump to the nearest enemies).
+  - **Heavy ender:** HEAVY → **SEISMIC SLAM** (late shockwave ring); LONG → **PIERCING LUNGE** (narrow 68° thrust, 1.85 m extra reach, lunge 8.2 m/s); FAST → **TWIN BLUR** (second 55% spin hit); THROWN → **BOMB TOSS** (arcing splash dodgeball instead of a swing).
+  - `WeaponMovesetTest`: all 4 classes match animation class, light ender and heavy ender; thrown ender spawned +3 projectiles.
+- **All 10 new mid-bosses got a truly unique mechanic** (`abilities[0]`, implemented in `enemy.gd`, wired in `data/enemies.json`, validator knows them):
+  - Hall Sweep Captain — **Broom Sweep**: 6.2 m vacuum pull then 4.8 m spin knockback.
+  - Substitute Bus Driver — **Double Charge**: two parallel bus lanes, then dashes through to the end.
+  - Recess Warden — **Tether Yank**: pulls the player in from 11.5 m, slows, then slams if close.
+  - Substitute Lunch Lady — **Mystery Meat**: 5 arcing splash meatballs scattered around the player.
+  - Student Council Treasurer — **Budget Cuts**: drains 35 HYPE, embargoes snacks 5 s, slows and chips.
+  - Detention Proctor — **Detention Ring**: 4 delayed cardinal blast circles.
+  - Faculty Sentinel — **Checkpoint**: forward 6.2 m thrust + 4 s ward (55% damage reduction, "HALL PASS DENIED").
+  - Night Custodian — **Floor Polish**: 3 widened 3 m wet-floor zones applying heavy slow.
+  - Player Two — **Coin Barrage**: 3 waves of 3 bouncing projectiles in a fan.
+  - HOA Inspector — **Citation Strike**: 3 tracking delayed blasts along the player's velocity.
+  - `LeaderMechanicsTest`: `unique=10 executed=10`, one distinct mechanic per mid-boss.
+- **Cutscene portrait art:** `CutscenePortrait` renders a framed **3D bust of the actual speaker model** in an own-world SubViewport, with a speaker-tinted retro backdrop (washed gradient, spotlight beams, floor band, scanlines, corner brackets, "PINECREST FIELD FILE" tag) and idle camera/model drift. Model lookup covers all 20 leader + companion speakers tested (`all_resolved=true`), including the new mid-bosses. Also fixed cutscenes being parented to `Main` (rendered behind the UI CanvasLayer) — now added to `ui_layer`; screenshots `screenshots/cutscene_portrait_hilda.png`, `cutscene_portrait_milo_page2.png`.
+- **Full axis remapping in Settings:**
+  - New `AXIS_ACTIONS`: MOVE X, MOVE Y, CAMERA X, CAMERA Y; each cycles through 12 bindings (axes 0–5, normal/inverted, shown `-LS X`, `RS Y`, `TRIG R`...), persisted under `"axes"` in `hop_settings.json`.
+  - Player movement/camera read the remapped axes directly (`Settings.move_vector()`, `Settings.axis_value()`); default fixed joypad motion bindings were removed from `move_*` so remapping has real effect (verified `joy_motion_on_move=0`). Settings screen now has 21 navigable rows (9 left + 8 buttons + 4 axes), fits above footer; screenshot `screenshots/settings_axes.png`.
+  - `AxisRemapTest`: cycle `LS X → -LS X → LS Y`, save/reload `-RS X` / `TRIG R`, UI rows 21.
+- **QA:** scan + validator clean (26 leaders, all abilities known); new tests WeaponMoveset, LeaderMechanics, CutscenePortrait, AxisRemap green; Settings, ControllerNav, Weapon, Cutscene, Deck, Feature, CombatMechanics, Skirmish, CutscenePortrait green; `SixWaveSmokeTest` rm101/gym/arcade all 6/6 victories with mid-bosses (126 s / 88 s / 108 s game-time). Full 24-stage CampaignTest/EndgameSmoke still not re-run on the 6-wave data (unchanged open item).
+- **Android:** versionCode 24 / version 3.5.0.
+- **Still open:** full-campaign autoplay on 6-wave content, manual Steam Deck/RP6 verification, more unique mechanics for older leaders, additional story scenes using the new portraits.
+
 ### What's new in v3.4.0 (scope/scale pass: 6-wave levels + mid-bosses, ALL arenas enlarged)
 
 - **Levels are no longer one-minute bursts — 22 non-war encounters rebuilt from 3 waves to 6:**

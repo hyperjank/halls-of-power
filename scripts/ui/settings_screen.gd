@@ -71,15 +71,18 @@ func _draw() -> void:
 		_draw_row(16, y, 292, str(item[0]), str(item[2]), float(item[3]))
 		y += _row_h
 	# right column: controller remap
-	draw_string(f_pxb, Vector2(328, 40), "CONTROLLER REMAP  (click to cycle button)", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.56, 0.92, 0.88))
+	draw_string(f_pxb, Vector2(328, 40), "CONTROLLER REMAP  (buttons + stick axes)", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.56, 0.92, 0.88))
 	y = _y0 + 12.0
 	for action in Settings.PAD_ACTIONS:
 		var btn: int = int(Settings.pad.get(action, 0))
 		_draw_row(324, y, 300, str(Settings.PAD_LABELS.get(action, action)), Settings.button_name(btn), -1.0)
 		y += _row_h
+	for ax_a in Settings.AXIS_ACTIONS:
+		_draw_row(324, y, 300, "AXIS " + str(Settings.AXIS_LABELS.get(ax_a, ax_a)), Settings.axis_name(ax_a), -1.0)
+		y += _row_h
 	draw_rect(Rect2(0, 314, 640, 46), Color(0.045, 0.06, 0.1, 0.98))
 	draw_rect(Rect2(0, 314, 640, 1), Color(0.3, 0.36, 0.5, 0.7))
-	draw_string(f_px, Vector2(16, 332), "ACCESSIBILITY DEFAULTS: subtitles ON, shake 85%–100%, camera 100%, all actions remappable on pad.", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.72, 0.78, 0.9))
+	draw_string(f_px, Vector2(16, 332), "ACCESSIBILITY DEFAULTS: subtitles ON, shake 85%–100%, camera 100%, all buttons + stick axes remappable.", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.72, 0.78, 0.9))
 	draw_string(f_px, Vector2(16, 346), "Audio buses: Master / Music / SFX / Voice. Save slots: 3 separate profiles + rotating .bak per slot.", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.72, 0.78, 0.9))
 
 	# controller selection highlight
@@ -118,6 +121,8 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			if row >= 0 and row < Settings.PAD_ACTIONS.size():
 				_sel = _rows_left.size() + 2 + row
+			elif row >= Settings.PAD_ACTIONS.size() and row < Settings.PAD_ACTIONS.size() + Settings.AXIS_ACTIONS.size():
+				_sel = _rows_left.size() + 2 + row
 		if col == 0:
 			if row < _rows_left.size():
 				var r: Array = _rows_left[row]
@@ -131,6 +136,8 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			if row >= 0 and row < Settings.PAD_ACTIONS.size():
 				Settings.cycle_pad(str(Settings.PAD_ACTIONS[row]), 1)
+			elif row >= Settings.PAD_ACTIONS.size() and row < Settings.PAD_ACTIONS.size() + Settings.AXIS_ACTIONS.size():
+				Settings.cycle_axis(str(Settings.AXIS_ACTIONS[row - Settings.PAD_ACTIONS.size()]), 1)
 		Settings.save_settings()
 		Settings.apply()
 		queue_redraw()
@@ -151,6 +158,8 @@ func _pad_adjust(dir: int) -> void:
 		var ai: int = _sel - lcount
 		if ai >= 0 and ai < Settings.PAD_ACTIONS.size():
 			Settings.cycle_pad(str(Settings.PAD_ACTIONS[ai]), dir)
+		elif ai >= Settings.PAD_ACTIONS.size() and ai < Settings.PAD_ACTIONS.size() + Settings.AXIS_ACTIONS.size():
+			Settings.cycle_axis(str(Settings.AXIS_ACTIONS[ai - Settings.PAD_ACTIONS.size()]), dir)
 	Settings.save_settings()
 	Settings.apply()
 	queue_redraw()
@@ -161,7 +170,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_close()
 		return
-	var total: int = _rows_left.size() + 2 + Settings.PAD_ACTIONS.size()
+	var total: int = _rows_left.size() + 2 + Settings.PAD_ACTIONS.size() + Settings.AXIS_ACTIONS.size()
 	if event.is_action_pressed("ui_up"):
 		_sel = wrapi(_sel - 1, 0, total)
 		Audio.play_ui_hover()

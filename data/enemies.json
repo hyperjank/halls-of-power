@@ -755,13 +755,14 @@
     70
    ],
    "abilities": [
-    "slam"
+    "sweep_spin"
    ],
-   "ability_cd": 6.0,
+   "ability_cd": 5.2,
    "summon": null,
    "summon_arch": "hall_monitor",
    "quote": "NO RUNNING! NO TALKING! NO BREATHING WITHOUT A PASS!",
-   "habits": []
+   "habits": [],
+   "mechanic": "sweep_spin"
   },
   "sub_driver": {
    "name": "Substitute Bus Driver",
@@ -784,9 +785,9 @@
     70
    ],
    "abilities": [
-    "slam"
+    "double_charge"
    ],
-   "ability_cd": 6.4,
+   "ability_cd": 5.4,
    "summon": null,
    "summon_arch": "bully",
    "quote": "SIT DOWN. THE BUS STOPS WHEN I SAY IT STOPS.",
@@ -795,7 +796,8 @@
     "SECOND HELPINGS",
     "GRAVY ON THE FLOOR"
    ],
-   "habits": []
+   "habits": [],
+   "mechanic": "double_charge"
   },
   "recess_warden": {
    "name": "Recess Warden",
@@ -818,9 +820,10 @@
     70
    ],
    "abilities": [
+    "tether_yank",
     "charge"
    ],
-   "ability_cd": 6.8,
+   "ability_cd": 4.8,
    "summon": null,
    "summon_arch": "hall_monitor",
    "quote": "FOUR-SQUARE RULES! THERE ARE NO RULES, BUT STILL, RULES!",
@@ -829,7 +832,8 @@
     "TOO MUCH GEL",
     "UNREGISTERED CHARISMA"
    ],
-   "habits": []
+   "habits": [],
+   "mechanic": "tether_yank"
   },
   "lunch_sub": {
    "name": "Substitute Lunch Lady",
@@ -852,9 +856,10 @@
     70
    ],
    "abilities": [
-    "slam"
+    "meat_toss",
+    "volley"
    ],
-   "ability_cd": 6.4,
+   "ability_cd": 5.0,
    "summon": null,
    "summon_arch": "bully",
    "quote": "Today is Meat Surprise. The surprise is where it came from.",
@@ -863,7 +868,8 @@
     "SECOND HELPINGS",
     "GRAVY ON THE FLOOR"
    ],
-   "habits": []
+   "habits": [],
+   "mechanic": "meat_toss"
   },
   "club_treasurer": {
    "name": "Student Council Treasurer",
@@ -886,6 +892,7 @@
     73
    ],
    "abilities": [
+    "budget_freeze",
     "volley"
    ],
    "ability_cd": 5.6,
@@ -893,7 +900,8 @@
    "summon": null,
    "summon_arch": "prefect",
    "quote": "Your club budget is DENIED. Also you owe the library.",
-   "habits": []
+   "habits": [],
+   "mechanic": "budget_freeze"
   },
   "detention_proctor": {
    "name": "Detention Proctor",
@@ -916,15 +924,16 @@
     80
    ],
    "abilities": [
-    "slam",
-    "volley"
+    "detention_ring",
+    "slam"
    ],
-   "ability_cd": 6.0,
+   "ability_cd": 5.8,
    "volley_arch": "dodgeballer",
    "summon": null,
    "summon_arch": "prefect",
    "quote": "Detention. Saturday. Bring a pencil. And a will to live.",
-   "habits": []
+   "habits": [],
+   "mechanic": "detention_ring"
   },
   "faculty_sentinel": {
    "name": "Faculty Sentinel",
@@ -947,14 +956,15 @@
     86
    ],
    "abilities": [
-    "slam",
+    "checkpoint_guard",
     "charge"
    ],
-   "ability_cd": 6.0,
+   "ability_cd": 5.4,
    "summon": null,
    "summon_arch": "prefect",
    "quote": "Halt. Your hall pass has expired. So have your chances.",
-   "habits": []
+   "habits": [],
+   "mechanic": "checkpoint_guard"
   },
   "night_guard": {
    "name": "Night Custodian",
@@ -977,9 +987,10 @@
     90
    ],
    "abilities": [
+    "floor_polish",
     "charge"
    ],
-   "ability_cd": 5.5,
+   "ability_cd": 5.2,
    "summon": null,
    "summon_arch": "hall_monitor",
    "quote": "I clean up messes. You are currently a mess.",
@@ -988,7 +999,8 @@
     "RUNNING AGAIN",
     "FAILURE TO WALK"
    ],
-   "habits": []
+   "habits": [],
+   "mechanic": "floor_polish"
   },
   "rival_arcade": {
    "name": "Player Two",
@@ -1011,14 +1023,15 @@
     93
    ],
    "abilities": [
-    "charge"
+    "coin_barrage"
    ],
-   "ability_cd": 4.8,
+   "ability_cd": 4.6,
    "summon": null,
    "summon_arch": "bully",
    "quote": "Press start. Press it again. You lose either way.",
    "desc": "Undefeated at air hockey and insufferable about it. Calls every hit a cheat.",
-   "habits": []
+   "habits": [],
+   "mechanic": "coin_barrage"
   },
   "hoa_inspector": {
    "name": "HOA Inspector",
@@ -1041,15 +1054,16 @@
     100
    ],
    "abilities": [
-    "charge",
-    "slam"
+    "citation_strike",
+    "volley"
    ],
    "ability_cd": 5.4,
    "summon": 0.5,
    "summon_arch": "prefect",
    "quote": "Your lawn is out of code, and your whole neighborhood is coming with me.",
    "desc": "Will fine you for the height of your grass and the length of your combo.",
-   "habits": []
+   "habits": [],
+   "mechanic": "citation_strike"
   }
  },
  "allies": {

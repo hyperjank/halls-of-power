@@ -61,6 +61,8 @@ var perfect_cd: float = 0.0
 var damage_taken: float = 0.0
 var _last_hp: float = 1.0
 var empowered_t: float = 0.0
+var last_ender: String = ""
+var ender_counts: Dictionary = {}
 var _mash_count: int = 0
 var _mash_t: float = 0.0
 var _was_on_floor: bool = true
@@ -221,12 +223,18 @@ func _physics_process(delta: float) -> void:
 	if atk_state != Atk.SPECIAL:
 		hype = minf(float(stats.hype_max), hype + float(stats.hype_regen) * 0.55 * delta)
 
-	# gamepad camera: right stick orbits, with a small deadzone
+	# gamepad camera: remappable axes from Settings (cam_x / cam_y)
 	if not autoplay:
 		var joy_id: int = _active_joypad()
 		if joy_id >= 0:
-			var jx: float = Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_X)
-			var jy: float = Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_Y)
+			var jx: float = 0.0
+			var jy: float = 0.0
+			if has_node("/root/Settings"):
+				jx = Settings.axis_value("cam_x")
+				jy = Settings.axis_value("cam_y")
+			else:
+				jx = Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_X)
+				jy = Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_Y)
 			if absf(jx) > 0.18:
 				cam_yaw -= jx * 2.7 * delta
 			if absf(jy) > 0.18:
@@ -254,6 +262,10 @@ func _physics_process(delta: float) -> void:
 		in_interact = _ai_interact
 	else:
 		var iv := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		if has_node("/root/Settings"):
+			iv += Settings.move_vector()
+			if iv.length() > 1.0:
+				iv = iv.normalized()
 		if iv.length() > 0.08:
 			move_dir = Vector3(iv.x, 0, iv.y).rotated(Vector3.UP, cam_yaw)
 			if move_dir.length() > 1.0:
@@ -661,7 +673,7 @@ func _start_light() -> void:
 	_snap_to_target(4.8)
 	model.cancel_attack()
 	model.set_spin(false)
-	model.play_attack(idx, atk_dur)
+	model.play_attack(idx, atk_dur, _weapon_class())
 	Audio.sfx("swing_light", 1.0 + idx * 0.06, -5.0)
 
 
@@ -678,7 +690,7 @@ func _start_heavy() -> void:
 	_snap_to_target(4.0)
 	model.cancel_attack()
 	model.set_spin(false)
-	model.play_attack(3, atk_dur)
+	model.play_attack(3, atk_dur, _weapon_class())
 	Audio.sfx("swing_heavy", 1.0, -3.0)
 	battle.add_shake(0.1)
 
@@ -742,22 +754,90 @@ func _nearest_enemy(max_dist: float = 999.0, prefer_front: bool = false) -> Node
 	return best
 
 
+func _weapon_class() -> String:
+	var wm: String = str(stats.get("weapon_model", ""))
+	if wm in ["lunch_tray", "encyclopedia", "extinguisher"]:
+		return "heavy"
+	if wm in ["broom", "plunger", "mop"]:
+		return "long"
+	if wm in ["spork", "ruler", "stapler", "hallpass", "meterstick"]:
+		return "fast"
+	if wm in ["dodgeball"]:
+		return "thrown"
+	return "balanced"
+
+
+func _register_ender(label: String, col: Color) -> void:
+	last_ender = label
+	var wc: String = _weapon_class()
+	ender_counts[wc] = int(ender_counts.get(wc, 0)) + 1
+	if battle != null:
+		Fx.text_popup(battle, global_position + Vector3(0, 2.2, 0), label, col, 0.0042, 0.85, 0.3)
+
+
+func _spawn_player_ball(target_pos: Vector3, dmg: float, splash: float = 0.0, gravity: float = 0.0, bounces: int = 0) -> void:
+	if battle == null:
+		return
+	var from: Vector3 = chest_pos() + forward() * 0.45
+	var lp := DodgeballProjectile.new()
+	battle.add_child(lp)
+	if gravity > 0.0:
+		lp.setup(battle, from, target_pos, 1.0, dmg, 2.8, "player", 0, gravity, splash, splash * 0.9)
+		var ft: float = 0.85
+		var hv: Vector3 = Vector3(target_pos.x - from.x, 0.0, target_pos.z - from.z) / ft
+		lp.vel = Vector3(hv.x, 0.5 * gravity * ft + 1.5, hv.z)
+	else:
+		lp.setup(battle, from, target_pos, 26.0, dmg, 1.5, "player", bounces, 0.0, splash, splash * 0.9)
+	Audio.sfx("throw", 1.05, -4.0)
+
+
+func _toss_ender(reach: float, emp: float) -> void:
+	var targets: Array = []
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.dead:
+			continue
+		if e.global_position.distance_to(global_position) > 19.0:
+			continue
+		targets.append(e)
+	targets.sort_custom(func(a, b): return a.global_position.distance_to(global_position) < b.global_position.distance_to(global_position))
+	var dmg: float = float(stats.weapon_damage) * 1.05 * emp
+	if targets.is_empty():
+		for k in range(3):
+			var ang: float = (-20.0 + k * 20.0) * PI / 180.0
+			var dir: Vector3 = forward().rotated(Vector3.UP, ang)
+			_spawn_player_ball(global_position + dir * 9.0 + Vector3(0, 1.2, 0), dmg, 0.0, 0.0, 1)
+	else:
+		for k in range(3):
+			var t = targets[k % targets.size()]
+			var tp: Vector3 = t.chest_pos() + Vector3(randf_range(-0.5, 0.5), 0.2, randf_range(-0.5, 0.5))
+			_spawn_player_ball(tp, dmg, 0.0, 0.0, 1)
+	Fx.ring(battle, global_position + forward() * 1.2, 1.4, Color(1.0, 0.85, 0.4), 0.26, 0.22)
+
+
+func _toss_heavy(emp: float) -> void:
+	var target_pos: Vector3 = global_position + forward() * 10.0 + Vector3(0, 0.2, 0)
+	var best_d: float = 999.0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var d: float = e.global_position.distance_to(global_position)
+		if d < best_d and d < 20.0:
+			best_d = d
+			target_pos = Vector3(e.global_position.x, 0.2, e.global_position.z)
+	var dmg: float = float(stats.weapon_damage) * 1.25 * emp
+	_spawn_player_ball(target_pos, dmg, 2.4, 19.0, 0)
+	var from: Vector3 = chest_pos() + forward() * 0.5
+	Fx.ring(battle, Vector3(target_pos.x, 0.07, target_pos.z), 2.5, Color(1.0, 0.55, 0.28), 0.22, 0.35)
+	Audio.sfx("throw", 0.85, -2.0)
+
+
 func _execute_melee_hit() -> void:
 	atk_hit_done = true
 	var emp: float = 1.45 if empowered_t > 0.0 else 1.0
 	if battle != null and str(battle.get("modifier")) == "swordless":
 		emp *= 0.55
-	var wm: String = str(stats.get("weapon_model", ""))
 	var wtrait: String = str(stats.get("weapon_trait", "none"))
-	var wclass: String = "balanced"
-	if wm in ["lunch_tray", "encyclopedia", "extinguisher"]:
-		wclass = "heavy"
-	elif wm in ["broom", "plunger", "mop"]:
-		wclass = "long"
-	elif wm in ["spork", "ruler", "stapler", "hallpass", "meterstick"]:
-		wclass = "fast"
-	elif wm in ["dodgeball"]:
-		wclass = "thrown"
+	var wclass: String = _weapon_class()
 	if atk_state == Atk.LIGHT:
 		var idx: int = atk_style
 		var light_stun: float = 0.06 if idx < 2 else 0.22
@@ -779,11 +859,15 @@ func _execute_melee_hit() -> void:
 		var l_arc: float = float(LIGHT_ARC_BONUS[idx])
 		var l_knock: float = float(LIGHT_KNOCK[idx])
 		var l_mult: float = float(LIGHT_MULT[idx]) * mash_mult * emp
+		# ---- weapon-class light movesets; 3rd hit is a class ender ----
 		match wclass:
 			"long":
 				l_reach += 0.35
 				if idx == 2:
-					l_knock *= 1.2
+					l_reach += 1.15
+					l_arc += 85.0
+					l_knock *= 1.25
+					l_mult *= 1.12
 			"heavy":
 				if idx == 2:
 					l_knock *= 1.35
@@ -794,10 +878,43 @@ func _execute_melee_hit() -> void:
 					l_mult *= 1.12
 			"thrown":
 				if idx == 2:
-					l_reach += 0.65
-					l_arc += 35.0
-					l_knock *= 1.25
+					l_reach += 0.45
+					l_arc += 30.0
+					l_knock *= 1.15
 		var hits: int = _melee_hit(float(stats.reach) + l_reach, float(stats.arc) + l_arc, l_mult, l_knock, false, light_stun)
+		if idx == 2:
+			match wclass:
+				"heavy":
+					# QUAKE SLAM: a second ground ring cracks outward, staggering and launching
+					var eh: int = _melee_hit(float(stats.reach) + l_reach + 1.65, 360.0, 0.55 * emp, 2.55, true, 0.55)
+					hits += eh
+					Fx.ring(battle, global_position, float(stats.reach) + l_reach + 1.9, Color(1.0, 0.55, 0.2), 0.44, 0.22)
+					Fx.burst(battle, global_position + Vector3(0, 0.2, 0), Color(0.95, 0.78, 0.5), 14, 4.5, 0.34, "fx_spark", 0.5)
+					battle.add_shake(0.5)
+					battle.request_hitstop(0.055)
+					Audio.sfx("slam", 0.8, -3.0)
+					_register_ender("QUAKE SLAM", Color(1.0, 0.62, 0.25))
+				"long":
+					# SWEEP LUNGE: ride the swing forward and drag a second wide arc behind it
+					velocity += forward() * 6.2
+					var eh2: int = _melee_hit(float(stats.reach) + l_reach + 0.35, 205.0, 0.36 * emp, 1.15, false, 0.24)
+					hits += eh2
+					Fx.slash(battle, global_position + forward() * 0.4, float(stats.reach) + l_reach + 1.0, Color(0.45, 0.95, 0.9), true)
+					Audio.sfx("swing_heavy", 0.9, -4.0)
+					_register_ender("SWEEP LUNGE", Color(0.45, 0.95, 0.9))
+				"fast":
+					# FLURRY ENDER: two extra blur hits in the same beat
+					for k in range(2):
+						var eh3: int = _melee_hit(float(stats.reach) + l_reach + 0.3, 190.0, 0.42 * emp, 0.85, false, 0.12)
+						hits += eh3
+					Fx.slash(battle, global_position, float(stats.reach) + 1.0, Color(0.55, 0.9, 1.0), false)
+					Fx.slash(battle, global_position, float(stats.reach) + 1.1, Color(0.75, 0.95, 1.0), false)
+					Audio.sfx("swing_light", 1.3, -3.0)
+					_register_ender("FLURRY ENDER", Color(0.6, 0.92, 1.0))
+				"thrown":
+					# RICOCHET TOSS: 3 bouncing balls jump to the nearest targets
+					_toss_ender(float(stats.reach) + l_reach, emp)
+					_register_ender("RICOCHET TOSS", Color(1.0, 0.85, 0.42))
 		if hits > 0:
 			if empowered_t > 0.0:
 				empowered_t = 0.0
@@ -815,18 +932,32 @@ func _execute_melee_hit() -> void:
 				battle.add_shake(0.3)
 				battle.request_hitstop(0.035)
 	elif atk_state == Atk.HEAVY:
-		var wt: String = str(stats.get("weapon_trait", "none"))
-		var hmult: float = HEAVY_MULT * (1.35 if wt == "slammer" else 1.0) * emp
+		if wclass == "thrown":
+			# BOMB TOSS: arcing splash ball instead of a swing
+			_toss_heavy(emp)
+			_register_ender("BOMB TOSS", Color(1.0, 0.62, 0.3))
+			battle.add_shake(0.35)
+			battle.request_hitstop(0.045)
+			_mash_count = 0
+			return
+		var hmult: float = HEAVY_MULT * (1.35 if wtrait == "slammer" else 1.0) * emp
 		if _mash_count >= 2:
 			hmult *= 1.25
 		_mash_count = 0
-		var hreach: float = 0.85 + (0.35 if wt == "slammer" else 0.0)
+		var hreach: float = 0.85 + (0.35 if wtrait == "slammer" else 0.0)
+		var harc: float = 360.0
+		var hstun: float = 0.45
 		if wclass == "long":
-			hreach += 0.45
+			hmult *= 1.24
+			hreach += 1.85
+			harc = 68.0
+			velocity += forward() * 8.2
 		elif wclass == "heavy":
 			hmult *= 1.15
-		elif wclass == "thrown":
-			hmult *= 1.1
+			hreach += 0.25
+		elif wclass == "fast":
+			hmult *= 1.04
+			hreach += 0.15
 		if battle != null and bool(battle.get("bookworm_whisper_active")):
 			hmult *= 0.6
 			if _whisper_feed_cd <= 0.0 and battle.hud != null:
@@ -834,7 +965,17 @@ func _execute_melee_hit() -> void:
 				battle.hud.quick_feed("THE BOOKWORM: \"SHHH.\"  (heavy muffled — dance around the whisper)", Color(0.82, 0.88, 1.0))
 		if wtrait == "whirl":
 			whirl_pending = 0.17
-		var hits2: int = _melee_hit(float(stats.reach) + hreach, 360.0, hmult, 2.35, true, 0.45)
+		var hits2: int = _melee_hit(float(stats.reach) + hreach, harc, hmult, 2.35, true, hstun)
+		if wclass == "long":
+			Fx.ring(battle, global_position + forward() * 1.2, 1.3, Color(0.45, 0.95, 0.9), 0.3, 0.2)
+			_register_ender("PIERCING LUNGE", Color(0.45, 0.95, 0.9))
+		elif wclass == "fast":
+			hits2 += _melee_hit(float(stats.reach) + hreach + 0.2, 360.0, hmult * 0.55, 1.4, true, 0.22)
+			_register_ender("TWIN BLUR", Color(0.62, 0.92, 1.0))
+		elif wclass == "heavy":
+			# SEISMIC SLAM: bigger late shockwave after the impact
+			hits2 += _melee_hit(float(stats.reach) + hreach + 1.15, 360.0, hmult * 0.36, 2.1, true, 0.5)
+			_register_ender("SEISMIC SLAM", Color(1.0, 0.55, 0.22))
 		Fx.slash(battle, global_position, float(stats.reach) + 1.1, Color(1.0, 0.55, 0.22), true)
 		Fx.ring(battle, global_position, float(stats.reach) + 1.2, Color(1.0, 0.8, 0.4), 0.34, 0.25)
 		battle.add_shake(0.62)

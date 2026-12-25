@@ -23,6 +23,7 @@ var _move_phase: float = 0.0
 var _anim_time: float = 0.0
 
 var _attacking: bool = false
+var _attack_class: String = "balanced"
 var _attack_t: float = 0.0
 var _attack_dur: float = 0.3
 var _attack_style: int = 0  # 0,1,2 = light combo; 3 = heavy; 4 = special
@@ -185,9 +186,10 @@ func set_locomotion(amount: float) -> void:
 	_locomotion = clampf(amount, 0.0, 1.5)
 
 
-func play_attack(style: int, duration: float) -> void:
+func play_attack(style: int, duration: float, weapon_class: String = "balanced") -> void:
 	_attacking = true
 	_attack_style = style
+	_attack_class = weapon_class
 	_attack_dur = maxf(0.08, duration)
 	_attack_t = 0.0
 
@@ -304,6 +306,7 @@ func _process(delta: float) -> void:
 	var sw: float = sin(_move_phase)
 	var cw: float = cos(_move_phase)
 
+	body.position.z = lerpf(body.position.z, 0.0, clampf(delta * 14.0, 0.0, 1.0))
 	hips.position.y = 0.95 + breathe * 0.006 - abs(sw) * 0.025 * run_w
 	hips.rotation = Vector3(0.0, sw * 0.085 * run_w, 0.0)
 
@@ -472,6 +475,57 @@ func _apply_attack_pose(p: float, torso: Node3D, hips: Node3D, head: Node3D, sh_
 			knee_l.rotation.x -= 0.35 * a
 			knee_r.rotation.x -= 0.22 * a
 			foot_l.rotation.x += 0.3 * a
+
+	_apply_class_flourish(p, torso, hips, head, sh_l, sh_r, el_l, el_r, wr_l, wr_r, leg_l, leg_r, knee_l, knee_r)
+
+
+func _apply_class_flourish(p: float, torso: Node3D, hips: Node3D, head: Node3D, sh_l: Node3D, sh_r: Node3D,
+		el_l: Node3D, el_r: Node3D, wr_l: Node3D, wr_r: Node3D, leg_l: Node3D, leg_r: Node3D, knee_l: Node3D, knee_r: Node3D) -> void:
+	if _attack_style == 4:
+		return
+	var c: String = _attack_class
+	var swing: float = sin(clampf(p, 0.0, 1.0) * PI)
+	if c == "heavy":
+		# low wide stance, both hands driving the swing, heavy follow-through
+		hips.position.y -= 0.055 * swing
+		leg_l.rotation.x += 0.18 * swing
+		leg_r.rotation.x -= 0.18 * swing
+		knee_l.rotation.x -= 0.22 * swing
+		knee_r.rotation.x -= 0.22 * swing
+		sh_l.rotation = sh_l.rotation.lerp(Vector3(0.9, 0.0, -0.7), 0.55 * swing)
+		el_l.rotation.x = lerpf(el_l.rotation.x, 0.45, 0.5 * swing)
+		torso.rotation.x += 0.07 * swing
+	elif c == "long":
+		# lunge into the sweep — body slides forward, shoulders square, reach extended
+		body.position.z = -0.19 * swing
+		torso.rotation.x += 0.16 * swing
+		head.rotation.x -= 0.08 * swing
+		sh_r.rotation.x = lerpf(sh_r.rotation.x, 1.42, 0.5 * swing)
+		sh_l.rotation.x = lerpf(sh_l.rotation.x, 1.15, 0.5 * swing)
+		leg_r.rotation.x -= 0.28 * swing
+		knee_r.rotation.x += 0.15 * swing
+	elif c == "fast":
+		# darting flurry: quick torso twist and a compact, forward-leaning stance
+		torso.rotation.y += sin(p * TAU * 2.0) * 0.16
+		torso.rotation.z = 0.10 * swing
+		body.position.z = -0.07 * swing
+		sh_l.rotation = sh_l.rotation.lerp(Vector3(0.7, 0.0, -0.95), 0.6 * swing)
+		head.rotation.y += sin(p * TAU * 2.0) * 0.12
+	elif c == "thrown":
+		# wind the arm back over the shoulder, then whip it forward with a step
+		var w: float = _ease(_seg(p, 0.0, 0.34))
+		var a: float = _ease(_seg(p, 0.32, 0.62))
+		var r: float = _ease(_seg(p, 0.66, 1.0))
+		sh_r.rotation = Vector3(-0.95, 0.25, 0.95).lerp(Vector3(1.72, -0.25, 0.32), a).lerp(Vector3(0.12, 0.0, 0.54), r)
+		sh_r.rotation.x = lerpf(sh_r.rotation.x, -0.55, w * (1.0 - a))
+		el_r.rotation = Vector3(lerpf(1.15, 0.12, a), 0.0, 0.0)
+		wr_r.rotation = Vector3(lerpf(-0.45, 0.55, a), 0.0, 0.0)
+		sh_l.rotation = Vector3(0.55 * a, 0.0, -0.42 - 0.28 * a)
+		el_l.rotation = Vector3(0.45, 0.0, 0.0)
+		torso.rotation.y = lerpf(0.42, -0.48, a) * (1.0 - r)
+		torso.rotation.x = lerpf(-0.10, 0.26, a) * (1.0 - r)
+		leg_r.rotation.x = lerpf(0.0, 0.42, a * (1.0 - 0.6 * r))
+		knee_r.rotation.x -= 0.2 * a
 
 
 func _apply_heavy_pose(p: float, torso: Node3D, hips: Node3D, head: Node3D, sh_l: Node3D, sh_r: Node3D,
